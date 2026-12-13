@@ -1,0 +1,21 @@
+sim_node:
+  ros__parameters:
+    camera_hz: 30.0
+    camera_fovy: 60.0
+
+vision_node:
+  ros__parameters:
+    min_area: 30.0
+
+servo_node:
+  ros__parameters:
+    gain_j1: -0.02        # rad/s per px
+    gain_j2: -0.016
+    gain_j6: -0.03
+    grasp_width: 120.0    # px, must be below the 128 px ROI width
+    lost_width: 100.0     # px
+    align_tolerance: 20.0 # px, horizontal
+    align_tolerance_y: 5.0 # px, vertical
+    servo_timeout: 4.0    # s, simulation time
+    gripper_open: 0.04
+    gripper_closed: 0.015

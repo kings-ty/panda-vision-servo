@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>panda_vision_servo</name>
+  <version>0.1.0</version>
+  <description>Vision-guided pick-and-place for a simulated Franka Panda (MuJoCo) as ROS2 nodes.</description>
+  <maintainer email="user@example.com">maintainer</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <!-- mujoco has no rosdep key: pip install mujoco==3.3.6 -->
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
