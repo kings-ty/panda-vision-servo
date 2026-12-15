@@ -5,10 +5,20 @@ MuJoCo. The target object is a mesh reconstructed from smartphone photos with CO
 
 ![Hand camera view](docs/hand_camera.jpg)
 
-## Video and Report
+## Demo Video
 
-- [Demo video (WebM)](docs/test.webm): recording from the original sensing project.
-- [Sensing and Perception report (PDF)](docs/SensingAndPerception.pdf).
+Recording from the original sensing project:
+
+[![Demo animation](docs/demo-preview.gif)](https://raw.githubusercontent.com/kings-ty/panda-vision-servo/main/docs/demo.mp4)
+
+[Watch or download the compressed MP4](https://raw.githubusercontent.com/kings-ty/panda-vision-servo/main/docs/demo.mp4)
+| [Original WebM](https://raw.githubusercontent.com/kings-ty/panda-vision-servo/main/docs/test.webm)
+
+## Sensing and Perception Report
+
+[![Report first page](docs/report-preview.jpg)](docs/SensingAndPerception.pdf)
+
+[Read the full report (PDF)](docs/SensingAndPerception.pdf)
 
 ```
 sim_node --camera/image_raw--> vision_node --target/error--> servo_node
