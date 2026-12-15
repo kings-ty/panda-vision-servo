@@ -5,6 +5,11 @@ MuJoCo. The target object is a mesh reconstructed from smartphone photos with CO
 
 ![Hand camera view](docs/hand_camera.jpg)
 
+## Video and Report
+
+- [Demo video (WebM)](docs/test.webm): recording from the original sensing project.
+- [Sensing and Perception report (PDF)](docs/SensingAndPerception.pdf).
+
 ```
 sim_node --camera/image_raw--> vision_node --target/error--> servo_node
    ^  \------------------------joint_states---------------------^  |
