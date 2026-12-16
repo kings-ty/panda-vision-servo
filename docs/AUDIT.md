@@ -438,8 +438,7 @@ class PoseEstimate:
 - 작업 저장소는 `kings-ty/panda-vision-servo`, 단계별 브랜치.
 - `final_mesh.ply`와 coursework는 Git LFS로 공개 저장소에 넣는다 → `chore/lfs-assets` 브랜치.
 
-남은 질문:
-- COLMAP 입력 사진 35장 공개 여부 (§0.9 13번: 제3자가 찍힌 사진이 있다). 선택지: 해당 사진 제외, 블러 처리, 또는 비공개 보관.
-- 저장소 라이선스 (§0.9 12번).
-- 운영 규칙 3의 보호 대상 파일을 `mjx_panda.xml`, `mjx_scene.xml`, `mjx_single_cube.xml`까지 넓힐지 (§0.9 1번).
-- Track A 첫 단계(A1)의 완료 기준은 `docs/track-a/A1.md`로 따로 써서 승인받는다.
+- COLMAP 입력 사진 35장도 그대로 공개한다 (사용자 결정, §0.9 13번) → `chore/lfs-assets`.
+- 저장소 라이선스는 Apache-2.0 (§0.9 12번) → `chore/lfs-assets`의 `LICENSE`.
+- 운영 규칙 3의 보호 대상을 `mjx_panda.xml`, `mjx_scene.xml`, `mjx_single_cube.xml`을 포함한 `mujoco_menagerie/` 전체로 넓힌다 (§0.9 1번). 새 모델은 복사본으로만 만든다.
+- A1 완료 기준(`docs/track-a/A1.md`) 승인. `runs/`는 작은 결과(config, metrics, csv)만 git에 넣고 큰 파일은 넣지 않는다.

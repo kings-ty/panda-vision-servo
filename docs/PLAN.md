@@ -211,7 +211,7 @@ Torque 모델은 timestep을 줄여야 할 수 있고, 그러면 시뮬레이션
 
 1. 단계마다 브랜치를 따로 둔다 (`audit/phase0`, `track-a/a1-rgbd` 식).
 2. 각 단계는 완료 기준과 테스트를 `docs/`에 먼저 쓰고, 승인을 받은 뒤에 구현한다.
-3. 원본 `panda.xml`, 기존 노드, `demo.launch.py`는 통합 단계 전까지 수정하지 않는다. Regression test는 항상 통과해야 한다.
+3. 원본 `panda.xml`과 `mjx_*.xml`을 포함한 `mujoco_menagerie/` 전체, 기존 노드, `demo.launch.py`는 통합 단계 전까지 수정하지 않는다 (2026-12-16 확장). Regression test는 항상 통과해야 한다.
 4. README에 올리는 숫자는 config가 저장된 `runs/` 결과에서만 가져오고, 해당 run 디렉터리를 링크한다.
 5. 실패와 한계는 기록한다. 검증하지 않은 내용은 성과로 주장하지 않는다.
 6. Dependency를 추가할 때는 이유를 한 줄로 밝힌다.
