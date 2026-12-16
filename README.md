@@ -55,3 +55,9 @@ Detection tests: `cd src/panda_vision_servo && python3 -m pytest test`
   with added scenes
 - `legacy/`: earlier standalone demos, kept for reference. They contain absolute paths from the
   original machine, and the "GraspNet" step there is a geometric heuristic, not the GraspNet model.
+- `reconstruction/resized_images/`: the 35 input photos for the COLMAP reconstruction (Git LFS)
+
+## License
+
+Apache License 2.0, see [`LICENSE`](LICENSE). The Panda model under `mujoco_menagerie/` keeps its
+own license.
