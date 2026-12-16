@@ -13,12 +13,12 @@ from . import REPO_ROOT
 
 def git_state() -> dict:
     def git(*args):
-        return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True).stdout.strip()
+        return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True).stdout
     # MuJoCo appends its warnings to MUJOCO_LOG.TXT in the working directory, and that file is
     # tracked, so it is left out of the dirty check. runs/ holds outputs, not code.
     changed = [ln for ln in git("status", "--porcelain").splitlines()
                if not ln[3:].startswith(("MUJOCO_LOG.TXT", "runs/"))]
-    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(changed)}
+    return {"commit": git("rev-parse", "HEAD").strip(), "dirty": bool(changed)}
 
 
 def create_run(name: str, config: dict, root: Path | None = None) -> Path:
