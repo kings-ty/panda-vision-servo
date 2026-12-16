@@ -18,6 +18,7 @@ def git_state() -> dict:
 
 
 def create_run(name: str, config: dict, root: Path | None = None) -> Path:
+    git = git_state()  # before creating the run dir, which would itself make the tree dirty
     root = Path(root or REPO_ROOT / "runs")
     run = root / f"{dt.date.today():%Y-%m-%d}_{name}"
     i = 1
@@ -25,7 +26,7 @@ def create_run(name: str, config: dict, root: Path | None = None) -> Path:
         i += 1
         run = root / f"{dt.date.today():%Y-%m-%d}_{name}_{i}"
     run.mkdir(parents=True)
-    full = {"name": name, "git": git_state(), "mujoco": mujoco.__version__, **config}
+    full = {"name": name, "git": git, "mujoco": mujoco.__version__, **config}
     (run / "config.yaml").write_text(yaml.safe_dump(full, sort_keys=False))
     return run
 
