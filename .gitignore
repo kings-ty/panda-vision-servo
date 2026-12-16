@@ -15,6 +15,6 @@ __pycache__/
 *.pt
 *.db3
 *.mcap
-*.ply
+# *.ply is tracked with Git LFS (see .gitattributes)
 /reconstruction/resized_images/
 /reconstruction/colmap_workspace*/
