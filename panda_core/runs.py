@@ -15,7 +15,7 @@ def git_state() -> dict:
     def git(*args):
         return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True).stdout
     # runs/ holds outputs, not code, so a run being written does not count as a dirty tree.
-    changed = [ln for ln in git("status", "--porcelain").splitlines() if ln[3:] != "runs/"]
+    changed = [ln for ln in git("status", "--porcelain").splitlines() if not ln[3:].startswith("runs/")]
     return {"commit": git("rev-parse", "HEAD").strip(), "dirty": bool(changed)}
 
 
