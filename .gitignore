@@ -19,3 +19,4 @@ __pycache__/
 /reconstruction/resized_images/
 /reconstruction/colmap_workspace*/
 *.egg-info/
+MUJOCO_LOG.TXT
