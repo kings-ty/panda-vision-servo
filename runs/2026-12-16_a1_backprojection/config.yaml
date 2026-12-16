@@ -1,0 +1,100 @@
+name: a1_backprojection
+git:
+  commit: 33638fb885fd7278af444c881df8fd7db80f5df5
+  dirty: false
+mujoco: 3.3.6
+script: scripts/a1_backprojection.py
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 32
+- 33
+- 34
+- 35
+- 36
+- 37
+- 38
+- 39
+- 40
+- 41
+- 42
+- 43
+- 44
+- 45
+- 46
+- 47
+- 48
+- 49
+arm_poses:
+  home:
+  - 0
+  - 0.3
+  - 0
+  - -1.57079
+  - 0
+  - 2.0
+  - -0.7853
+  pre_grasp:
+  - 0
+  - 0.529
+  - 0
+  - -1.57
+  - 0
+  - 2.28
+  - 0.695
+  lower:
+  - 0
+  - 0.75
+  - 0
+  - -1.57
+  - 0
+  - 2.6
+  - 0.695
+min_object_pixels: 200
+max_points_per_obs: 2000
+scene:
+  width: 640
+  height: 480
+  fovy: 60.0
+  camera: hand_cam
+  object_xy:
+  - 0.7
+  - 0.0
+  object_xy_range: 0.03
+  object_yaw_range:
+  - 0.0
+  - 180.0
+  object_drop_z: 0.03
+  settle_s: 2.0
+  arm_pose: home
+  repo_root: <repo>
