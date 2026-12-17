@@ -47,8 +47,7 @@ class PoseConfig:
     min_points: int = 200           # object pixels needed to try
     max_points: int = 20000         # object pixels kept (random, seeded) before voxelising
     icp_max_dist: float = 0.01      # m, correspondence distance for the final ICP
-    min_confidence: float = 0.27    # from scripts/a2_tune.py (tuning seeds 1000-1099 only)
-    #                                 placeholder until the retry 2 tuning run sets it
+    min_confidence: float = 0.29    # from scripts/a2_tune.py (tuning seeds 1000-1099 only)
     below_tol: float = 0.01         # m, model points this far under the table plane are impossible
     check_points: int = 12000       # reference points projected for the consistency check
     #                                 (retry 2: 4000 left holes in the close pre_grasp silhouette)
