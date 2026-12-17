@@ -1,12 +1,11 @@
 """A2 evaluation on seeds never used for tuning.
 
-    python scripts/a2_pose_eval.py [--start 2000] [--seeds 100]
+    python scripts/a2_pose_eval.py [--start 3000] [--seeds 100]
 
-Retry 1 judges on 2000-2099, used here for the first time; 0-99 were looked at in the first
-attempt's failure analysis and are kept for comparison only (docs/track-a/A2.md).
-
-Methods plane_prior and fpfh, each with the decimated (gate) and full reference, on home and
-pre_grasp (gate) and lower (reported only).
+Each attempt is judged on seeds no earlier step has seen: retry 1 on 2000-2099, retry 2 on
+3000-3099 (docs/track-a/A2.md). Gate poses home and pre_grasp; lower is reported only. fpfh is
+no longer run: it failed every criterion in runs/2026-12-16_a2_pose_eval/ and
+runs/2026-12-17_a2_pose_eval_s2000/.
 """
 import argparse
 import dataclasses
@@ -18,17 +17,16 @@ from panda_core.runs import create_run, write_metrics, write_rows
 VARIANTS = {
     "plane_prior": PoseConfig(),
     "plane_prior_full_ref": PoseConfig(reference="full"),
+    "plane_prior_retry1": PoseConfig(check_points=4000, min_confidence=0.27),
     "plane_prior_first_attempt": PoseConfig(rest="largest", free_space=False,
-                                            min_confidence=0.26),
-    "fpfh": PoseConfig(init="fpfh"),
-    "fpfh_full_ref": PoseConfig(init="fpfh", reference="full"),
+                                            check_points=4000, min_confidence=0.26),
 }
 POSES = ("home", "pre_grasp", "lower")
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--start", type=int, default=2000)
+    ap.add_argument("--start", type=int, default=3000)
     ap.add_argument("--seeds", type=int, default=100)
     args = ap.parse_args()
     seeds = list(range(args.start, args.start + args.seeds))

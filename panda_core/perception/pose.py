@@ -48,8 +48,10 @@ class PoseConfig:
     max_points: int = 20000         # object pixels kept (random, seeded) before voxelising
     icp_max_dist: float = 0.01      # m, correspondence distance for the final ICP
     min_confidence: float = 0.27    # from scripts/a2_tune.py (tuning seeds 1000-1099 only)
+    #                                 placeholder until the retry 2 tuning run sets it
     below_tol: float = 0.01         # m, model points this far under the table plane are impossible
-    check_points: int = 4000        # reference points projected for the consistency check
+    check_points: int = 12000       # reference points projected for the consistency check
+    #                                 (retry 2: 4000 left holes in the close pre_grasp silhouette)
     upright_iters: int = 30         # 4-DOF ICP iterations
     upright: bool = True            # plane_prior: 4-DOF ICP with the model's resting tilt fixed
     refine_6dof: bool = False       # plane_prior: also try a free 6-DOF ICP after the 4-DOF fit
