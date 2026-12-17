@@ -1,4 +1,4 @@
-"""A2 tuning on seeds 1000-1019 only: compares estimator variants and picks min_confidence.
+"""A2 tuning on seeds 1000-1099 only: compares estimator variants and picks min_confidence.
 
     python scripts/a2_tune.py
 
@@ -13,13 +13,17 @@ from panda_core.eval.pose_eval import GATE_POSES, run_trials, summarise
 from panda_core.perception.pose import PoseConfig
 from panda_core.runs import create_run, write_metrics, write_rows
 
-SEEDS = list(range(1000, 1020))
+# Retry 1 (docs/track-a/A2.md): 1000-1019 were the first attempt's tuning seeds (run
+# runs/2026-12-16_a2_tune/, which also compares 6-DOF variants); 1020-1099 are added.
+SEEDS = list(range(1000, 1100))
 CHOSEN = "plane_prior"
+LONG = tuple(x / 1000 for x in (-60, -40, -20, 20, 40, 60))
 VARIANTS = {
-    "plane_prior": PoseConfig(),                                  # resting tilt fixed, 4-DOF
-    "plane_prior_6dof": PoseConfig(upright=False),                # free 6-DOF ICP
-    "plane_prior_4dof_then_6dof": PoseConfig(refine_6dof=True),
-    "plane_prior_no_reflection_filter": PoseConfig(min_height=-1.0),
+    "plane_prior": PoseConfig(),                                  # R1 + R2
+    "plane_prior_first_attempt": PoseConfig(rest="largest", free_space=False,
+                                            min_confidence=0.26),
+    "plane_prior_r1_only": PoseConfig(free_space=False),
+    "plane_prior_r1_r2_r3": PoseConfig(long_offsets=LONG),
     "fpfh": PoseConfig(init="fpfh"),
 }
 

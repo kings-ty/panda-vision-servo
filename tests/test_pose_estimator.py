@@ -45,6 +45,21 @@ def test_no_red_is_invalid(scene, estimator):
 
 def test_resting_tilt_from_model():
     """The base facet of the reference model, not ground truth, sets the tilt (a few degrees)."""
-    up = load_reference("decimated").rest_up
-    tilt = np.degrees(np.arccos(up[2]))
-    assert 1.0 < tilt < 8.0
+    for rest in ("stable", "largest"):
+        up = load_reference("decimated", rest=rest).rest_up
+        assert 1.0 < np.degrees(np.arccos(up[2])) < 8.0
+
+
+def test_stable_facet_holds_the_centre_of_mass():
+    """The stable rule (centre of mass inside the facet) differs from the
+    largest-facet rule on this scan (A2 retry 1)."""
+    ref = load_reference("decimated")
+    a, b = ref.rest_up, load_reference("decimated", rest="largest").rest_up
+    assert np.degrees(np.arccos(np.clip(a @ b, -1, 1))) > 1.0
+
+
+def test_inside_convex():
+    from panda_core.perception.model import _inside_convex
+    sq = np.array([[0, 0], [0.01, 0], [0.01, 0.01], [0, 0.01]])
+    assert _inside_convex(sq, np.array([0.005, 0.005]))
+    assert not _inside_convex(sq, np.array([0.02, 0.005]))

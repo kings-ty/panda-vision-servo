@@ -16,7 +16,8 @@ def run_trials(variants: dict[str, PoseConfig], seeds, poses, error_points: int 
     """One row per (seed, arm pose, variant). Each scene is rendered once for all variants."""
     scene = SimScene()
     err_pts = load_reference("full", error_points).points
-    est = {k: PoseEstimator(c, load_reference(c.reference)) for k, c in variants.items()}
+    est = {k: PoseEstimator(c, load_reference(c.reference, rest=c.rest))
+           for k, c in variants.items()}
     rows = []
     for seed in seeds:
         for pose in poses:
@@ -33,7 +34,8 @@ def run_trials(variants: dict[str, PoseConfig], seeds, poses, error_points: int 
                 row.update(dataclasses.asdict(er))
                 row.update({k: d.get(k, np.nan) for k in (
                     "object_pixels", "dropped_near_table", "scene_points", "fitness", "rmse",
-                    "iou", "below_table", "ms_mask", "ms_cloud", "ms_init", "ms_icp", "ms_total")})
+                    "iou", "below_table", "free_space_miss", "mask_on_border", "candidates",
+                    "ms_mask", "ms_cloud", "ms_init", "ms_icp", "ms_total")})
                 row.update(gt_x=T_gt[0, 3], gt_y=T_gt[1, 3], gt_z=T_gt[2, 3],
                            est_x=r.T_world_obj[0, 3], est_y=r.T_world_obj[1, 3],
                            est_z=r.T_world_obj[2, 3])

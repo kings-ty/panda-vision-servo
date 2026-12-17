@@ -18,8 +18,10 @@ and HSV picks up the reflection.
 Registration runs scene -> model, so ICP fitness is the share of observed points the model
 explains. ICP rmse is not used for confidence: against the decimated reference it mostly measures
 model mismatch (about 4 mm even at the true pose). Confidence = fitness x IoU of the projected
-model silhouette with the HSV mask x share of model points not under the table. The same score
-picks between candidates. Input is the Observation only; no ground truth.
+model silhouette with the HSV mask x share of model points not under the table x share of the
+visible model points that land on the object mask (free space, A2 retry 1). The same score picks
+between candidates. The resting tilt is the hull facet the centre of mass stands on
+(model.stable_up, A2 retry 1). Input is the Observation only; no ground truth.
 """
 import time
 from dataclasses import dataclass
@@ -41,10 +43,11 @@ class PoseConfig:
     init: Literal["fpfh", "plane_prior"] = "plane_prior"
     voxel: float = 0.004            # m
     reference: Literal["decimated", "full"] = "decimated"
+    rest: Literal["stable", "largest"] = "stable"   # resting-tilt rule (model.stable_up)
     min_points: int = 200           # object pixels needed to try
     max_points: int = 20000         # object pixels kept (random, seeded) before voxelising
     icp_max_dist: float = 0.01      # m, correspondence distance for the final ICP
-    min_confidence: float = 0.26    # from scripts/a2_tune.py (tuning seeds only)
+    min_confidence: float = 0.27    # from scripts/a2_tune.py (tuning seeds 1000-1099 only)
     below_tol: float = 0.01         # m, model points this far under the table plane are impossible
     check_points: int = 4000        # reference points projected for the consistency check
     upright_iters: int = 30         # 4-DOF ICP iterations
@@ -56,6 +59,14 @@ class PoseConfig:
     seed: int = 0                   # RANSAC and point subsampling
     plane_points: int = 3000        # non-object pixels used to fit the table plane
     mask_erode: int = 1             # px, drops boundary pixels
+    # A2 retry 1 (R2, R3); chosen on the tuning seeds, docs/track-a/A2.md.
+    free_space: bool = True         # confidence also uses the share of visible model points that
+    #                                 land off the (dilated) object mask
+    fs_margin: float = 0.01         # m; a model point is visible if not behind the observed depth
+    fs_dilate: int = 3              # px, mask dilation for the free-space check
+    long_offsets: tuple = ()        # m; extra initial positions along the long axis (R3: no
+    #                                 gain on the tuning seeds and 7x slower, so off)
+    long_offsets_border_only: bool = True   # only when the object mask touches the image border
 
 
 def _cloud(points, normals=None):
@@ -122,7 +133,7 @@ class PoseEstimator:
         return n / np.linalg.norm(n), d / np.linalg.norm([a, b, c])
 
     # --- initialisation -----------------------------------------------------------------------
-    def _init_plane_prior(self, scene_pts, plane):
+    def _init_plane_prior(self, scene_pts, plane, offsets=(0.0,)):
         n, d = plane
         # Frame with z along the table normal.
         x0 = np.cross([0, 1, 0], n)
@@ -144,12 +155,14 @@ class PoseEstimator:
         foot -= n * (n @ foot + d)                      # onto the plane
         R_rest = _align(self.model.rest_up, np.array([0.0, 0.0, 1.0]))
         cands = []
+        long_dir = B @ np.array([major[0], major[1], 0.0])
         for y in (yaw, yaw + np.pi):
             R = B @ np.array([[np.cos(y), -np.sin(y), 0], [np.sin(y), np.cos(y), 0], [0, 0, 1]]) \
                 @ R_rest
-            T = np.eye(4)
-            T[:3, :3], T[:3, 3] = R, foot
-            cands.append(T)
+            for off in offsets:
+                T = np.eye(4)
+                T[:3, :3], T[:3, 3] = R, foot + off * long_dir
+                cands.append(T)
         return cands
 
     def _init_fpfh(self, scene_down):
@@ -184,7 +197,16 @@ class PoseEstimator:
         sil = cv2.morphologyEx(sil, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)).astype(bool)
         m = self._mask_full
         iou = float((sil & m).sum() / max((sil | m).sum(), 1))
-        return iou, below
+        miss = 0.0
+        if self.cfg.free_space:
+            # Model points that should be seen (in the image, not behind the observed surface)
+            # but land on pixels that are not the object. Points hidden by the fingers or out of
+            # the image are not counted, so neither occlusion nor the image border is penalised.
+            ui, vi = u[ok].astype(int), v[ok].astype(int)
+            seen = z[ok] < obs.depth[vi, ui] + self.cfg.fs_margin
+            if seen.any():
+                miss = float(np.mean(~self._mask_dil[vi[seen], ui[seen]]))
+        return iou, below, miss
 
     def _icp_upright(self, scene_down, T, n, dist):
         """Point-to-plane ICP over x, y, z and yaw about the table normal n; the tilt is kept.
@@ -293,22 +315,31 @@ class PoseEstimator:
         dbg["scene_points"] = len(scene_down.points)
         t["cloud"] = time.perf_counter()
 
-        cands = (self._init_plane_prior(pts, plane) if cfg.init == "plane_prior"
+        m = self._mask_full
+        border = bool(m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any())
+        if cfg.free_space:
+            import cv2
+            k = np.ones((2 * cfg.fs_dilate + 1,) * 2, np.uint8)
+            self._mask_dil = cv2.dilate(m.astype(np.uint8), k).astype(bool)
+        offsets = (0.0,)
+        if cfg.long_offsets and (border or not cfg.long_offsets_border_only):
+            offsets = (0.0,) + tuple(cfg.long_offsets)
+        cands = (self._init_plane_prior(pts, plane, offsets) if cfg.init == "plane_prior"
                  else self._init_fpfh(scene_down))
         t["init"] = time.perf_counter()
 
         best = None
         for T0 in cands:
             for T, r in self._refine(scene_down, T0, plane[0]):
-                iou, below = self._consistency(obs, T, plane)
-                score = r.fitness * iou * (1 - below)
+                iou, below, miss = self._consistency(obs, T, plane)
+                score = r.fitness * iou * (1 - below) * (1 - miss)
                 if best is None or score > best[0]:
-                    best = (score, r.fitness, r.inlier_rmse, T, iou, below)
+                    best = (score, r.fitness, r.inlier_rmse, T, iou, below, miss)
         t["icp"] = time.perf_counter()
 
-        score, fitness, rmse, T, iou, below = best
+        score, fitness, rmse, T, iou, below, miss = best
         dbg.update(candidates=len(cands), fitness=float(fitness), rmse=float(rmse), iou=iou,
-                   below_table=below,
+                   below_table=below, free_space_miss=miss, mask_on_border=border,
                    ms_mask=(t["mask"] - t["start"]) * 1e3, ms_cloud=(t["cloud"] - t["mask"]) * 1e3,
                    ms_init=(t["init"] - t["cloud"]) * 1e3, ms_icp=(t["icp"] - t["init"]) * 1e3,
                    ms_total=(t["icp"] - t["start"]) * 1e3)
