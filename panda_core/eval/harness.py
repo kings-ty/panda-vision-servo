@@ -20,7 +20,8 @@ from .pose_metrics import pose_errors
 
 
 def lerp_pose(a: str, b: str, t: float) -> np.ndarray:
-    return (1 - t) * np.asarray(ARM_POSES[a], float) + t * np.asarray(ARM_POSES[b], float)
+    q = (1 - t) * np.asarray(ARM_POSES[a], float) + t * np.asarray(ARM_POSES[b], float)
+    return tuple(float(x) for x in q)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -43,9 +44,9 @@ AXES = {
     "occlusion": [Level("0"), Level("10%", occlusion=0.10), Level("25%", occlusion=0.25),
                   Level("40%", occlusion=0.40)],
     "distance": [Level("home", arm="home"),
-                 Level("home-pre_grasp", arm=tuple(lerp_pose("home", "pre_grasp", 0.5))),
+                 Level("home-pre_grasp", arm=lerp_pose("home", "pre_grasp", 0.5)),
                  Level("pre_grasp", arm="pre_grasp"),
-                 Level("pre_grasp-lower", arm=tuple(lerp_pose("pre_grasp", "lower", 0.5))),
+                 Level("pre_grasp-lower", arm=lerp_pose("pre_grasp", "lower", 0.5)),
                  Level("lower", arm="lower")],
 }
 
