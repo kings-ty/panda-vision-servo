@@ -119,3 +119,9 @@ def test_wilson():
     lo, hi = wilson(95, 100)
     assert 0.88 < lo < 0.90 and 0.97 < hi < 0.99
     assert wilson(0, 10)[0] == 0.0 and wilson(10, 10)[1] == 1.0
+
+
+def test_write_rows_with_differing_keys(tmp_path):
+    from panda_core.runs import write_rows
+    write_rows(tmp_path, [{"a": 1}, {"a": 2, "b": 3}])
+    assert (tmp_path / "raw.csv").read_text().splitlines() == ["a,b", "1,", "2,3"]
