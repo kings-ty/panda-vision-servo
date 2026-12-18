@@ -127,7 +127,14 @@ class PoseEstimator:
         idx = rng.choice(len(u), min(self.cfg.plane_points, len(u)), replace=False)
         pts = backproject(obs, u[idx], v[idx])
         o3d.utility.random.seed(self.cfg.seed)
-        (a, b, c, d), _ = _cloud(pts).segment_plane(0.003, 3, 200)
+        # Multithreaded RANSAC is not reproducible once depth is noisy (found in A3: 9 of 10
+        # noisy scenes differed between runs); on one thread it is, at about 8 ms.
+        threads = o3d.utility.get_max_threads()
+        o3d.utility.set_max_threads(1)
+        try:
+            (a, b, c, d), _ = _cloud(pts).segment_plane(0.003, 3, 200)
+        finally:
+            o3d.utility.set_max_threads(threads)
         n = np.array([a, b, c])
         if n[2] < 0:
             n, d = -n, -d
