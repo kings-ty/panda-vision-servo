@@ -19,7 +19,7 @@ from . import conditions
 from .pose_metrics import pose_errors
 
 
-def lerp_pose(a: str, b: str, t: float) -> np.ndarray:
+def lerp_pose(a: str, b: str, t: float) -> tuple:
     q = (1 - t) * np.asarray(ARM_POSES[a], float) + t * np.asarray(ARM_POSES[b], float)
     return tuple(float(x) for x in q)
 
