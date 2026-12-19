@@ -207,3 +207,17 @@ def test_same_seed_same_row_in_any_order():
     finally:
         s1.close()
         s2.close()
+
+
+def test_monitor_flags_a_simulator_reset(scene):
+    """MuJoCo's automatic reset on bad accelerations must not count as an ordinary trial."""
+    scene.reset(1000, "home")
+    from panda_core.control import ArmIK
+    mon = a4.Monitor(scene, ArmIK(scene.model).tcp_in_hand, lambda: "approach")
+    m, d = scene.model, scene.data
+    mon(m, d)
+    assert not mon.r["sim_unstable"]
+    mujoco.mj_resetData(m, d)          # what MuJoCo does after mjWARN_BADQACC: time jumps back
+    mujoco.mj_forward(m, d)
+    mon(m, d)
+    assert mon.r["sim_unstable"]

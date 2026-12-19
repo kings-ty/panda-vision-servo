@@ -56,11 +56,13 @@ class Monitor:
         self.zaxis0 = d.xmat[self.box].reshape(3, 3)[:, 2].copy()
         self.prev_tcp = None
         self.prev_phase = None
+        self.prev_time = float(d.time)
+        self.warn0 = d.warning[mujoco.mjtWarning.mjWARN_BADQACC].number
         self.f6 = np.zeros(6)
         self.r = dict(collision_before_close=False, peak_force_approach_N=0.0, peak_force_N=0.0,
                       vmax_near_approach=0.0, vmax_near_place=0.0, vmax_far=0.0,
                       lift_dz_mm=None, held_after_lift=None, held_at_release=None,
-                      rotation_in_grip_deg=None, collision_state="")
+                      rotation_in_grip_deg=None, collision_state="", sim_unstable=False)
 
     def _held(self, d) -> bool:
         touch = set()
@@ -71,6 +73,13 @@ class Monitor:
         return touch == self.fingers
 
     def __call__(self, m, d):
+        # MuJoCo resets the data itself when accelerations blow up (A4: seed 5077, hsv_servo_gravcomp
+        # after a 397 N collision); time then jumps back and the arm teleports. Flag the row.
+        if d.warning[mujoco.mjtWarning.mjWARN_BADQACC].number > self.warn0 or d.time < self.prev_time:
+            self.r["sim_unstable"] = True
+        self.prev_time = float(d.time)
+        if self.r["sim_unstable"]:
+            return
         phase = self.phase_of()
         # contacts robot-object
         f = 0.0
@@ -129,7 +138,9 @@ class Monitor:
         r["grasp_success"] = bool(r["lift_dz_mm"] is not None and r["lift_dz_mm"] > 100
                                   and r["held_after_lift"] and r["held_at_release"])
         resting = r["obj_lowest_z_mm"] < 10 and r["obj_speed_mm_s"] < 10
-        r["pnp_success"] = bool(r["grasp_success"] and resting and r["place_err_mm"] <= 50)
+        r["pnp_success"] = bool(r["grasp_success"] and resting and r["place_err_mm"] <= 50
+                                and not r["sim_unstable"])
+        r["grasp_success"] = bool(r["grasp_success"] and not r["sim_unstable"])
         return r
 
 
@@ -243,7 +254,8 @@ def summarise(rows) -> dict:
                  rotation_in_grip_deg_median=float(np.median([r["rotation_in_grip_deg"] for r in rs
                                                               if r["rotation_in_grip_deg"] is not None]))
                  if any(r["rotation_in_grip_deg"] is not None for r in rs) else None,
-                 final_states={s: sum(r["final_state"] == s for r in rs) for s in ("DONE", "FAILED")})
+                 final_states={s: sum(r["final_state"] == s for r in rs) for s in ("DONE", "FAILED")},
+                 sim_unstable=sum(r["sim_unstable"] for r in rs))
         if method == "pose_perception_recovery":
             k_r = sum(r["recovery_success"] for r in rs)
             m.update(recovery_success_rate=k_r / n, recovery_ci95=wilson(k_r, n),
