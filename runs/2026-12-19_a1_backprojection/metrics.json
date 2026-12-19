@@ -1,0 +1,19 @@
+{
+  "observations": 150,
+  "excluded_lt_200_px": 0,
+  "c1_obs_median_mm_max": 0.0003222366540374369,
+  "c1_all_p95_mm": 0.0004798162885689973,
+  "c1_all_max_mm": 0.002064996746101459,
+  "c1_points": 299660,
+  "c1_pass": true,
+  "c2_z_err_median_mm": 0.000266384929087371,
+  "c2_raylength_err_median_mm": 32.30067443847656,
+  "c2_pass": true,
+  "c3_origin_in_bbox": "150/150",
+  "c3_pass": true,
+  "c3b_silhouette_px_max_gated": 0.027876106194690265,
+  "c3b_silhouette_px_max_lower": 3.9961114711600776,
+  "c3b_pass": true,
+  "c8_observe_ms_median": 18.289397470653057,
+  "c8_observe_ms_p95": 19.25525413826108
+}

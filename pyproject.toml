@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "panda-core"
+version = "0.1.0"
+description = "ROS-free simulation, perception and evaluation core for panda-vision-servo"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+    "mujoco==3.3.6",                 # same version the ROS nodes were run with
+    "numpy",
+    "opencv-python-headless",        # the existing detect_red uses cv2
+    "trimesh",                       # A1 criterion 1: distance to the STL surface
+    "rtree",                         # trimesh closest-point queries need it
+    "pyyaml",                        # run config files
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+# panda_vision_servo is mapped so panda_core can wrap detect_red without moving it.
+packages = ["panda_core", "panda_core.sim", "panda_core.perception", "panda_vision_servo"]
+
+[tool.setuptools.package-dir]
+panda_vision_servo = "src/panda_vision_servo/panda_vision_servo"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src/panda_vision_servo/test"]
