@@ -67,6 +67,13 @@ class SimScene:
         self._arm_qadr = [self.model.jnt_qposadr[self.model.joint(j).id] for j in ARM_JOINTS]
         self._q_adr = self._arm_qadr + [self.model.jnt_qposadr[self.model.joint("finger_joint1").id]]
         self._renderer = mujoco.Renderer(self.model, self.cfg.height, self.cfg.width)
+        # The first RGB render of a new Renderer differs from every later one (floor shading,
+        # mostly the shadow pass; depth and segmentation are unaffected). Render once at the home
+        # keyframe and discard it, so a seed's observation does not depend on render history.
+        # Found in A3; docs/track-a/A1.md, "사후 수정".
+        mujoco.mj_resetDataKeyframe(self.model, self.data, self.model.key("home").id)
+        mujoco.mj_forward(self.model, self.data)
+        self._render()
         self.seed = None
 
     def reset(self, seed: int, arm_pose: str | None = None) -> None:
