@@ -1,0 +1,268 @@
+name: a3_eval_s4000
+git:
+  commit: a3e94822dd83a47e0e1a4a33a2b17f45ccc7fca5
+  dirty: false
+mujoco: 3.3.6
+script: scripts/a3_eval.py
+seeds:
+- 4000
+- 4001
+- 4002
+- 4003
+- 4004
+- 4005
+- 4006
+- 4007
+- 4008
+- 4009
+- 4010
+- 4011
+- 4012
+- 4013
+- 4014
+- 4015
+- 4016
+- 4017
+- 4018
+- 4019
+- 4020
+- 4021
+- 4022
+- 4023
+- 4024
+- 4025
+- 4026
+- 4027
+- 4028
+- 4029
+- 4030
+- 4031
+- 4032
+- 4033
+- 4034
+- 4035
+- 4036
+- 4037
+- 4038
+- 4039
+- 4040
+- 4041
+- 4042
+- 4043
+- 4044
+- 4045
+- 4046
+- 4047
+- 4048
+- 4049
+- 4050
+- 4051
+- 4052
+- 4053
+- 4054
+- 4055
+- 4056
+- 4057
+- 4058
+- 4059
+- 4060
+- 4061
+- 4062
+- 4063
+- 4064
+- 4065
+- 4066
+- 4067
+- 4068
+- 4069
+- 4070
+- 4071
+- 4072
+- 4073
+- 4074
+- 4075
+- 4076
+- 4077
+- 4078
+- 4079
+- 4080
+- 4081
+- 4082
+- 4083
+- 4084
+- 4085
+- 4086
+- 4087
+- 4088
+- 4089
+- 4090
+- 4091
+- 4092
+- 4093
+- 4094
+- 4095
+- 4096
+- 4097
+- 4098
+- 4099
+axes:
+  position:
+  - label: tuning box +-3cm
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: ring 3-6cm
+    arm: pre_grasp
+    r_range:
+    - 0.03
+    - 0.06
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: ring 6-9cm
+    arm: pre_grasp
+    r_range:
+    - 0.06
+    - 0.09
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  depth_noise:
+  - label: '0'
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: 1mm
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.001
+    dropout: 0.0
+    occlusion: 0.0
+  - label: 2mm
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.002
+    dropout: 0.0
+    occlusion: 0.0
+  - label: 4mm
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.004
+    dropout: 0.0
+    occlusion: 0.0
+  - label: 1mm+5%drop
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.001
+    dropout: 0.05
+    occlusion: 0.0
+  - label: 2mm+5%drop
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.002
+    dropout: 0.05
+    occlusion: 0.0
+  - label: 4mm+5%drop
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.004
+    dropout: 0.05
+    occlusion: 0.0
+  occlusion:
+  - label: '0'
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: 10%
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.1
+  - label: 25%
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.25
+  - label: 40%
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.4
+  distance:
+  - label: home
+    arm: home
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: home-pre_grasp
+    arm:
+    - 0.0
+    - 0.4145
+    - 0.0
+    - -1.570395
+    - 0.0
+    - 2.1399999999999997
+    - -0.04515000000000002
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: pre_grasp
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: pre_grasp-lower
+    arm:
+    - 0.0
+    - 0.6395
+    - 0.0
+    - -1.57
+    - 0.0
+    - 2.44
+    - 0.695
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: lower
+    arm: lower
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+pose_config:
+  init: plane_prior
+  voxel: 0.004
+  reference: decimated
+  rest: stable
+  min_points: 200
+  max_points: 20000
+  icp_max_dist: 0.01
+  min_confidence: 0.29
+  below_tol: 0.01
+  check_points: 12000
+  upright_iters: 30
+  upright: true
+  refine_6dof: false
+  max_tilt: 8.0
+  min_height: 0.008
+  seed: 0
+  plane_points: 3000
+  mask_erode: 1
+  free_space: true
+  fs_margin: 0.01
+  fs_dilate: 3
+  long_offsets: []
+  long_offsets_border_only: true

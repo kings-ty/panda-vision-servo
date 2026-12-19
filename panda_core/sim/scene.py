@@ -34,6 +34,7 @@ class SceneConfig:
     camera: str = "hand_cam"
     object_xy: tuple = (0.7, 0.0)            # keyframe "home" position
     object_xy_range: float = 0.03            # uniform +- m
+    object_r_range: tuple | None = None      # (r0, r1) m: offset uniform over this ring instead
     object_yaw_range: tuple = (0.0, 180.0)   # uniform, deg
     object_drop_z: float = 0.03              # keyframe "home" height
     settle_s: float = 2.0
@@ -82,7 +83,14 @@ class SimScene:
         rng = np.random.default_rng(seed)
         m, d = self.model, self.data
         mujoco.mj_resetDataKeyframe(m, d, m.key("home").id)
-        xy = np.asarray(cfg.object_xy) + rng.uniform(-cfg.object_xy_range, cfg.object_xy_range, 2)
+        if cfg.object_r_range is None:
+            off = rng.uniform(-cfg.object_xy_range, cfg.object_xy_range, 2)
+        else:   # A3: uniform over the ring's area
+            r0, r1 = cfg.object_r_range
+            r = np.sqrt(rng.uniform(r0 ** 2, r1 ** 2))
+            th = rng.uniform(0, 2 * np.pi)
+            off = r * np.array([np.cos(th), np.sin(th)])
+        xy = np.asarray(cfg.object_xy) + off
         yaw = np.deg2rad(rng.uniform(*cfg.object_yaw_range))
         a = self._obj_qadr
         d.qpos[a:a + 3] = [xy[0], xy[1], cfg.object_drop_z]
