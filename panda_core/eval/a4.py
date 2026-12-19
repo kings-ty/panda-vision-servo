@@ -2,19 +2,22 @@
 
 Ground truth is used here, to judge, and nowhere in the control path (docs/track-a/A4.md).
 """
+import dataclasses
 import math
 import time
 
 import mujoco
 import numpy as np
 
+from ..control.ik import hand_mesh_vertices
 from ..grasp import GraspConfig, PoseGrasp
 from ..perception.model import load_reference
 from ..perception.pose import PoseConfig, PoseEstimator
 from ..sim.robot import SimRobot
 from ..sim.scene import SimScene
 from ..types import PoseEstimate
-from .harness import wilson
+from . import conditions
+from .harness import AXES, Level, wilson
 
 METHODS = ("pose_perception", "pose_gt", "hsv_servo", "hsv_servo_gravcomp", "pose_perception_recovery")
 RECOVERY_OFFSET = 0.12     # m along the object's width, first attempt only (A4.md: 90 mm grazed it)
@@ -51,6 +54,12 @@ class Monitor:
         self.corners = np.array([[x, y, z] for x in (self.lo[0], self.hi[0])
                                  for y in (self.lo[1], self.hi[1]) for z in (self.lo[2], self.hi[2])])
         self.verts = V[np.random.default_rng(0).choice(len(V), min(4000, len(V)), replace=False)]
+        # The hand body has no collision with the object in this model (A4 확장), so palm
+        # penetration is measured geometrically: hand mesh vertices inside the object's box.
+        self.hand_verts = hand_mesh_vertices(m)
+        self.hand_radius = float(np.linalg.norm(self.hand_verts, axis=1).max())
+        self.box_centre, self.box_half = (self.lo + self.hi) / 2, (self.hi - self.lo) / 2
+        self.floor = scene.floor_geom
         d = scene.data
         self.z0 = float(d.xpos[self.box][2])
         self.zaxis0 = d.xmat[self.box].reshape(3, 3)[:, 2].copy()
@@ -62,7 +71,9 @@ class Monitor:
         self.r = dict(collision_before_close=False, peak_force_approach_N=0.0, peak_force_N=0.0,
                       vmax_near_approach=0.0, vmax_near_place=0.0, vmax_far=0.0,
                       lift_dz_mm=None, held_after_lift=None, held_at_release=None,
-                      rotation_in_grip_deg=None, collision_state="", sim_unstable=False)
+                      rotation_in_grip_deg=None, collision_state="", sim_unstable=False,
+                      palm_penetration_mm=0.0, palm_penetration_state="",
+                      table_force_place_N=0.0, table_force_at_release_N=None)
 
     def _held(self, d) -> bool:
         touch = set()
@@ -90,6 +101,16 @@ class Monitor:
                     f += abs(self.f6[0])
                     break
         self.r["peak_force_N"] = max(self.r["peak_force_N"], f)
+        self._palm(d)
+        if phase in ("place", "release"):
+            ft = 0.0
+            for i, c in enumerate(d.contact[:d.ncon]):
+                if self.floor in (c.geom1, c.geom2) and ({c.geom1, c.geom2} & self.box_geoms):
+                    mujoco.mj_contactForce(m, d, i, self.f6)
+                    ft += abs(self.f6[0])
+            self.r["table_force_place_N"] = max(self.r["table_force_place_N"], ft)
+            if phase == "release" and self.r["table_force_at_release_N"] is None:
+                self.r["table_force_at_release_N"] = ft
         if phase == "approach" and f > 0:
             if not self.r["collision_before_close"]:
                 self.r["collision_state"] = self.state_of()
@@ -125,6 +146,19 @@ class Monitor:
             if phase == "release":
                 self.r["held_at_release"] = self._held(d)
             self.prev_phase = phase
+
+    def _palm(self, d) -> None:
+        Rh, ph = d.xmat[self.hand].reshape(3, 3), d.xpos[self.hand]
+        Ro, po = d.xmat[self.box].reshape(3, 3), d.xpos[self.box]
+        c = Ro.T @ (ph - po) - self.box_centre
+        if np.any(np.abs(c) > self.box_half + self.hand_radius):
+            return
+        W = (self.hand_verts @ Rh.T + (ph - po)) @ Ro - self.box_centre   # object box frame
+        depth = np.min(self.box_half - np.abs(W), axis=1)                   # > 0: inside
+        dmax = float(depth.max())
+        if dmax > 0 and 1e3 * dmax > self.r["palm_penetration_mm"]:
+            self.r["palm_penetration_mm"] = 1e3 * dmax
+            self.r["palm_penetration_state"] = self.state_of()
 
     def finish(self, place_xy) -> dict:
         d = self.s.data

@@ -22,7 +22,8 @@ SERVO_PLACE = [-0.348, 0.723, 0, -1.57, 0, 2.6, 0.695]
 
 @dataclass
 class GraspConfig:
-    grasp_height: float = 0.115     # m, object frame z of the pad centre (top is 0.150)
+    object_top: float = 0.150       # m, object model height (the STL; tested against the mesh)
+    palm_clearance: float = 0.010   # m, palm above the object top at the grasp (A4 확장)
     approach: float = 0.10          # m above the grasp point
     lift: float = 0.15              # m
     v_near: float = 0.10            # m/s, TCP: descend, close, lift, place, release, retreat
@@ -34,7 +35,8 @@ class GraspConfig:
     open: float = 0.04              # finger_joint1 target, m
     closed: float = 0.0
     empty_finger: float = 0.010     # m: below this after closing, the hand is empty (A4.md)
-    place_clearance: float = 0.015  # m, TCP above its grasp height when releasing
+    place_base: float = 0.005       # m, planned height of the object's base above the table
+    observe_joints: list = field(default_factory=lambda: list(ARM_POSES["pre_grasp"]))
     retreat: float = 0.10           # m
     max_attempts: int = 2           # the first try and one retry
     place_joints: list = field(default_factory=lambda: list(SERVO_PLACE))
@@ -64,6 +66,8 @@ class PoseGrasp:
         self.pose_hook = pose_hook          # evaluation: perturb the estimate on a given attempt
         self.ik = ArmIK(robot.model)
         self.place_xy = self.ik.fk(self.cfg.place_joints)[0][:2]
+        # TCP height in the object frame: palm `palm_clearance` above the top
+        self.grasp_height = self.cfg.object_top + self.cfg.palm_clearance - self.ik.palm_to_tcp
         self.state = "START"
         self.attempt = 0
         self.events: list[dict] = []        # what the controller saw and decided
@@ -98,7 +102,8 @@ class PoseGrasp:
             return self._fail("invalid_pose")
         c = self.cfg
         _, R_now = self.ik.fk(self.robot.q())
-        p, R = grasp_frame(est.T_world_obj, c.grasp_height, R_now)
+        p, R = grasp_frame(est.T_world_obj, self.grasp_height, R_now)
+        self._T_est = est.T_world_obj
         up = np.array([0.0, 0.0, 1.0])
         sols = {}
         q = self.robot.q()
@@ -120,7 +125,7 @@ class PoseGrasp:
         c = self.cfg
         up = np.array([0.0, 0.0, 1.0])
         z_lift = self._grasp_p[2] + c.lift
-        z_place = self._grasp_p[2] + c.place_clearance
+        z_place = c.place_base + (self._grasp_p[2] - self._T_est[2, 3])   # table at z = 0
         q = self._sols["lift"]
         sols = {}
         for name, target in (("above_place", np.r_[self.place_xy, z_lift]),
@@ -150,7 +155,7 @@ class PoseGrasp:
             self._hold("RECOVER_OPEN", c.open, c.settle_s)
             if back.converged:
                 self._move("RECOVER_UP", back.q, c.open, c.v_near)
-            self._move("RECOVER_PREGRASP", np.array(ARM_POSES["pre_grasp"]), c.open, c.v_far)
+            self._move("RECOVER_PREGRASP", np.array(c.observe_joints), c.open, c.v_far)
             self._hold("OBSERVE_SETTLE", c.open, c.settle_s)
             self._queue.append(("OBSERVE", None))
         else:
@@ -196,7 +201,7 @@ class PoseGrasp:
         est = self.estimate(self.robot.observe())
         self._event("estimate_home", valid=bool(est.valid), confidence=float(est.confidence),
                     T=np.round(est.T_world_obj, 6).tolist())
-        self._move("TO_PREGRASP", np.array(ARM_POSES["pre_grasp"]), self.cfg.open, self.cfg.v_far)
+        self._move("TO_PREGRASP", np.array(self.cfg.observe_joints), self.cfg.open, self.cfg.v_far)
         # The arm lags its target at the end of a move (up to 2.9 deg on the way back after a
         # failed try, A4.md); 0.5 s brings it within 0.013 deg, so both views are the same view.
         self._hold("OBSERVE_SETTLE", self.cfg.open, self.cfg.settle_s)

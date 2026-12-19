@@ -1,8 +1,13 @@
-"""Damped least-squares IK for the 7 arm joints, on the TCP (the finger pads' midpoint).
+"""Damped least-squares IK for the 7 arm joints, on the TCP (the fingertip pads' midpoint).
 
-The TCP is a point fixed in the hand frame: the midpoint of the first box geom of each finger
-(the pad). The fingers are symmetric, so it does not depend on the opening. Kinematics run on a
-private MjData that holds only arm joint values; nothing here reads the object.
+The TCP is a point fixed in the hand frame: the midpoint of the last box geom of each finger, the
+fingertip pad that touches the object (geoms 73/80 in this model). The first box (70/77) sits at
+the finger root, only 3.4 mm below the palm; using it put the palm 32 mm into the object (A4.md,
+A4 확장). The fingers are symmetric, so the TCP does not depend on the opening.
+
+`palm_to_tcp` is how far the TCP lies below the palm's lowest point between the fingers (hand
+visual mesh, |y| <= 40 mm: the open fingers' inner faces), along the hand z axis.
+Kinematics run on a private MjData that holds only arm joint values; nothing here reads the object.
 """
 from dataclasses import dataclass
 
@@ -22,8 +27,22 @@ class IKResult:
 
 def _pad_geom(m: mujoco.MjModel, body: str) -> int:
     b = m.body(body).id
-    return min(g for g in range(m.ngeom)
+    return max(g for g in range(m.ngeom)
                if m.geom_bodyid[g] == b and m.geom_type[g] == mujoco.mjtGeom.mjGEOM_BOX)
+
+
+def hand_mesh_vertices(m: mujoco.MjModel) -> np.ndarray:
+    """All hand-body mesh vertices in the hand frame (visual meshes included: the real shape)."""
+    hand = m.body("hand").id
+    out = []
+    for g in range(m.ngeom):
+        if m.geom_bodyid[g] == hand and m.geom_type[g] == mujoco.mjtGeom.mjGEOM_MESH:
+            did = m.geom_dataid[g]
+            a, n = m.mesh_vertadr[did], m.mesh_vertnum[did]
+            R = np.zeros(9)
+            mujoco.mju_quat2Mat(R, m.geom_quat[g])
+            out.append(m.mesh_vert[a:a + n] @ R.reshape(3, 3).T + m.geom_pos[g])
+    return np.vstack(out)
 
 
 class ArmIK:
@@ -42,6 +61,9 @@ class ArmIK:
         mid = 0.5 * (self.d.geom_xpos[self.pad_geoms[0]] + self.d.geom_xpos[self.pad_geoms[1]])
         R = self.d.xmat[self.hand].reshape(3, 3)
         self.tcp_in_hand = R.T @ (mid - self.d.xpos[self.hand])
+        hv = hand_mesh_vertices(model)
+        palm_z = float(hv[np.abs(hv[:, 1]) <= 0.040, 2].max())
+        self.palm_to_tcp = float(self.tcp_in_hand[2] - palm_z)
         self._J = np.zeros((6, model.nv))
 
     def fk(self, q) -> tuple[np.ndarray, np.ndarray]:

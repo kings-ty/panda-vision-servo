@@ -75,10 +75,10 @@ def test_planned_speed_is_under_the_limit(ik):
 def test_grasp_frame_closes_across_the_width_and_is_reachable(ik, yaw):
     T = _yaw(yaw)
     _, R_ref = ik.fk(ARM_POSES["pre_grasp"])
-    p, R = grasp_frame(T, GraspConfig().grasp_height, R_ref)
+    p, R = grasp_frame(T, 0.122, R_ref)
     ang = np.degrees(np.arccos(min(1.0, abs(R[:, 1] @ T[:3, 1]))))
     assert ang < 1.0
-    p2, R2 = grasp_frame(T, GraspConfig().grasp_height, R @ np.diag([-1, -1, 1]))
+    p2, R2 = grasp_frame(T, 0.122, R @ np.diag([-1, -1, 1]))
     assert np.trace(R_ref.T @ R) >= np.trace(R_ref.T @ (R @ np.diag([-1, -1, 1]))) - 1e-9
     q = np.array(ARM_POSES["pre_grasp"])
     for dz in (0.10, 0.0, 0.15):
