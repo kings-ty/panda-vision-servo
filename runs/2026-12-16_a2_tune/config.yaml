@@ -1,0 +1,122 @@
+name: a2_tune
+git:
+  commit: 3469910dd33908bb17241fb338dbca50cbb99160
+  dirty: false
+mujoco: 3.3.6
+script: scripts/a2_tune.py
+seeds:
+- 1000
+- 1001
+- 1002
+- 1003
+- 1004
+- 1005
+- 1006
+- 1007
+- 1008
+- 1009
+- 1010
+- 1011
+- 1012
+- 1013
+- 1014
+- 1015
+- 1016
+- 1017
+- 1018
+- 1019
+poses:
+- home
+- pre_grasp
+variants:
+  plane_prior:
+    init: plane_prior
+    voxel: 0.004
+    reference: decimated
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.26
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+  plane_prior_6dof:
+    init: plane_prior
+    voxel: 0.004
+    reference: decimated
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.26
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: false
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+  plane_prior_4dof_then_6dof:
+    init: plane_prior
+    voxel: 0.004
+    reference: decimated
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.26
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: true
+    refine_6dof: true
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+  plane_prior_no_reflection_filter:
+    init: plane_prior
+    voxel: 0.004
+    reference: decimated
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.26
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: -1.0
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+  fpfh:
+    init: fpfh
+    voxel: 0.004
+    reference: decimated
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.26
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+threshold_rule: largest t keeping >= 95% of grasp-correct estimates valid

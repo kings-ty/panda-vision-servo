@@ -1,0 +1,187 @@
+name: a2_pose_eval
+git:
+  commit: 01294d410db25f7045c8a43e97546b6191d312e3
+  dirty: false
+mujoco: 3.3.6
+script: scripts/a2_pose_eval.py
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 32
+- 33
+- 34
+- 35
+- 36
+- 37
+- 38
+- 39
+- 40
+- 41
+- 42
+- 43
+- 44
+- 45
+- 46
+- 47
+- 48
+- 49
+- 50
+- 51
+- 52
+- 53
+- 54
+- 55
+- 56
+- 57
+- 58
+- 59
+- 60
+- 61
+- 62
+- 63
+- 64
+- 65
+- 66
+- 67
+- 68
+- 69
+- 70
+- 71
+- 72
+- 73
+- 74
+- 75
+- 76
+- 77
+- 78
+- 79
+- 80
+- 81
+- 82
+- 83
+- 84
+- 85
+- 86
+- 87
+- 88
+- 89
+- 90
+- 91
+- 92
+- 93
+- 94
+- 95
+- 96
+- 97
+- 98
+- 99
+poses:
+- home
+- pre_grasp
+- lower
+gate_poses:
+- home
+- pre_grasp
+variants:
+  plane_prior:
+    init: plane_prior
+    voxel: 0.004
+    reference: decimated
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.26
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+  plane_prior_full_ref:
+    init: plane_prior
+    voxel: 0.004
+    reference: full
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.26
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+  fpfh:
+    init: fpfh
+    voxel: 0.004
+    reference: decimated
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.26
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+  fpfh_full_ref:
+    init: fpfh
+    voxel: 0.004
+    reference: full
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.26
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1

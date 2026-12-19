@@ -27,7 +27,7 @@ def test_observation_values_hold_no_sim_objects(scene):
 
 def test_perception_imports_no_ground_truth():
     pkg = Path(panda_core.__file__).parent / "perception"
-    banned = ("panda_core.sim", "panda_core.checks", "mujoco")
+    banned = ("panda_core.sim", "panda_core.checks", "panda_core.eval", "mujoco")
     for py in pkg.rglob("*.py"):
         for node in ast.walk(ast.parse(py.read_text())):
             names = []
@@ -40,3 +40,11 @@ def test_perception_imports_no_ground_truth():
                 names = [mod]
             for n in names:
                 assert not n.startswith(banned), f"{py.name} imports {n}"
+
+
+def test_estimate_takes_only_an_observation():
+    import inspect
+
+    from panda_core.perception.pose import PoseEstimator
+    params = list(inspect.signature(PoseEstimator.estimate).parameters)
+    assert params == ["self", "obs"]
