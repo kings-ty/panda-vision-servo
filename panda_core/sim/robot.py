@@ -1,0 +1,76 @@
+"""The arm as the controller sees it: joint state, the gripper opening and the hand camera.
+
+Control code gets a SimRobot, never MjData: it can read proprioception and observe(), command
+joint targets, and advance time. Evaluation registers step hooks, which do see MjData (and so
+the object); control code must not.
+
+The arm keeps the model's own joint position actuators. Gravity and Coriolis forces are
+compensated by applying qfrc_bias on the arm dofs before every step (A4.md, 사전 확인: the model
+has no gravcomp, and editing body_gravcomp after compile has no effect). No model file changes.
+"""
+from typing import Callable
+
+import mujoco
+import numpy as np
+
+from ..types import Observation
+from .scene import ARM_JOINTS, SimScene
+
+CONTROL_DT = 0.01     # s, as sim_node: 2 steps of 5 ms per joint_states message
+
+
+class SimRobot:
+    def __init__(self, scene: SimScene, gravcomp: bool = True):
+        self._s = scene
+        m = scene.model
+        self.model = m                      # static kinematics, for IK; holds no state
+        self.gravcomp = gravcomp
+        self._dof = [m.jnt_dofadr[m.joint(j).id] for j in ARM_JOINTS]
+        self._finger = m.jnt_qposadr[m.joint("finger_joint1").id]
+        self._substeps = max(1, round(CONTROL_DT / m.opt.timestep))
+        self.hooks: list[Callable] = []     # evaluation only: f(model, data) after every mj_step
+
+    # --- proprioception and sensing --------------------------------------------------------
+    @property
+    def time(self) -> float:
+        return float(self._s.data.time)
+
+    def q(self) -> np.ndarray:
+        """7 arm joint positions."""
+        return self._s.data.qpos[self._s._arm_qadr].copy()
+
+    def finger(self) -> float:
+        """finger_joint1 position, m (0 closed, 0.04 open; each finger moves this much)."""
+        return float(self._s.data.qpos[self._finger])
+
+    def observe(self) -> Observation:
+        return self._s.observe()
+
+    # --- commands --------------------------------------------------------------------------
+    def command(self, q_arm, grip: float) -> None:
+        d = self._s.data
+        d.ctrl[:7] = q_arm
+        d.ctrl[7] = grip
+
+    def hold_current(self, grip: float) -> None:
+        """Command the present configuration (start of an episode)."""
+        self.command(self.q(), grip)
+
+    def open_fingers_now(self, opening: float = 0.04) -> None:
+        """Start of an episode: fingers open, at rest (SimScene.reset leaves them as the keyframe)."""
+        d = self._s.data
+        d.qpos[self._finger] = opening
+        d.qpos[self._s.model.jnt_qposadr[self._s.model.joint("finger_joint2").id]] = opening
+        d.ctrl[7] = opening
+        d.qvel[:] = 0
+        mujoco.mj_forward(self._s.model, d)
+
+    def tick(self) -> None:
+        """Advance CONTROL_DT."""
+        m, d = self._s.model, self._s.data
+        for _ in range(self._substeps):
+            if self.gravcomp:
+                d.qfrc_applied[self._dof] = d.qfrc_bias[self._dof]
+            mujoco.mj_step(m, d)
+            for h in self.hooks:
+                h(m, d)
