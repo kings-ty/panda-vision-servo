@@ -393,7 +393,7 @@ def chapter_a3(v, scene, vis_pts, err_pts):
                                                  f"카메라-물체 {info['cam_obj_dist_m']:.2f} m"])
             g = s["perception"][axis][level.label]
             p3 = np.full((480, 640, 3), BG, np.uint8)
-            p3 = label(p3, [f"100 seed 집계 ({names[axis]} = {level.label})",
+            p3 = label(p3, ["100 seed 집계", f"{names[axis]} = {level.label}",
                             f"잡기 기준 성공 {100 * g['grasp_success_rate']:.0f}%",
                             f"틀렸는데 valid {100 * g['false_valid_rate']:.0f}%",
                             f"valid 비율 {100 * g['valid_rate']:.0f}%",
@@ -422,7 +422,8 @@ def chapter_a3(v, scene, vis_pts, err_pts):
         "",
         "모든 축에서 '틀린 추정을 valid라고 하는 것'이 '정확도가 떨어지는 것'보다 먼저 온다.",
         "  신뢰도 임계값 0.29는 깨끗한 장면에서 정했고, 조건이 바뀌면 지켜지지 않는다.",
-        f"틀린 valid는 물체 긴 축 방향 미끄러짐 (A3.md). 가림 25-40%에서 {min(slides):.0f}-{max(slides):.0f} mm.",
+        f"틀린 valid는 전부 물체 긴 축 방향 미끄러짐 (A3.md). 가림 25-40%의 틀린 valid {len(slides)}개 중",
+        f"  {sum(x > 20 for x in slides)}개가 20 mm를 넘는다 (최대 {max(slides):.0f} mm).",
         "!→ 깨끗한 시뮬 depth에서의 A2 통과는 실제 센서에 그대로 옮겨지지 않는다.",
         "~노이즈는 가우시안이지 실제 센서 모델이 아니다. 출처: " + str(A3_RUN),
     ], 12)
