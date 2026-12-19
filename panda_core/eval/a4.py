@@ -251,9 +251,10 @@ def summarise(rows) -> dict:
                  vmax_near_approach_max=max(r["vmax_near_approach"] for r in rs),
                  vmax_near_place_max=max(r["vmax_near_place"] for r in rs),
                  vmax_far_max=max(r["vmax_far"] for r in rs),
+                 # only trials that held the object: otherwise it is lying where it was (0 deg)
                  rotation_in_grip_deg_median=float(np.median([r["rotation_in_grip_deg"] for r in rs
-                                                              if r["rotation_in_grip_deg"] is not None]))
-                 if any(r["rotation_in_grip_deg"] is not None for r in rs) else None,
+                                                              if r["grasp_success"]]))
+                 if any(r["grasp_success"] for r in rs) else None,
                  final_states={s: sum(r["final_state"] == s for r in rs) for s in ("DONE", "FAILED")},
                  sim_unstable=sum(r["sim_unstable"] for r in rs))
         if method == "pose_perception_recovery":
