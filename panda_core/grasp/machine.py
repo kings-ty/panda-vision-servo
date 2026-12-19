@@ -1,0 +1,225 @@
+"""Pick-and-place from a PoseEstimate, structured like servo_node: states, an entry time, and
+cosine moves. Sequence (docs/track-a/A4.md): estimate at home, move to pre_grasp, re-estimate,
+above -> descend -> close -> check -> lift -> check -> transport -> place -> release -> retreat.
+A failed check (fingers closed on nothing) opens, backs off to pre_grasp, re-estimates and
+tries once more.
+
+Inputs are the robot's proprioception, its camera (through `estimate`) and nothing else.
+"""
+from dataclasses import asdict, dataclass, field
+from typing import Callable
+
+import numpy as np
+
+from ..control import ArmIK, Segment, plan_segment
+from ..sim.robot import CONTROL_DT, SimRobot
+from ..sim.scene import ARM_POSES
+from ..types import Observation, PoseEstimate
+
+# servo_node.PLACE, copied so this package does not import ROS (test_a4_grasp checks it matches)
+SERVO_PLACE = [-0.348, 0.723, 0, -1.57, 0, 2.6, 0.695]
+
+
+@dataclass
+class GraspConfig:
+    grasp_height: float = 0.115     # m, object frame z of the pad centre (top is 0.150)
+    approach: float = 0.10          # m above the grasp point
+    lift: float = 0.15              # m
+    v_near: float = 0.10            # m/s, TCP: descend, close, lift, place, release, retreat
+    v_far: float = 0.50             # m/s, TCP: transit
+    t_min: float = 0.5              # s, shortest move
+    close_s: float = 1.0
+    settle_s: float = 0.5
+    release_s: float = 1.0
+    open: float = 0.04              # finger_joint1 target, m
+    closed: float = 0.0
+    empty_finger: float = 0.010     # m: below this after closing, the hand is empty (A4.md)
+    place_clearance: float = 0.015  # m, TCP above its grasp height when releasing
+    retreat: float = 0.10           # m
+    max_attempts: int = 2           # the first try and one retry
+    place_joints: list = field(default_factory=lambda: list(SERVO_PLACE))
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def grasp_frame(T_obj: np.ndarray, height: float, R_ref: np.ndarray):
+    """TCP target: the object-frame point (0, 0, height); hand z down; closing axis (hand y)
+    along the object's y axis in the horizontal plane, of the two signs the one nearer R_ref."""
+    p = T_obj[:3, :3] @ np.array([0.0, 0.0, height]) + T_obj[:3, 3]
+    y = T_obj[:3, 1].copy()
+    y[2] = 0.0
+    y /= np.linalg.norm(y)
+    z = np.array([0.0, 0.0, -1.0])
+    cands = [np.column_stack([np.cross(s * y, z), s * y, z]) for s in (1.0, -1.0)]
+    R = max(cands, key=lambda Rc: np.trace(R_ref.T @ Rc))
+    return p, R
+
+
+class PoseGrasp:
+    def __init__(self, robot: SimRobot, estimate: Callable[[Observation], PoseEstimate],
+                 cfg: GraspConfig | None = None,
+                 pose_hook: Callable[[PoseEstimate, int], PoseEstimate] | None = None):
+        self.robot, self.estimate, self.cfg = robot, estimate, cfg or GraspConfig()
+        self.pose_hook = pose_hook          # evaluation: perturb the estimate on a given attempt
+        self.ik = ArmIK(robot.model)
+        self.place_xy = self.ik.fk(self.cfg.place_joints)[0][:2]
+        self.state = "START"
+        self.attempt = 0
+        self.events: list[dict] = []        # what the controller saw and decided
+        self._queue: list[tuple[str, Segment]] = []
+        self._seg: Segment | None = None
+        self._t0 = 0.0
+
+    # --- bookkeeping ---------------------------------------------------------------------
+    def _event(self, kind: str, **kw):
+        self.events.append(dict(t=round(self.robot.time, 3), state=self.state, attempt=self.attempt,
+                                kind=kind, **kw))
+
+    def _move(self, name, q1, grip1, v, t_min=None):
+        q0, g0 = (self._queue[-1][1].q1, self._queue[-1][1].grip1) if self._queue else \
+            (self._seg.q1, self._seg.grip1) if self._seg is not None else (self.robot.q(), self.cfg.open)
+        self._queue.append((name, plan_segment(self.ik, q0, q1, v, g0, grip1,
+                                               self.cfg.t_min if t_min is None else t_min)))
+
+    def _hold(self, name, grip1, secs):
+        q0, g0 = (self._queue[-1][1].q1, self._queue[-1][1].grip1) if self._queue else \
+            (self._seg.q1, self._seg.grip1)
+        self._queue.append((name, Segment(q0, q0, g0, grip1, secs, 0.0)))
+
+    # --- decisions -----------------------------------------------------------------------
+    def _observe_and_plan(self):
+        est = self.estimate(self.robot.observe())
+        if self.pose_hook is not None:
+            est = self.pose_hook(est, self.attempt)
+        self._event("estimate", valid=bool(est.valid), confidence=float(est.confidence),
+                    T=np.round(est.T_world_obj, 6).tolist())
+        if not est.valid:
+            return self._fail("invalid_pose")
+        c = self.cfg
+        _, R_now = self.ik.fk(self.robot.q())
+        p, R = grasp_frame(est.T_world_obj, c.grasp_height, R_now)
+        up = np.array([0.0, 0.0, 1.0])
+        sols = {}
+        q = self.robot.q()
+        for name, target in (("above", p + c.approach * up), ("grasp", p), ("lift", p + c.lift * up)):
+            r = self.ik.solve(target, R, q)
+            if not r.converged:
+                self._event("ik_failed", target=name, pos_err=r.pos_err, rot_err_deg=r.rot_err_deg)
+                return self._fail("ik")
+            sols[name] = r.q
+            q = r.q
+        self._grasp_p, self._grasp_R, self._sols = p, R, sols
+        self._move("TO_ABOVE", sols["above"], c.open, c.v_far)
+        self._move("DESCEND", sols["grasp"], c.open, c.v_near)
+        self._hold("CLOSE", c.closed, c.close_s)
+        self._hold("SETTLE", c.closed, c.settle_s)
+        self._queue.append(("CHECK_CLOSE", None))
+
+    def _plan_after_lift_check(self):
+        c = self.cfg
+        up = np.array([0.0, 0.0, 1.0])
+        z_lift = self._grasp_p[2] + c.lift
+        z_place = self._grasp_p[2] + c.place_clearance
+        q = self._sols["lift"]
+        sols = {}
+        for name, target in (("above_place", np.r_[self.place_xy, z_lift]),
+                             ("place", np.r_[self.place_xy, z_place]),
+                             ("retreat", np.r_[self.place_xy, z_place + c.retreat])):
+            r = self.ik.solve(target, self._grasp_R, q)
+            if not r.converged:
+                self._event("ik_failed", target=name, pos_err=r.pos_err, rot_err_deg=r.rot_err_deg)
+                return self._fail("ik", retry=False)
+            sols[name] = r.q
+            q = r.q
+        self._move("TRANSPORT", sols["above_place"], c.closed, c.v_far)
+        self._move("PLACE", sols["place"], c.closed, c.v_near)
+        self._hold("RELEASE", c.open, c.release_s)
+        self._move("RETREAT", sols["retreat"], c.open, c.v_near)
+        self._queue.append(("DONE", None))
+
+    def _fail(self, why, retry=True):
+        self._event("failure", why=why)
+        if retry and self.attempt + 1 < self.cfg.max_attempts:
+            self.attempt += 1
+            c = self.cfg
+            cur_q = self._seg.q1 if self._seg is not None else self.robot.q()
+            _, R_now = self.ik.fk(cur_q)
+            p_now, _ = self.ik.fk(cur_q)
+            back = self.ik.solve(p_now + np.array([0, 0, c.approach]), R_now, cur_q)
+            self._hold("RECOVER_OPEN", c.open, c.settle_s)
+            if back.converged:
+                self._move("RECOVER_UP", back.q, c.open, c.v_near)
+            self._move("RECOVER_PREGRASP", np.array(ARM_POSES["pre_grasp"]), c.open, c.v_far)
+            self._hold("OBSERVE_SETTLE", c.open, c.settle_s)
+            self._queue.append(("OBSERVE", None))
+        else:
+            self._queue = [("FAILED", None)]
+
+    def _check(self, which):
+        f = self.robot.finger()
+        empty = f < self.cfg.empty_finger
+        self._event("check", which=which, finger_m=f, empty=bool(empty))
+        if empty:
+            self._fail("empty_after_" + which)
+        elif which == "close":
+            self._move("LIFT", self._sols["lift"], self.cfg.closed, self.cfg.v_near)
+            self._hold("LIFT_SETTLE", self.cfg.closed, self.cfg.settle_s)
+            self._queue.append(("CHECK_LIFT", None))
+        else:
+            self._plan_after_lift_check()
+
+    # --- loop ----------------------------------------------------------------------------
+    def _next(self):
+        while True:
+            if not self._queue:
+                return
+            name, seg = self._queue.pop(0)
+            self.state = name
+            if seg is not None:
+                self._seg, self._t0 = seg, self.robot.time
+                self._event("enter", duration=seg.duration, v_limit=seg.v_limit)
+                return
+            self._event("enter")
+            if name == "OBSERVE":
+                self._observe_and_plan()
+            elif name == "CHECK_CLOSE":
+                self._check("close")
+            elif name == "CHECK_LIFT":
+                self._check("lift")
+            elif name in ("DONE", "FAILED"):
+                self._queue = []
+                return
+
+    def start(self):
+        self.robot.hold_current(self.cfg.open)
+        est = self.estimate(self.robot.observe())
+        self._event("estimate_home", valid=bool(est.valid), confidence=float(est.confidence),
+                    T=np.round(est.T_world_obj, 6).tolist())
+        self._move("TO_PREGRASP", np.array(ARM_POSES["pre_grasp"]), self.cfg.open, self.cfg.v_far)
+        # The arm lags its target at the end of a move (up to 2.9 deg on the way back after a
+        # failed try, A4.md); 0.5 s brings it within 0.013 deg, so both views are the same view.
+        self._hold("OBSERVE_SETTLE", self.cfg.open, self.cfg.settle_s)
+        self._queue.append(("OBSERVE", None))
+        self._next()
+
+    def step(self):
+        """One control period. Returns False once DONE or FAILED."""
+        if self.state in ("DONE", "FAILED"):
+            return False
+        q, g = self._seg.at(self.robot.time - self._t0)
+        self.robot.command(q, g)
+        self.robot.tick()
+        if self.robot.time - self._t0 >= self._seg.duration - 1e-9:
+            self._next()
+        return self.state not in ("DONE", "FAILED")
+
+    def run(self, max_t: float = 60.0):
+        self.start()
+        t_end = self.robot.time + max_t
+        while self.robot.time < t_end and self.step():
+            pass
+        if self.state not in ("DONE", "FAILED"):
+            self._event("timeout")
+            self.state = "FAILED"
+        return self.state
