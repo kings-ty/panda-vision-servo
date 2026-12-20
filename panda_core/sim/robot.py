@@ -39,6 +39,13 @@ class SimRobot:
         """7 arm joint positions."""
         return self._s.data.qpos[self._s._arm_qadr].copy()
 
+    def external_torque(self) -> np.ndarray:
+        """Estimated external joint torques, Nm (as the real Panda reports tau_ext): the actuator
+        torque minus the model's gravity and Coriolis torque. Inertial torque is not removed, so
+        it is only clean when the arm moves slowly."""
+        d = self._s.data
+        return d.qfrc_actuator[self._dof] + d.qfrc_applied[self._dof] - d.qfrc_bias[self._dof]
+
     def finger(self) -> float:
         """finger_joint1 position, m (0 closed, 0.04 open; each finger moves this much)."""
         return float(self._s.data.qpos[self._finger])

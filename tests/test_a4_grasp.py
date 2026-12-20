@@ -15,7 +15,7 @@ from panda_core.eval import a4
 from panda_core.eval.hsv_replay import HsvServo, load_servo
 from panda_core.grasp import GraspConfig, grasp_frame
 from panda_core.grasp.machine import SERVO_PLACE
-from panda_core.sim import ARM_POSES
+from panda_core.sim import ARM_POSES, SimScene
 from panda_core.sim.robot import SimRobot
 
 
@@ -148,8 +148,9 @@ def test_control_uses_no_object_state():
 
 def test_sim_robot_exposes_no_state_access():
     public = {n for n in dir(SimRobot) if not n.startswith("_")}
-    assert public == {"command", "finger", "hold_current", "observe", "open_fingers_now", "q",
-                      "tick", "time"}
+    # external_torque: the real Panda reports tau_ext too (A4 확장); it is proprioception
+    assert public == {"command", "external_torque", "finger", "hold_current", "observe",
+                      "open_fingers_now", "q", "tick", "time"}
 
 
 # --- criterion 8: the HSV baseline is the original code -------------------------------------
@@ -221,3 +222,94 @@ def test_monitor_flags_a_simulator_reset(scene):
     mujoco.mj_forward(m, d)
     mon(m, d)
     assert mon.r["sim_unstable"]
+
+
+# --- A4 확장 ---------------------------------------------------------------------------------------
+def test_tcp_is_the_fingertip_and_the_palm_clears_the_top(ik):
+    # fingertip pads (73/80), not the finger-root boxes (70/77) that put the palm in the object
+    assert ik.pad_geoms == (73, 80)
+    assert abs(ik.tcp_in_hand[2] - 0.10365) < 1e-4
+    assert abs(ik.palm_to_tcp - 0.0380) < 5e-4
+    c = GraspConfig()
+    assert abs(c.object_top + c.palm_clearance - ik.palm_to_tcp - 0.122) < 1e-3
+
+
+def test_object_top_matches_the_mesh(scene):
+    m = scene.model
+    g = scene.object_geom
+    a, n = m.mesh_vertadr[m.geom_dataid[g]], m.mesh_vertnum[m.geom_dataid[g]]
+    R = np.zeros(9)
+    mujoco.mju_quat2Mat(R, m.geom_quat[g])
+    V = m.mesh_vert[a:a + n] @ R.reshape(3, 3).T + m.geom_pos[g]
+    assert abs(V[:, 2].max() - GraspConfig().object_top) < 1e-4
+
+
+def test_external_torque_is_small_at_rest_and_sees_a_push(scene):
+    scene.reset(1000, "pre_grasp")
+    robot = SimRobot(scene)
+    robot.hold_current(0.04)
+    for _ in range(100):
+        robot.tick()
+    assert np.abs(robot.external_torque()).max() < 0.2
+    hand = scene.model.body("hand").id
+    robot.hooks.append(lambda m, d: d.xfrc_applied.__setitem__(hand, [0, 0, 10, 0, 0, 0]))
+    for _ in range(50):
+        robot.tick()
+    assert np.abs(robot.external_torque()).max() > 2.0
+
+
+def test_noslip_is_on_only_during_the_episode_and_scenes_match(scene):
+    from panda_core.eval import a4
+    scene.model.opt.noslip_iterations = 0
+    scene.reset(1003, "home")
+    q_ref = scene.data.qpos.copy()
+    seen = []
+    orig = a4._run_one
+
+    def spy(*args, **kw):
+        seen.append((scene.model.opt.noslip_iterations, scene.data.qpos.copy()))
+        return orig(*args, **kw)
+    a4._run_one = spy
+    try:
+        r = a4.run_one(scene, 1003, "pose_gt")
+    finally:
+        a4._run_one = orig
+    assert seen[0][0] == a4.NOSLIP and np.array_equal(seen[0][1], q_ref)
+    assert scene.model.opt.noslip_iterations == 0 and r["noslip"] == a4.NOSLIP
+
+
+def test_contact_place_stops_on_the_table_and_releases(scene):
+    from panda_core.eval import a4
+    r = a4.run_one(scene, 1000, "pose_gt")
+    assert r["pnp_success"] and r["palm_penetration_mm"] == 0.0
+    assert r["table_force_place_N"] < 15.0
+
+
+def test_condition_levels_are_applied_and_restored(scene):
+    from panda_core.eval import a4
+    lv = next(x for x in a4.EXT_AXES["occlusion"] if x.label == "25%")
+    r = a4.run_one(scene, 1000, "pose_perception", _estimator(), level=lv)
+    assert abs(r["occlusion_achieved_mean"] - 0.25) < 0.03 and r["level"] == "25%"
+    ring = a4.EXT_AXES["position"][2]
+    r = a4.run_one(scene, 1000, "pose_gt", level=ring)
+    assert scene.cfg.object_r_range is None
+    assert r["level"] == ring.label
+
+
+def test_palm_penetration_is_measured():
+    # the old finger-root TCP put the palm about 32 mm into the object; the monitor must see it
+    from panda_core.eval import a4
+    from panda_core.grasp import machine
+    s = SimScene()
+    old = machine.ArmIK.__init__
+
+    def root_tcp(self, model):
+        old(self, model)
+        self.tcp_in_hand = self.tcp_in_hand - np.array([0, 0, 0.10365 - 0.0694])
+    machine.ArmIK.__init__ = root_tcp
+    try:
+        r = a4.run_one(s, 1000, "pose_gt")
+    finally:
+        machine.ArmIK.__init__ = old
+        s.close()
+    assert r["palm_penetration_mm"] > 20

@@ -36,6 +36,11 @@ class GraspConfig:
     closed: float = 0.0
     empty_finger: float = 0.010     # m: below this after closing, the hand is empty (A4.md)
     place_base: float = 0.005       # m, planned height of the object's base above the table
+    place_mode: str = "contact"     # "contact": stop on table contact (A4 확장); "height": go to place_base
+    guard_start: float = 0.040      # m, contact mode: planned base height where the slow part starts
+    guard_end: float = -0.030       # m, contact mode: target below the table (stopped before)
+    v_guard: float = 0.02           # m/s, contact mode: speed of the slow part
+    contact_torque: float = 1.5     # Nm, contact mode: |tau_ext - tau_ext at its start|, any joint
     observe_joints: list = field(default_factory=lambda: list(ARM_POSES["pre_grasp"]))
     retreat: float = 0.10           # m
     max_attempts: int = 2           # the first try and one retry
@@ -128,9 +133,14 @@ class PoseGrasp:
         z_place = c.place_base + (self._grasp_p[2] - self._T_est[2, 3])   # table at z = 0
         q = self._sols["lift"]
         sols = {}
-        for name, target in (("above_place", np.r_[self.place_xy, z_lift]),
-                             ("place", np.r_[self.place_xy, z_place]),
-                             ("retreat", np.r_[self.place_xy, z_place + c.retreat])):
+        targets = [("above_place", np.r_[self.place_xy, z_lift]),
+                   ("place", np.r_[self.place_xy, z_place]),
+                   ("retreat", np.r_[self.place_xy, z_place + c.retreat])]
+        if c.place_mode == "contact":
+            off = self._grasp_p[2] - self._T_est[2, 3]
+            targets = [targets[0], ("place", np.r_[self.place_xy, c.guard_start + off]),
+                       ("guard", np.r_[self.place_xy, c.guard_end + off]), targets[2]]
+        for name, target in targets:
             r = self.ik.solve(target, self._grasp_R, q)
             if not r.converged:
                 self._event("ik_failed", target=name, pos_err=r.pos_err, rot_err_deg=r.rot_err_deg)
@@ -139,6 +149,8 @@ class PoseGrasp:
             q = r.q
         self._move("TRANSPORT", sols["above_place"], c.closed, c.v_far)
         self._move("PLACE", sols["place"], c.closed, c.v_near)
+        if c.place_mode == "contact":
+            self._move("PLACE_GUARDED", sols["guard"], c.closed, c.v_guard)
         self._hold("RELEASE", c.open, c.release_s)
         self._move("RETREAT", sols["retreat"], c.open, c.v_near)
         self._queue.append(("DONE", None))
@@ -215,7 +227,24 @@ class PoseGrasp:
         q, g = self._seg.at(self.robot.time - self._t0)
         self.robot.command(q, g)
         self.robot.tick()
-        if self.robot.time - self._t0 >= self._seg.duration - 1e-9:
+        if self.state == "PLACE_GUARDED":
+            tau = self.robot.external_torque()
+            if self.robot.time - self._t0 < 0.2:      # reference while already moving slowly
+                self._tau0 = tau
+            elif np.abs(tau - self._tau0).max() > self.cfg.contact_torque:
+                self._event("contact", tau=np.round(tau - self._tau0, 2).tolist(),
+                            z_planned_left=float(self.ik.fk(self._seg.q1)[0][2] - self.ik.fk(q)[0][2]))
+                # stop where we are: the release segment starts from the measured joints
+                held = self.robot.q()
+                self._queue[0] = (self._queue[0][0], Segment(held, held, g, self.cfg.open,
+                                                             self.cfg.release_s, 0.0))
+                name, ret = self._queue[1]           # RETREAT was planned from below the table
+                self._queue[1] = (name, plan_segment(self.ik, held, ret.q1, self.cfg.v_near,
+                                                     self.cfg.open, self.cfg.open, self.cfg.t_min))
+                self._seg = Segment(held, held, g, g, 0.0, 0.0)
+                self._t0 = self.robot.time
+        if self.state not in ("DONE", "FAILED") and self._seg is not None and \
+                self.robot.time - self._t0 >= self._seg.duration - 1e-9:
             self._next()
         return self.state not in ("DONE", "FAILED")
 

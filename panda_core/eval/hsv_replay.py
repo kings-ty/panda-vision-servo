@@ -124,6 +124,7 @@ class HsvServo:
         self._joints = [m.jnt_qposadr[m.joint(j).id] for j in
                         [f"joint{i}" for i in range(1, 8)] + ["finger_joint1"]]
         self.state = "START"
+        self.frame_filter = None      # evaluation conditions: f(rgb) -> rgb, on every camera frame
 
     def _joint_state(self):
         d = self.scene.data
@@ -138,6 +139,8 @@ class HsvServo:
             self.robot.tick()                       # sim_node.step: 2 mj_steps
             if float(d.time) + 1e-9 >= next_cam:    # sim_node.publish_image -> vision_node
                 rgb = self.scene._render()
+                if self.frame_filter is not None:
+                    rgb = self.frame_filter(rgb)
                 det = self.detect_red(rgb, MIN_AREA)
                 msg = _PointStamped(_Header(float(d.time)))
                 if det:
