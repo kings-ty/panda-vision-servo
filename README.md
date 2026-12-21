@@ -14,6 +14,30 @@ Recording from the original sensing project:
 [Watch or download the compressed MP4](https://raw.githubusercontent.com/kings-ty/panda-vision-servo/main/docs/demo.mp4)
 | [Original WebM](https://raw.githubusercontent.com/kings-ty/panda-vision-servo/main/docs/test.webm)
 
+## A4 Demo: 6D Pose Grasp vs. the Original Servo
+
+[![A4 demo](docs/media/a4_demo_preview.gif)](docs/media/a4_demo.mp4)
+
+[Watch the 38 s MP4](docs/media/a4_demo.mp4). It has three clips, all from the
+A4 extension judge run (seeds are not picked for their outcome):
+
+1. **Seed 6000, 6D pose.** The arm uses the A2 pose estimate and IK, and stops
+   placing when the joint torque shows table contact. Pick-and-place succeeds.
+2. **Seed 6000, original HSV visual servo** (replayed outside ROS). It closes
+   without holding the object.
+3. **Seed 6001, 6D pose, a failure.** The object is placed 59 mm off target,
+   outside the 50 mm tolerance.
+
+Over seeds 6000–6099, pick-and-place succeeds 96% [90, 98] of the time with the
+6D pose and 2% [1, 7] with the HSV servo
+([run](runs/2026-12-20_a4_ext_eval_s6000/), details in
+[docs/track-a/A4.md](docs/track-a/A4.md)). This is in simulation only. The HSV
+numbers come from a replay, not a ROS run. A Docker ROS check agreed on 9 of 13
+scenes, below its 12 of 13 criterion.
+
+Regenerate the video with `PYTHONPATH=. python scripts/a4_demo_video.py docs/media/a4_demo.mp4`.
+Each clip's result is checked against the judge run.
+
 ## Sensing and Perception Report
 
 [![Report first page](docs/report-preview.jpg)](docs/SensingAndPerception.pdf)
