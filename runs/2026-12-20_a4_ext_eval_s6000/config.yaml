@@ -1,0 +1,373 @@
+name: a4_ext_eval_s6000
+git:
+  commit: af31d2a9fb0c5ccf750b9b6e1a488b28d5aa64de
+  dirty: false
+mujoco: 3.3.6
+script: scripts/a4_ext_eval.py
+seeds:
+- 6000
+- 6001
+- 6002
+- 6003
+- 6004
+- 6005
+- 6006
+- 6007
+- 6008
+- 6009
+- 6010
+- 6011
+- 6012
+- 6013
+- 6014
+- 6015
+- 6016
+- 6017
+- 6018
+- 6019
+- 6020
+- 6021
+- 6022
+- 6023
+- 6024
+- 6025
+- 6026
+- 6027
+- 6028
+- 6029
+- 6030
+- 6031
+- 6032
+- 6033
+- 6034
+- 6035
+- 6036
+- 6037
+- 6038
+- 6039
+- 6040
+- 6041
+- 6042
+- 6043
+- 6044
+- 6045
+- 6046
+- 6047
+- 6048
+- 6049
+- 6050
+- 6051
+- 6052
+- 6053
+- 6054
+- 6055
+- 6056
+- 6057
+- 6058
+- 6059
+- 6060
+- 6061
+- 6062
+- 6063
+- 6064
+- 6065
+- 6066
+- 6067
+- 6068
+- 6069
+- 6070
+- 6071
+- 6072
+- 6073
+- 6074
+- 6075
+- 6076
+- 6077
+- 6078
+- 6079
+- 6080
+- 6081
+- 6082
+- 6083
+- 6084
+- 6085
+- 6086
+- 6087
+- 6088
+- 6089
+- 6090
+- 6091
+- 6092
+- 6093
+- 6094
+- 6095
+- 6096
+- 6097
+- 6098
+- 6099
+jobs:
+- - baseline
+  - baseline
+  - pose_perception
+- - baseline
+  - baseline
+  - pose_gt
+- - baseline
+  - baseline
+  - hsv_servo
+- - position
+  - ring 3-6cm
+  - pose_perception
+- - position
+  - ring 3-6cm
+  - pose_gt
+- - position
+  - ring 3-6cm
+  - hsv_servo
+- - position
+  - ring 6-9cm
+  - pose_perception
+- - position
+  - ring 6-9cm
+  - pose_gt
+- - position
+  - ring 6-9cm
+  - hsv_servo
+- - depth_noise
+  - 1mm
+  - pose_perception
+- - depth_noise
+  - 2mm
+  - pose_perception
+- - depth_noise
+  - 4mm
+  - pose_perception
+- - depth_noise
+  - 1mm+5%drop
+  - pose_perception
+- - depth_noise
+  - 2mm+5%drop
+  - pose_perception
+- - depth_noise
+  - 4mm+5%drop
+  - pose_perception
+- - occlusion
+  - 10%
+  - pose_perception
+- - occlusion
+  - 10%
+  - hsv_servo
+- - occlusion
+  - 25%
+  - pose_perception
+- - occlusion
+  - 25%
+  - hsv_servo
+- - occlusion
+  - 40%
+  - pose_perception
+- - occlusion
+  - 40%
+  - hsv_servo
+- - observe_pose
+  - home-pre_grasp
+  - pose_perception
+- - observe_pose
+  - home-pre_grasp
+  - pose_gt
+- - observe_pose
+  - pre_grasp-lower
+  - pose_perception
+- - observe_pose
+  - pre_grasp-lower
+  - pose_gt
+- - observe_pose
+  - lower
+  - pose_perception
+- - observe_pose
+  - lower
+  - pose_gt
+levels:
+  position:
+  - label: tuning box +-3cm
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: ring 3-6cm
+    arm: pre_grasp
+    r_range:
+    - 0.03
+    - 0.06
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: ring 6-9cm
+    arm: pre_grasp
+    r_range:
+    - 0.06
+    - 0.09
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  depth_noise:
+  - label: 1mm
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.001
+    dropout: 0.0
+    occlusion: 0.0
+  - label: 2mm
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.002
+    dropout: 0.0
+    occlusion: 0.0
+  - label: 4mm
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.004
+    dropout: 0.0
+    occlusion: 0.0
+  - label: 1mm+5%drop
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.001
+    dropout: 0.05
+    occlusion: 0.0
+  - label: 2mm+5%drop
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.002
+    dropout: 0.05
+    occlusion: 0.0
+  - label: 4mm+5%drop
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.004
+    dropout: 0.05
+    occlusion: 0.0
+  occlusion:
+  - label: 10%
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.1
+  - label: 25%
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.25
+  - label: 40%
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.4
+  observe_pose:
+  - label: home-pre_grasp
+    arm:
+    - 0.0
+    - 0.4145
+    - 0.0
+    - -1.570395
+    - 0.0
+    - 2.1399999999999997
+    - -0.04515000000000002
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: pre_grasp
+    arm: pre_grasp
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: pre_grasp-lower
+    arm:
+    - 0.0
+    - 0.6395
+    - 0.0
+    - -1.57
+    - 0.0
+    - 2.44
+    - 0.695
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+  - label: lower
+    arm: lower
+    r_range: null
+    sigma: 0.0
+    dropout: 0.0
+    occlusion: 0.0
+grasp_config:
+  object_top: 0.15
+  palm_clearance: 0.01
+  approach: 0.1
+  lift: 0.15
+  v_near: 0.1
+  v_far: 0.5
+  t_min: 0.5
+  close_s: 1.0
+  settle_s: 0.5
+  release_s: 1.0
+  open: 0.04
+  closed: 0.0
+  empty_finger: 0.01
+  place_base: 0.005
+  place_mode: contact
+  guard_start: 0.04
+  guard_end: -0.03
+  v_guard: 0.02
+  contact_torque: 1.5
+  observe_joints:
+  - 0
+  - 0.529
+  - 0
+  - -1.57
+  - 0
+  - 2.28
+  - 0.695
+  retreat: 0.1
+  max_attempts: 2
+  place_joints:
+  - -0.348
+  - 0.723
+  - 0
+  - -1.57
+  - 0
+  - 2.6
+  - 0.695
+pose_config:
+  init: plane_prior
+  voxel: 0.004
+  reference: decimated
+  rest: stable
+  min_points: 200
+  max_points: 20000
+  icp_max_dist: 0.01
+  min_confidence: 0.29
+  below_tol: 0.01
+  check_points: 12000
+  upright_iters: 30
+  upright: true
+  refine_6dof: false
+  max_tilt: 8.0
+  min_height: 0.008
+  seed: 0
+  plane_points: 3000
+  mask_erode: 1
+  free_space: true
+  fs_margin: 0.01
+  fs_dilate: 3
+  long_offsets: []
+  long_offsets_border_only: true
+noslip_iterations: 5
+near_zone_m: 0.05
+speed_margin: 0.8
