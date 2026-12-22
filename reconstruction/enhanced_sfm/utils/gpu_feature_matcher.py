@@ -1,6 +1,6 @@
 """
-PyTorch CUDA 기반 Feature Detection & Matching
-OpenCV CUDA 대신 PyTorch를 사용한 GPU 가속화
+PyTorch CUDA-based feature detection & matching
+GPU acceleration with PyTorch instead of OpenCV CUDA
 """
 
 import torch
@@ -13,18 +13,18 @@ from typing import Tuple, List, Dict
 import time
 
 class GPUFeatureMatcher:
-    """PyTorch CUDA 기반 Feature Detection & Matching"""
+    """PyTorch CUDA-based feature detection & matching"""
     
     def __init__(self, max_features: int = 16384, device: str = 'auto'):
         self.max_features = max_features
         self.device = self._setup_device(device)
         
-        # PyTorch CUDA 기반 feature detector 초기화
+        # initialise the PyTorch CUDA-based feature detector
         self.sift = self._setup_sift_detector()
         print(f"🚀 GPU Feature Matcher initialized on {self.device}")
     
     def _setup_device(self, device: str) -> torch.device:
-        """CUDA 디바이스 설정"""
+        """Set up the CUDA device"""
         if device == 'auto':
             if torch.cuda.is_available():
                 device = 'cuda'
@@ -36,9 +36,9 @@ class GPUFeatureMatcher:
         return torch.device(device)
     
     def _setup_sift_detector(self):
-        """Kornia SIFT detector 설정"""
+        """Set up the Kornia SIFT detector"""
         if self.device.type == 'cuda':
-            # GPU에서 Kornia SIFT 사용 (간단한 파라미터만)
+            # Kornia SIFT on the GPU (simple parameters only)
             try:
                 detector = KF.SIFTFeature(
                     num_features=self.max_features,
@@ -55,14 +55,14 @@ class GPUFeatureMatcher:
                     detector = cv2.SIFT_create(nfeatures=self.max_features)
                     self.device = torch.device('cpu')
         else:
-            # CPU에서는 OpenCV SIFT 사용
+            # OpenCV SIFT on the CPU
             detector = cv2.SIFT_create(nfeatures=self.max_features)
         
         return detector
     
     def extract_features_gpu(self, image_path: str) -> Dict:
-        """GPU에서 features 추출"""
-        # 이미지 로드
+        """Extract features on the GPU"""
+        # load the image
         image = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
         if image is None:
             raise ValueError(f"Cannot load image: {image_path}")
@@ -73,22 +73,22 @@ class GPUFeatureMatcher:
             return self._extract_features_cpu(image)
     
     def _extract_features_cuda(self, image: np.ndarray) -> Dict:
-        """CUDA에서 features 추출"""
+        """Extract features with CUDA"""
         start_time = time.time()
         
         # NumPy -> PyTorch tensor
         image_tensor = torch.from_numpy(image).float().to(self.device)
         image_tensor = image_tensor.unsqueeze(0).unsqueeze(0) / 255.0  # [1, 1, H, W]
         
-        # SIFT features 추출
+        # extract SIFT features
         with torch.no_grad():
             lafs, descriptors = self.sift(image_tensor)
         
-        # Tensor -> NumPy (CPU로 이동)
+        # Tensor -> NumPy (move to CPU)
         keypoints_np = lafs[0].cpu().numpy()  # [N, 2, 3]
         descriptors_np = descriptors[0].cpu().numpy()  # [N, 128]
         
-        # OpenCV 형식으로 변환
+        # convert to OpenCV format
         keypoints = []
         for i in range(keypoints_np.shape[0]):
             x = keypoints_np[i, 0, 2]
@@ -107,7 +107,7 @@ class GPUFeatureMatcher:
         }
     
     def _extract_features_cpu(self, image: np.ndarray) -> Dict:
-        """CPU에서 features 추출 (fallback)"""
+        """Extract features on the CPU (fallback)"""
         start_time = time.time()
         
         keypoints, descriptors = self.sift.detectAndCompute(image, None)
@@ -122,25 +122,25 @@ class GPUFeatureMatcher:
         }
     
     def match_features_gpu(self, desc1: np.ndarray, desc2: np.ndarray) -> List:
-        """GPU에서 feature matching"""
+        """Feature matching on the GPU"""
         if self.device.type == 'cuda':
             return self._match_features_cuda(desc1, desc2)
         else:
             return self._match_features_cpu(desc1, desc2)
     
     def _match_features_cuda(self, desc1: np.ndarray, desc2: np.ndarray) -> List:
-        """CUDA에서 feature matching"""
+        """Feature matching with CUDA"""
         start_time = time.time()
         
         # NumPy -> PyTorch tensor
         desc1_tensor = torch.from_numpy(desc1).to(self.device)
         desc2_tensor = torch.from_numpy(desc2).to(self.device)
         
-        # Distance matrix 계산 (GPU)
+        # compute the distance matrix (GPU)
         with torch.no_grad():
             distances = torch.cdist(desc1_tensor, desc2_tensor, p=2)
         
-        # 최근접 이웃 찾기
+        # find nearest neighbours
         min_distances, min_indices = torch.min(distances, dim=1)
         
         # Lowe's ratio test
@@ -148,7 +148,7 @@ class GPUFeatureMatcher:
         ratios = distances_sorted[:, 0] / distances_sorted[:, 1]
         good_matches_mask = ratios < 0.75
         
-        # 좋은 매치들만 선별
+        # keep only good matches
         good_indices = torch.where(good_matches_mask)[0]
         matches = []
         
@@ -166,7 +166,7 @@ class GPUFeatureMatcher:
         return matches
     
     def _match_features_cpu(self, desc1: np.ndarray, desc2: np.ndarray) -> List:
-        """CPU에서 feature matching (fallback)"""
+        """Feature matching on the CPU (fallback)"""
         start_time = time.time()
         
         matcher = cv2.BFMatcher()
@@ -186,14 +186,14 @@ class GPUFeatureMatcher:
         return good_matches
 
 def enhance_colmap_with_gpu_features(colmap_integration, image_paths: List[str]):
-    """COLMAP pipeline에 GPU feature detection 통합"""
+    """Integrate GPU feature detection into the COLMAP pipeline"""
     
     print("\n🚀 Starting GPU-accelerated feature extraction...")
     
-    # GPU Feature Matcher 초기화
+    # initialise the GPU feature matcher
     gpu_matcher = GPUFeatureMatcher(max_features=16384)
     
-    # 각 이미지에서 features 추출
+    # extract features from each image
     all_features = {}
     total_start = time.time()
     
@@ -216,14 +216,14 @@ def enhance_colmap_with_gpu_features(colmap_integration, image_paths: List[str])
     return all_features, gpu_matcher
 
 if __name__ == "__main__":
-    # 테스트
+    # test
     print("🧪 Testing GPU Feature Matcher...")
     
-    # 테스트용 이미지 생성
+    # create a test image
     test_image = np.random.randint(0, 255, (600, 800), dtype=np.uint8)
     cv2.imwrite("/tmp/test_image.jpg", test_image)
     
-    # GPU Feature Matcher 테스트
+    # test the GPU feature matcher
     matcher = GPUFeatureMatcher()
     features = matcher.extract_features_gpu("/tmp/test_image.jpg")
     

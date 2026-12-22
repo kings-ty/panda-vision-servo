@@ -1,5 +1,5 @@
 """A4 extension judgement: baseline scene and the A3 axes in closed loop, seeds 6000-6099
-(docs/track-a/A4.md, "A4 확장").
+(docs/track-a/A4.md, "A4 extension").
 
     python scripts/a4_ext_eval.py [--start 6000] [--seeds 100] [--workers 7]
 

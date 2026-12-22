@@ -23,7 +23,7 @@ SERVO_PLACE = [-0.348, 0.723, 0, -1.57, 0, 2.6, 0.695]
 @dataclass
 class GraspConfig:
     object_top: float = 0.150       # m, object model height (the STL; tested against the mesh)
-    palm_clearance: float = 0.010   # m, palm above the object top at the grasp (A4 확장)
+    palm_clearance: float = 0.010   # m, palm above the object top at the grasp (A4 extension)
     approach: float = 0.10          # m above the grasp point
     lift: float = 0.15              # m
     v_near: float = 0.10            # m/s, TCP: descend, close, lift, place, release, retreat
@@ -36,7 +36,7 @@ class GraspConfig:
     closed: float = 0.0
     empty_finger: float = 0.010     # m: below this after closing, the hand is empty (A4.md)
     place_base: float = 0.005       # m, planned height of the object's base above the table
-    place_mode: str = "contact"     # "contact": stop on table contact (A4 확장); "height": go to place_base
+    place_mode: str = "contact"     # "contact": stop on table contact (A4 extension); "height": go to place_base
     guard_start: float = 0.040      # m, contact mode: planned base height where the slow part starts
     guard_end: float = -0.030       # m, contact mode: target below the table (stopped before)
     v_guard: float = 0.02           # m/s, contact mode: speed of the slow part

@@ -32,7 +32,7 @@ def peak_tcp_speed(ik: ArmIK, q0, q1, duration: float, n: int = 200) -> float:
 
 
 # The tracked arm overshoots the planned (kinematic) TCP speed: with a 2% margin the measured peak
-# was 0.53-0.55 m/s for a 0.5 m/s plan (A4.md, 구현 중 바뀐 것). Plan for 80% of the limit.
+# was 0.53-0.55 m/s for a 0.5 m/s plan (A4.md, What changed during implementation). Plan for 80% of the limit.
 SPEED_MARGIN = 0.8
 
 

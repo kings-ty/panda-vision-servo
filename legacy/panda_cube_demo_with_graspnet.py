@@ -401,25 +401,25 @@ class PandaSmartDemo:
         
         current_ctrl = self.data.ctrl[:8].copy()
         target_ctrl = target_pose[:8]
-        steps = 1000 # 천천히 내려감
+        steps = 1000 # descend slowly
         
         for i in range(steps):
-            # 1. 조금씩 이동 (Interpolation)
+            # 1. move a little (interpolation)
             alpha = i / steps
             self.data.ctrl[:8] = current_ctrl * (1-alpha) + target_ctrl * alpha
             mujoco.mj_step(self.model, self.data)
             if i % 5 == 0 and viewer: viewer.sync()
             
-            # 2. 비전 체크 (매 스텝 확인)
+            # 2. vision check (every step)
             found, _, _, _ = self.get_vision_data()
             
             if found:
                 print(f"[VISION] Object Detected at step {i}/{steps}! Stopping descent.")
-                return True # 물체 발견! 이동 중단
+                return True # object found! stop moving
             
             time.sleep(0.002)
             
-        return False # 끝까지 내려갔는데 못 찾음
+        return False # reached the bottom without finding it
 
     def create_synthetic_depth(self, shape):
         """Create synthetic depth image based on red cube position"""
@@ -630,10 +630,10 @@ class PandaSmartDemo:
         print("--- Visual Servoing Started ---")
         self.set_camera_zoom(60)
         
-        max_steps = 800  # 더 짧게
+        max_steps = 800  # shorter
         step = 0
         
-        # 게인값
+        # gains
         GAIN_J1 = -0.0001 
         GAIN_J2 = -0.00008 
         GAIN_J6 = -0.00015
@@ -647,7 +647,7 @@ class PandaSmartDemo:
             found, err_x, err_y, width = self.get_vision_data()
             
             if found:
-                # 물체를 보고 있으면 너비를 계속 업데이트 (기억)
+                # while the object is visible, keep updating the width (memory)
                 last_known_width = width
                 
                 # [Normal approach control]
@@ -657,7 +657,7 @@ class PandaSmartDemo:
                 current_ctrl[5] += err_y * GAIN_J6
                 self.data.ctrl[:] = current_ctrl
                 
-                # 너무 가까워서(170px 이상) 정렬도 잘 됐으면 잡기
+                # grasp if very close (170 px or more) and well aligned
                 if width > 170 and abs(err_x) < 20:
                     print(f"Target Aligned (Visible)! Width: {width}px -> Grasping.")
                     return width
@@ -699,9 +699,9 @@ class PandaSmartDemo:
     def run_demo(self, viewer):
         # Define original poses
         OPEN = 0.04
-        # Task 1: Pre-grasp (공중 대기 자세)
+        # Task 1: Pre-grasp (hover pose)
         pose_task1 = np.array([0, 0.529, 0, -1.57, 0, 2.28, 0.695, OPEN])
-        # Task 2: Lower (내려가는 자세 - 목표점)
+        # Task 2: Lower (descending pose - target)
         pose_task2 = np.array([0, 0.75, 0, -1.57, 0, 2.6, 0.695, OPEN])
 
         poses = [

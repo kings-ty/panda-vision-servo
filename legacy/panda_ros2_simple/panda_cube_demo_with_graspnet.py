@@ -380,7 +380,7 @@ class PandaSmartDemo:
         return analysis
 
     def move_to_pose(self, target_ctrl, duration=3.0, viewer=None):
-        """오리지널 코드의 단순 이동 함수"""
+        """Simple move function from the original code"""
         current_ctrl = self.data.ctrl[:len(target_ctrl)].copy()
         steps = int(duration / (self.model.opt.timestep or 0.002))
         
@@ -392,34 +392,34 @@ class PandaSmartDemo:
 
     def approach_with_vision(self, target_pose, viewer):
         """
-        [Task 2 대체]
-        Task 1 위치에서 Task 2(Lower) 위치로 이동하되, 
-        도중에 물체가 보이면 즉시 멈추고 True를 반환합니다.
+        [replaces Task 2]
+        Move from the Task 1 pose to the Task 2 (Lower) pose, 
+        stopping immediately and returning True if the object comes into view.
         """
         print("--- Scanning while lowering... ---")
         self.set_camera_zoom(60)
         
         current_ctrl = self.data.ctrl[:8].copy()
         target_ctrl = target_pose[:8]
-        steps = 1000 # 천천히 내려감
+        steps = 1000 # descend slowly
         
         for i in range(steps):
-            # 1. 조금씩 이동 (Interpolation)
+            # 1. move a little (interpolation)
             alpha = i / steps
             self.data.ctrl[:8] = current_ctrl * (1-alpha) + target_ctrl * alpha
             mujoco.mj_step(self.model, self.data)
             if i % 5 == 0 and viewer: viewer.sync()
             
-            # 2. 비전 체크 (매 스텝 확인)
+            # 2. vision check (every step)
             found, _, _, _ = self.get_vision_data()
             
             if found:
                 print(f"[VISION] Object Detected at step {i}/{steps}! Stopping descent.")
-                return True # 물체 발견! 이동 중단
+                return True # object found! stop moving
             
             time.sleep(0.002)
             
-        return False # 끝까지 내려갔는데 못 찾음
+        return False # reached the bottom without finding it
 
     def create_synthetic_depth(self, shape):
         """Create synthetic depth image based on red cube position"""
@@ -633,12 +633,12 @@ class PandaSmartDemo:
         max_steps = 4000
         step = 0
         
-        # 게인값
+        # gains
         GAIN_J1 = -0.0001 
         GAIN_J2 = -0.00008 
         GAIN_J6 = -0.00015
 
-        # [핵심] 직전 너비를 기억할 변수
+        # [key] remembers the last width
         last_known_width = 0
 
         while step < max_steps:
@@ -647,30 +647,30 @@ class PandaSmartDemo:
             found, err_x, err_y, width = self.get_vision_data()
             
             if found:
-                # 물체를 보고 있으면 너비를 계속 업데이트 (기억)
+                # while the object is visible, keep updating the width (memory)
                 last_known_width = width
                 
-                # [정상 접근 제어]
+                # [normal approach control]
                 current_ctrl = self.data.ctrl.copy()
                 current_ctrl[0] += err_x * GAIN_J1
                 current_ctrl[1] += err_y * GAIN_J2
                 current_ctrl[5] += err_y * GAIN_J6
                 self.data.ctrl[:] = current_ctrl
                 
-                # 너무 가까워서(170px 이상) 정렬도 잘 됐으면 잡기
+                # grasp if very close (170 px or more) and well aligned
                 if width > 170 and abs(err_x) < 20:
                     print(f"Target Aligned (Visible)! Width: {width}px -> Grasping.")
                     return width
 
             else:
-                # [사용자 요청 반영]
-                # 물체가 안 보임 (Width = 0). 그런데 방금 전까지 가까이 있었음(>100).
-                # -> "바로 아래 있다"는 뜻이므로 즉시 잡기 실행!
+                # [per user request]
+                # object not visible (width = 0), but it was close just before (>100).
+                # -> it is "right below", so grasp now!
                 if last_known_width > 100:
                     print(f"Target Lost (Too Close) -> Width: 0. GRASPING NOW!")
                     return last_known_width
                 
-                # 그게 아니라 진짜 못 찾은 거면 대기
+                # otherwise it was really lost: wait
                 mujoco.mj_step(self.model, self.data)
                 if viewer: viewer.sync()
                 continue
@@ -697,11 +697,11 @@ class PandaSmartDemo:
         return last_known_width
 
     def run_demo(self, viewer):
-        # 오리지널 Poses 정의
+        # original pose definitions
         OPEN = 0.04
-        # Task 1: Pre-grasp (공중 대기 자세)
+        # Task 1: Pre-grasp (hover pose)
         pose_task1 = np.array([0, 0.529, 0, -1.57, 0, 2.28, 0.695, OPEN])
-        # Task 2: Lower (내려가는 자세 - 목표점)
+        # Task 2: Lower (descending pose - target)
         pose_task2 = np.array([0, 0.75, 0, -1.57, 0, 2.6, 0.695, OPEN])
 
         poses = [
@@ -713,12 +713,12 @@ class PandaSmartDemo:
             np.array([-0.348, 0.723, 0, -1.57, 0, 2.6, 0.695, 0.04]),# Task 6: Place (Gripper Open)
             np.array([-0.348, 0.0705, 0, -1.57, 0, 2.6, 0.695, 0.04])# Task 7: Return to Idle
         ]
-        # --- 1. Task 1: Pre-Grasp 위치로 그냥 이동 (비전 X) ---
+        # --- 1. Task 1: move straight to Pre-Grasp (no vision) ---
         print("\nStep 1: Moving to Pre-Grasp Pose (Blind Move)...")
         self.move_to_pose(pose_task1, duration=3.0, viewer=viewer)
         time.sleep(0.5)
 
-        # --- 2. Task 2: 내려가면서 물체 찾기 (Approach & Search) ---
+        # --- 2. Task 2: search for the object while descending (approach & search) ---
         print("\nStep 2: Lowering & Scanning...")
         found = self.approach_with_vision(pose_task2, viewer)
         
@@ -726,41 +726,41 @@ class PandaSmartDemo:
             print("Object not found during descent. Check position.")
             return
 
-        # --- 3. 물체 발견! 사진 찍기 ---
+        # --- 3. object found! take a picture ---
         self.snapshot_phase()
 
-        # --- 4. Task 3 대체: Visual Servoing (정밀 접근) ---
+        # --- 4. replaces Task 3: visual servoing (fine approach) ---
         print("\nStep 3: Servoing to Object...")
         final_width = self.visual_servoing(viewer)
         print(final_width)
-        # --- 5. 잡기 (Grasp) ---
+        # --- 5. grasp ---
         print("\nStep 4: Grasping...")
         current_pose = self.data.ctrl.copy()
-        current_pose[7] = 0.015 # 꽉 잡기
+        current_pose[7] = 0.015 # grip tight
         self.data.ctrl[:] = current_pose
         for _ in range(200):
             mujoco.mj_step(self.model, self.data)
             viewer.sync()
 
-        # --- 6. 들어올리기 (Lift) ---
+        # --- 6. lift ---
         print("\nStep 5: Lifting...")
         lift_pose = poses[3]  # Task 4: Lift pose
         self.move_to_pose(lift_pose, duration=2.0, viewer=viewer)
         time.sleep(0.5)
         
-        # --- 7. 옆으로 이동 (Move to side) ---
+        # --- 7. move to the side ---
         print("\nStep 6: Moving to side...")
         side_pose = poses[4]  # Task 5: Move to side
         self.move_to_pose(side_pose, duration=3.0, viewer=viewer)
         time.sleep(0.5)
         
-        # --- 8. 놓기 (Place) ---
+        # --- 8. place ---
         print("\nStep 7: Placing object...")
         place_pose = poses[5]  # Task 6: Place
         self.move_to_pose(place_pose, duration=2.0, viewer=viewer)
         time.sleep(0.5)
         
-        # --- 9. 복귀 (Return) ---
+        # --- 9. return ---
         print("\nStep 8: Returning to idle...")
         return_pose = poses[6]  # Task 7: Return to idle
         self.move_to_pose(return_pose, duration=2.0, viewer=viewer)

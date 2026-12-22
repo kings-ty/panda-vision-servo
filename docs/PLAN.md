@@ -1,217 +1,217 @@
-# panda-vision-servo 개발 계획 v2
+# panda-vision-servo development plan v2
 
 Dec 16, 2026 · @leo
 
-## 목적과 범위
+## Purpose and scope
 
-기존 레포를 유지한 채 세 Track으로 나눠 진행한다. Track A를 먼저 완성해 취업 포트폴리오로 쓰고, Track B는 PhD 연구의 핵심으로, Track C는 RL 경험을 확보하는 용도로 쓴다.
+The existing repository is kept and the work is split into three tracks. Track A is completed first and serves as a job-application portfolio. Track B is the core of PhD research, and Track C is for gaining RL experience.
 
-| Track | 연구 질문 | 용도 | 순서 |
+| Track | Research question | Use | Order |
 | --- | --- | --- | --- |
-| A — CV & Manipulation | Model-based 6D pose가 HSV pixel servo보다 얼마나 정확하고 강건한가 | 산업체 CV·Robotics 지원 | 1 |
-| B — Physical property estimation | 외형이 같은 물체의 물리 속성을 상호작용 신호로 추정하고, 그 추정으로 제어를 개선할 수 있는가 | PhD, Embodied AI 지원 | 2 |
-| C — RL active exploration | 탐색 행동 선택에서 RL이 heuristic보다 나은가 | Robot Learning 지원 | 3 |
+| A — CV & Manipulation | How much more accurate and robust is model-based 6D pose than an HSV pixel servo? | industry CV and robotics applications | 1 |
+| B — Physical property estimation | Can physical properties of objects that look the same be estimated from interaction signals, and can that estimate improve control? | PhD and Embodied AI applications | 2 |
+| C — RL active exploration | Is RL better than heuristics at choosing exploration actions? | Robot Learning applications | 3 |
 
-하지 않는 것:
+Not done:
 
-- PPO/SAC로 pick-and-place를 학습해 비교하는 벤치마크
-- 방산 응용
-- 실제 하드웨어 검증 없는 sim-to-real 또는 real-world 성과 주장
-- 연구 질문과 무관한 기술 추가 (FoundationPose와 VLM은 선택 사항)
-- 리팩토링 자체를 목적으로 하는 작업
+- benchmarks that learn pick-and-place with PPO/SAC and compare
+- defence applications
+- sim-to-real or real-world performance claims without real hardware validation
+- adding technology unrelated to the research questions (FoundationPose and VLMs are optional)
+- refactoring for its own sake
 
-## 코드에서 확인된 사실과 제약
+## Facts and constraints confirmed in the code
 
-현재 perception은 2D 픽셀 오차뿐이고, Panda는 position servo라서 impedance control을 바로 할 수 없다. 아래는 2026-12-16 기준 main 브랜치를 shallow clone해서 확인한 내용이다. 미확인 항목은 Phase 0에서 확인한다.
+Perception today is only a 2D pixel error, and the Panda is a position servo, so impedance control is not possible right away. The following was checked on a shallow clone of the main branch as of 2026-12-16. Unchecked items are checked in Phase 0.
 
-| 항목 | 확인 내용 | 계획에 미치는 영향 |
+| Item | What was found | Effect on the plan |
 | --- | --- | --- |
-| Perception | `detection.py`(39줄)는 ROI 안에서 HSV로 빨간색을 마스킹하고, 가장 큰 contour의 bbox 중심 픽셀 오차와 폭만 반환한다 | 6D pose가 없다. Track A의 baseline으로 그대로 보존한다 |
-| 제어 인터페이스 | `sim_node`가 `joint_commands`를 `data.ctrl`에 그대로 쓴다 | 관절 위치 명령만 쓰는 구조다 |
-| Actuator | `panda.xml`의 actuator1–7은 `general` + `gainprm`/`biasprm` 조합(PD가 내장된 position servo)이고, 손목 3축은 forcerange ±12다 | torque나 impedance 제어가 불가능하다. 별도 모델이 필요하다 |
-| 장면 | `sim_node`가 `mjx_single_cube.xml`을 로드한다. cup, bottle 장면도 따로 있다 | 평가용 장면은 새로 정의한다 |
-| 센서 | `mjx_single_cube.xml`과 `scene.xml`에 sensor 정의가 없다 | F/T 센서와 contact 측정을 추가해야 한다 |
-| 대상 메시 | 루트에 `object_h150mm_rot_x.stl`이 있고, `reconstruction/align_object.py`가 정렬, 스케일, 관성 계산을 한다 | CAD reference로 쓸 수 있다. 단위, 원점, 대칭성은 미확인 |
-| ROS2 노드 | `sim_node` 107줄, `vision_node` 60줄, `servo_node` 155줄(scan → servo → grasp → lift → move → place) | 규모가 작아서 감싸기 쉽다 |
-| 테스트 | README에 pytest 실행법이 적혀 있다 | 테스트 파일이 실제로 있는지는 미확인 |
-| `legacy/`, `docs/` | README에 언급돼 있다 | 존재 여부와 내용 미확인 |
+| Perception | `detection.py` (39 lines) masks red with HSV inside an ROI and returns only the pixel error of the largest contour's bbox centre and its width | no 6D pose. Kept as is as Track A's baseline |
+| Control interface | `sim_node` writes `joint_commands` straight into `data.ctrl` | the structure uses joint position commands only |
+| Actuators | actuator1–7 in `panda.xml` are `general` + `gainprm`/`biasprm` (position servos with built-in PD), and the three wrist joints have forcerange ±12 | torque or impedance control is impossible. A separate model is needed |
+| Scene | `sim_node` loads `mjx_single_cube.xml`. Cup and bottle scenes also exist | evaluation scenes are defined anew |
+| Sensors | `mjx_single_cube.xml` and `scene.xml` define no sensors | F/T sensors and contact measurement must be added |
+| Target mesh | `object_h150mm_rot_x.stl` is at the root, and `reconstruction/align_object.py` handles alignment, scale and inertia | usable as a CAD reference. Units, origin and symmetry unchecked |
+| ROS2 nodes | `sim_node` 107 lines, `vision_node` 60 lines, `servo_node` 155 lines (scan → servo → grasp → lift → move → place) | small, so easy to wrap |
+| Tests | the README describes how to run pytest | whether test files actually exist is unchecked |
+| `legacy/`, `docs/` | mentioned in the README | existence and contents unchecked |
 
-## 아키텍처
+## Architecture
 
-새 코드는 ROS에 의존하지 않는 `panda_core`에 쌓는다. 기존 ROS2 노드는 Track A 통합 단계 전까지 손대지 않는다.
+New code goes into `panda_core`, which does not depend on ROS. The existing ROS2 nodes are not touched until the Track A integration stage.
 
-*Diagram: ROS2는 panda\_core를 감싸기만 하고, 실험은 panda\_core에서 돈다 (panda\_core 구조 · ROS2 래퍼 4개, 모듈 4개, 인터페이스 1개)*
+*Diagram: ROS2 only wraps panda\_core, and experiments run in panda\_core (panda\_core structure · 4 ROS2 wrappers, 4 modules, 1 interface)*
 
-CV 쪽(perception)과 로봇학습 쪽(control, envs)은 `PoseEstimate` 하나로만 연결된다. 그래서 두 쪽을 따로 개발하고, source만 바꿔서 통합한다.
+The CV side (perception) and the robot-learning side (control, envs) are connected only through `PoseEstimate`. So the two sides are developed separately and integrated by switching the source.
 
-### 인터페이스
+### Interfaces
 
-- `PoseEstimate`: `T_world_obj`(4×4), `confidence`(0–1), `valid`, `source`(`gt` | `gt_noise` | `perception`), `stamp`
-- `InteractionTrace`: probe 종류, 고정 주기로 기록한 q, dq, 관절 토크, 손목 F/T, 접촉력, EE pose 시계열
-- `PhysEstimate`: 파라미터별 평균과 표준편차(질량부터 시작), 사용한 probe 수
-- `pose_source`는 `gt`, `gt_noise`, `perception` 셋 중 하나로 고른다. `gt_noise`의 노이즈 모델은 Track A 평가에서 측정한 실제 오차 분포로 만든다. 모든 결과 파일에는 어떤 source를 썼는지 기록한다.
+- `PoseEstimate`: `T_world_obj` (4×4), `confidence` (0–1), `valid`, `source` (`gt` | `gt_noise` | `perception`), `stamp`
+- `InteractionTrace`: probe type, and time series of q, dq, joint torques, wrist F/T, contact forces and EE pose recorded at a fixed rate
+- `PhysEstimate`: mean and standard deviation per parameter (starting with mass), number of probes used
+- `pose_source` is one of `gt`, `gt_noise` and `perception`. The noise model of `gt_noise` is built from the real error distribution measured in the Track A evaluation. Every result file records which source was used.
 
-### 최소 변경 원칙
+### Minimal-change principles
 
-1. `panda_core`를 새 패키지로 추가한다. 기존 파일은 import 경로 수준까지만 고친다.
-2. `detection.py`는 옮기지 않는다. `panda_core.perception.hsv`가 기존 함수를 그대로 감싼다.
-3. ROS 통합은 `pose_node`를 새로 추가하는 방식으로 한다. 기존 `vision_node`는 남겨두고 launch 인자로 둘 중 하나를 고른다.
-4. 기존 `demo.launch.py`의 동작은 regression test로 고정한다.
+1. Add `panda_core` as a new package. Existing files are changed at most at the level of import paths.
+2. Do not move `detection.py`. `panda_core.perception.hsv` wraps the existing function as is.
+3. ROS integration adds a new `pose_node`. The existing `vision_node` stays, and a launch argument chooses between them.
+4. The behaviour of the existing `demo.launch.py` is pinned by a regression test.
 
-### 실험 인프라 (처음부터 최소한으로)
+### Experiment infrastructure (minimal from the start)
 
-- Config: YAML과 dataclass를 쓴다. 실행할 때마다 최종 config, git commit hash, seed를 저장한다.
-- 결과는 `runs/<date>_<name>/` 아래 `config.yaml`, `metrics.json`, `raw.csv`(trial별)로 남긴다.
-- 장면 생성기는 seed로 고정한다. 학습이 들어간 결과는 seed 5개 이상으로 보고한다.
-- pytest로 다음을 검증한다: 고정 이미지에서의 HSV detection, 시뮬레이션 결정성, 고정 장면에서 pose 오차가 임계값 이내인지, Track B controller sanity check.
-- Mac에서는 `panda_core`가 ROS 없이 전부 돌아가야 한다. ROS2는 Docker 안에서 통합 데모를 돌릴 때만 쓴다.
+- Config: YAML and dataclasses. Each run saves the final config, the git commit hash and the seeds.
+- Results go under `runs/<date>_<name>/` as `config.yaml`, `metrics.json` and `raw.csv` (per trial).
+- The scene generator is fixed by seed. Results that involve learning are reported over at least 5 seeds.
+- pytest checks: HSV detection on fixed images, simulation determinism, pose error within threshold on fixed scenes, Track B controller sanity checks.
+- On a Mac, `panda_core` must run entirely without ROS. ROS2 is used only inside Docker for the integration demo.
 
-## Phase 0 — 감사 (2–3일)
+## Phase 0 — audit (2–3 days)
 
-코드는 수정하지 않고 `docs/AUDIT.md` 하나만 산출한다. 브랜치는 `audit/phase0`를 쓴다.
+No code changes; the only output is `docs/AUDIT.md`. Branch: `audit/phase0`.
 
-- [ ] Docker에서 기존 데모를 실행하고, baseline 성공 여부와 소요 시간을 기록한다
-- [ ] Topic, message, TF 구조를 정리한다. 카메라 이름, fovy, 해상도도 포함한다
-- [ ] `servo_node` state machine의 전이 조건, 성공 판정 방식, IK 사용 여부를 확인한다
-- [ ] STL의 단위, 원점, watertight 여부, 대칭성, 크기(대각선 길이)를 확인하고, 장면 안 물체의 질량과 접촉 파라미터도 기록한다
-- [ ] Depth 렌더링과 GT pose 추출(body xpos/xquat)이 동작하는지 확인한다
-- [ ] Actuator와 gripper 종류, timestep, Mac에서의 시뮬레이션 속도(real-time factor)를 측정한다
-- [ ] 기존 테스트, `legacy/`, `docs/`가 실제로 있는지 확인한다
-- [ ] Adaptive Impedance coursework 파일을 받았는지 확인한다 (목록은 Track B에 있다)
-- [ ] 이 계획과 코드가 어긋나는 부분을 목록으로 정리한다
+- [ ] Run the existing demo in Docker and record baseline success and duration
+- [ ] Map the topics, messages and TF structure, including camera name, fovy and resolution
+- [ ] Check the `servo_node` state machine's transition conditions, how success is judged, and whether IK is used
+- [ ] Check the STL's units, origin, watertightness, symmetry and size (diagonal length), and record the object's mass and contact parameters in the scene
+- [ ] Check that depth rendering and GT pose extraction (body xpos/xquat) work
+- [ ] Measure actuator and gripper types, timestep, and simulation speed on a Mac (real-time factor)
+- [ ] Check whether the existing tests, `legacy/` and `docs/` actually exist
+- [ ] Check whether the Adaptive Impedance coursework files were received (the list is in Track B)
+- [ ] List where this plan and the code disagree
 
 ## Track A — CV & Manipulation
 
-A1\~A4가 취업용 MVP다. 핵심 결과물은 같은 seed 장면에서 HSV pixel servo와 6D pose grasp를 비교한 표 하나다.
+A1–A4 are the job-application MVP. The key deliverable is one table comparing the HSV pixel servo and the 6D pose grasp on the same seeded scenes.
 
-1. **A1 RGB-D와 GT**: `panda_core.sim`이 RGB, depth, intrinsics, camera extrinsics, 물체의 GT pose를 반환한다.
-   - 완료 기준: 알려진 물체를 depth에서 back-projection한 위치가 GT와 일치한다. 허용 오차는 Phase 0 이후 정한다.
-2. **A2 Model-based 6D pose**: 처리 순서는 HSV 마스크 → 물체 점군 → voxel downsample → FPFH + RANSAC → point-to-plane ICP다. STL에서는 표면 샘플 점군을 만든다.
-   - Confidence는 ICP fitness와 inlier RMSE로 계산한다. 임계값 아래면 `valid=false`로 처리한다.
-   - 대칭 물체는 ADD-S로 평가하고, 모호한 축은 보고서에 명시한다.
-   - GT는 평가에만 쓴다. pipeline 입력으로는 절대 쓰지 않는다.
-   - 실패하면 다음 대안을 순서대로 검토한다: 여러 초기 자세에서 ICP 돌리기, 테이블 평면 제약 걸기, MuJoCo renderer로 render-and-compare.
-3. **A3 평가 harness**: 조건 축은 orientation(학습 때 본 구간과 안 본 구간), depth noise 수준, occlusion 비율, 카메라 거리다.
-   - 지표: translation (mm), rotation (deg), ADD/ADD-S, 성공률(ADD-S < 물체 지름의 10%), M2에서의 latency
-4. **A4 Pose 기반 grasp**: grasp를 물체 좌표계에서 정의한다. 순서는 pre-grasp → approach → grasp → lift → transport → place다. 기존 state machine 구조를 재사용한다.
-   - Grasp 직전에 pose를 한 번 더 추정해서 보정한다. Gripper 폭과 lift 후 물체 높이로 실패를 감지하고, 재추정 후 1회 재시도한다.
-   - HSV servo와 같은 seed 장면에서 비교한다. 지표: pick-and-place 성공률, grasp 성공률, placement error, 소요 시간, 충돌 횟수, recovery 성공률.
-   - Cartesian 목표를 관절 목표로 바꾸는 IK가 필요하다. 기존 코드에 IK가 있는지는 Phase 0에서 확인한다.
-5. **A5 Synthetic data**: domain randomization 항목은 조명, 카메라 pose, 물체 pose, 텍스처, 배경, distractor, occlusion, RGB/depth noise다. 출력은 RGB, depth, mask, bbox, 6D pose, intrinsics/extrinsics다.
-   - 누수 방지: split은 장면 seed 단위로 나눈다. Test set에는 학습에 쓰지 않은 텍스처와 배경을 따로 남겨둔다.
-6. **A6 Learned segmentation**: yolov8n-seg급 경량 모델을 M2의 MPS로 학습한다. HSV 대비 mask IoU를 비교하고, 그 차이가 pose와 grasp 지표에 어떻게 전파되는지 평가한다.
-   - HSV가 실패하는 조건(같은 색 distractor, 조명 변화)을 의도적으로 넣는다.
-   - Ultralytics는 AGPL 라이선스라서, 공개 레포에서 써도 되는지 확인한다.
+1. **A1 RGB-D and GT**: `panda_core.sim` returns RGB, depth, intrinsics, camera extrinsics and the object's GT pose.
+   - Done when: positions back-projected from depth for a known object match GT. The tolerance is set after Phase 0.
+2. **A2 Model-based 6D pose**: the pipeline is HSV mask → object point cloud → voxel downsample → FPFH + RANSAC → point-to-plane ICP. A surface-sample point cloud is built from the STL.
+   - Confidence comes from ICP fitness and inlier RMSE. Below the threshold, `valid=false`.
+   - Symmetric objects are evaluated with ADD-S, and ambiguous axes are stated in the report.
+   - GT is used only for evaluation, never as pipeline input.
+   - If it fails, consider these alternatives in order: ICP from several initial poses, a table-plane constraint, render-and-compare with the MuJoCo renderer.
+3. **A3 Evaluation harness**: condition axes are orientation (ranges seen and unseen in training), depth noise level, occlusion ratio and camera distance.
+   - Metrics: translation (mm), rotation (deg), ADD/ADD-S, success rate (ADD-S < 10% of the object diameter), latency on the M2
+4. **A4 Pose-based grasp**: define the grasp in the object frame. The sequence is pre-grasp → approach → grasp → lift → transport → place. Reuse the existing state-machine structure.
+   - Estimate the pose once more just before the grasp to correct it. Detect failure from gripper width and object height after lift, and retry once after re-estimating.
+   - Compare with the HSV servo on the same seeded scenes. Metrics: pick-and-place success rate, grasp success rate, placement error, duration, number of collisions, recovery success rate.
+   - IK is needed to turn Cartesian targets into joint targets. Whether the existing code has IK is checked in Phase 0.
+5. **A5 Synthetic data**: domain randomization covers lighting, camera pose, object pose, textures, backgrounds, distractors, occlusion and RGB/depth noise. Outputs are RGB, depth, mask, bbox, 6D pose and intrinsics/extrinsics.
+   - Leakage prevention: split by scene seed. The test set keeps textures and backgrounds not used in training.
+6. **A6 Learned segmentation**: train a lightweight model of the yolov8n-seg class on the M2's MPS. Compare mask IoU against HSV, and evaluate how the difference propagates to pose and grasp metrics.
+   - Deliberately include conditions where HSV fails (same-colour distractors, lighting changes).
+   - Ultralytics is AGPL-licensed, so check whether it can be used in a public repository.
 
 ## Track B — Interaction-Based Physical Property Estimation
 
-Torque 모델을 먼저 만들고 검증한 다음, 질량 추정 하나로 전체 파이프라인(probe → estimator → ablation → control)을 끝까지 통과시킨다. 마찰과 compliance는 그다음에 확장한다.
+Build and validate the torque model first, then take one quantity, mass estimation, through the whole pipeline (probe → estimator → ablation → control). Friction and compliance come after.
 
-1. **B1 Torque 제어 Panda**: `panda.xml`을 복사해서 `panda_torque.xml`을 만들고, actuator1–7을 `motor`로 바꾼다(ctrl = torque). Gripper는 그대로 두고, 원본 모델은 수정하지 않는다.
-   - `panda_core.control`에 gravity와 Coriolis 보상(`qfrc_bias`)을 넣은 task-space impedance(OSC) controller를 구현한다.
-   - 완료 기준: 중력 아래에서 자세를 유지하고, step response가 안정적이며, 접촉 중에도 발산하지 않는다. 이 단계가 통과해야 다음으로 간다.
-2. **B2 센서**: link7과 hand 사이 site에 force/torque sensor를 단다. 관절 토크는 actuator force에서 읽고, 접촉력은 gripper–물체 쌍에 대해 `mj_contactForce`로 계산한다.
-   - F/T 값에는 hand 무게가 포함되므로 bias 보상이 필요하다.
-3. **B3 물체 변형**: 같은 메시, 같은 시각 재질을 쓰고 질량만 바꾼다. 마찰과 solref/solimp는 나중에 바꾼다.
-   - 파라미터 범위는 train, held-out interpolation, extrapolation으로 미리 나눠둔다.
-   - MuJoCo 접촉 파라미터를 실제 재료 강성과 같은 물리량으로 해석하지 않는다.
-4. **B4 Scripted probe**: lift(잡고 조금 들어 유지), push(일정 속도로 평면 밀기), press(힘 상한을 둔 수직 누르기). 모든 probe에 힘과 속도 상한을 둔다. 결과는 숨겨진 파라미터 라벨과 함께 `InteractionTrace` 데이터셋으로 저장한다.
-5. **B5 Estimator 사다리**: (1) analytic baseline: 준정적 lift에서 F\_z / g − hand 질량 (2) 수작업 feature + MLP (3) temporal encoder(1D CNN 또는 GRU). 출력은 평균과 불확실성(Gaussian NLL head 또는 ensemble)이고, calibration도 확인한다.
-   - 깨끗한 정적 lift에서는 analytic 방법만으로 질량이 거의 풀린다. 학습 모델의 가치는 노이즈, 짧거나 동적인 probe, 질량과 마찰이 동시에 미지인 상황, 부분 정보에서 보여야 한다. Analytic과 차이가 없으면 그대로 보고한다.
-   - Ablation: vision-only, proprio-only, proprio + F/T, + history 길이, oracle(참 파라미터) 상한. Vision-only는 chance 수준이어야 한다. 그보다 높으면 시각 단서가 새고 있다는 뜻이므로 leakage 점검으로 쓴다.
-   - 평가: in-distribution, held-out interpolation, extrapolation. Seed 5개 이상, 평균 ± 표준편차와 신뢰구간으로 보고한다.
-6. **B6 적응 제어**: 추정값으로 grip force와 impedance gain을 정한다. 값은 물리적으로 타당한 범위 안으로 제한한다.
-   - Fixed impedance, coursework의 adaptive impedance, 추정값 기반 제어를 비교한다.
-   - 지표: slip, peak force, tracking error, 성공률, disturbance recovery, 안정성
+1. **B1 Torque-controlled Panda**: copy `panda.xml` to `panda_torque.xml` and change actuator1–7 to `motor` (ctrl = torque). The gripper stays as is, and the original model is not modified.
+   - Implement a task-space impedance (OSC) controller with gravity and Coriolis compensation (`qfrc_bias`) in `panda_core.control`.
+   - Done when: it holds its posture under gravity, its step response is stable, and it does not diverge in contact. The next step starts only after this passes.
+2. **B2 Sensors**: add a force/torque sensor at a site between link7 and the hand. Joint torques are read from actuator forces, and contact forces are computed with `mj_contactForce` for gripper–object pairs.
+   - F/T values include the hand's weight, so bias compensation is needed.
+3. **B3 Object variants**: same mesh, same visual material, only the mass changes. Friction and solref/solimp change later.
+   - Parameter ranges are split in advance into train, held-out interpolation and extrapolation.
+   - MuJoCo contact parameters are not interpreted as physical quantities such as real material stiffness.
+4. **B4 Scripted probes**: lift (grasp, raise slightly and hold), push (push across the plane at constant speed), press (vertical press with a force cap). Every probe has force and speed caps. Results are saved as an `InteractionTrace` dataset with the hidden parameter labels.
+5. **B5 Estimator ladder**: (1) analytic baseline: F\_z / g − hand mass in a quasi-static lift; (2) hand-made features + MLP; (3) temporal encoder (1D CNN or GRU). Outputs are a mean and an uncertainty (Gaussian NLL head or ensemble), and calibration is checked.
+   - In a clean static lift, the analytic method alone nearly solves mass. The value of learned models has to show under noise, short or dynamic probes, mass and friction unknown together, and partial information. If there is no difference from analytic, that is reported as is.
+   - Ablation: vision-only, proprio-only, proprio + F/T, + history length, oracle (true parameters) upper bound. Vision-only must be at chance. Anything higher means visual cues are leaking, so it serves as a leakage check.
+   - Evaluation: in-distribution, held-out interpolation, extrapolation. At least 5 seeds, reported as mean ± standard deviation with confidence intervals.
+6. **B6 Adaptive control**: set grip force and impedance gains from the estimates, clipped to physically plausible ranges.
+   - Compare fixed impedance, the coursework's adaptive impedance and estimate-based control.
+   - Metrics: slip, peak force, tracking error, success rate, disturbance recovery, stability
 
-### Coursework에서 필요한 파일
+### Files needed from the coursework
 
-- Adaptive impedance control law 구현 소스 전체
-- 사용한 로봇과 시뮬레이션 모델, 환경 설정 (MATLAB인지 Python인지, 어떤 시뮬레이터인지)
-- Adaptation law 유도와 안정성 논증이 담긴 보고서나 노트
-- Gain, 파라미터 설정 파일과 테스트·플롯 스크립트
-- 짧은 메모: 자유도, 제어 주기, torque 제어를 가정했는지 여부
-- 개인 과제물을 재사용해도 되는지 확인 (본인 작업이면 보통 문제없지만 확인해둔다)
+- the full source of the adaptive impedance control law implementation
+- the robot and simulation models and environment setup used (MATLAB or Python, which simulator)
+- the report or notes with the adaptation-law derivation and stability argument
+- gain and parameter configuration files, and test and plotting scripts
+- a short note: degrees of freedom, control rate, whether torque control was assumed
+- confirmation that reusing personal coursework is allowed (usually fine for one's own work, but check)
 
 ## Track C — RL-Based Active Physical Exploration
 
-RL은 가장 강한 heuristic을 이길 때만 채택한다. 못 이기면 "heuristic으로 충분하다"를 결과로 보고한다. Track B5의 estimator가 calibrated uncertainty를 내놓아야 시작할 수 있다.
+RL is adopted only if it beats the strongest heuristic. If it does not, "a heuristic is enough" is reported as the result. It can start only once the Track B5 estimator produces calibrated uncertainty.
 
-### 문제 정의
+### Problem definition
 
-- Episode: 숨겨진 물리 파라미터를 가진 물체 하나와 probe 예산 K회
-- State: estimator의 평균과 std, 지금까지 쓴 probe 횟수, 누적 interaction cost. 참 파라미터는 넣지 않는다
-- Action: push, lift, press, stop (이후 probe 강도나 방향 같은 파라미터형 변형 추가). Stop하면 추정값으로 설정한 controller로 manipulation을 수행한다
-- Reward: manipulation 성공 − stop 시점의 추정 오차 − λ · interaction cost(probe 수, 소요 시간, peak force)
+- Episode: one object with hidden physical parameters and a budget of K probes
+- State: the estimator's mean and std, the number of probes used so far, cumulative interaction cost. The true parameters are not included
+- Action: push, lift, press, stop (later, parametric variants such as probe strength or direction). On stop, manipulation runs with a controller set from the estimates
+- Reward: manipulation success − estimation error at stop − λ · interaction cost (number of probes, duration, peak force)
 
-### 비교 대상
+### Baselines
 
-| 방법 | 설명 |
+| Method | Description |
 | --- | --- |
-| Random | probe를 무작위로 고르고 무작위 시점에 stop |
-| Fixed sequence | 모든 probe를 한 번씩 실행 |
-| Best fixed sequence | 오프라인 탐색으로 찾은 최적 고정 순서 |
-| Uncertainty heuristic | 예측 std를 가장 많이 줄이는 probe를 greedy하게 선택하고, std가 임계값 아래면 stop |
-| PPO | 이산 action, 작은 MLP, CPU에서 학습 |
-| Oracle | 참 파라미터를 아는 controller (상한) |
+| Random | random probes, stop at a random time |
+| Fixed sequence | run every probe once |
+| Best fixed sequence | the best fixed order found by offline search |
+| Uncertainty heuristic | greedily pick the probe that most reduces the predicted std, stop when std falls below a threshold |
+| PPO | discrete actions, small MLP, trained on CPU |
+| Oracle | a controller that knows the true parameters (upper bound) |
 
-### 설계 주의점
+### Design cautions
 
-- Probe 하나가 파라미터 하나만 독립적으로 알려주는 구조라면 greedy heuristic이 거의 최적이다. RL이 끼어들 여지는 probe의 정보량이 숨은 상태에 따라 달라질 때만 생긴다. 예를 들면 물체가 움직여야만 push가 마찰 정보를 주거나, 무거운 물체는 lift 중에 미끄러지는 경우다. 그런 task 변형을 고를 수는 있지만, 고른 이유를 보고서에 밝힌다.
-- 속도를 높이려면 B4에서 모은 trace로 probe 결과를 샘플링하는 대리 환경에서 학습할 수 있다. 단, 최종 평가는 반드시 물리 시뮬레이션에서 하고, held-out 파라미터가 대리 환경 데이터에 섞이지 않게 한다.
-- Go/no-go 기준은 실험 전에 정해둔다. held-out 파라미터에서 seed 5개 이상으로, 가장 강한 heuristic 대비 미리 정한 margin 이상 나아져야 한다.
-- Residual RL은 이 판정이 끝난 뒤에 선택적으로 확장한다.
+- If each probe independently reveals one parameter, the greedy heuristic is nearly optimal. RL only has room when a probe's information depends on hidden state, for example when push gives friction information only if the object moves, or a heavy object slips during lift. Such task variants may be chosen, but the reason is stated in the report.
+- For speed, training can use a surrogate environment that samples probe outcomes from the traces collected in B4. But the final evaluation must be in physics simulation, and held-out parameters must not leak into the surrogate's data.
+- Go/no-go criteria are fixed before the experiment: on held-out parameters, over at least 5 seeds, it must beat the strongest heuristic by a margin set in advance.
+- Residual RL is an optional extension after this verdict.
 
-## 통합
+## Integration
 
-최종 데모는 다음 순서로 돌아간다: Track A의 pose → 접근 → Track C의 policy(또는 heuristic)로 probe 선택 → Track B의 추정 → grip force와 impedance 조정 → pick-and-place. 같은 데모를 `pose_source=gt`와 `perception`으로 각각 돌려서 성능 차이를 보고한다.
+The final demo runs in this order: Track A pose → approach → probe selection by the Track C policy (or heuristic) → Track B estimation → grip force and impedance adjustment → pick-and-place. The same demo is run with `pose_source=gt` and with `perception`, and the performance difference is reported.
 
-## 연산 자원
+## Compute
 
-| 작업 | Mac M2 Pro 16GB | KCL HPC |
+| Task | Mac M2 Pro 16GB | KCL HPC |
 | --- | --- | --- |
-| MuJoCo 시뮬레이션, 데이터 생성, ICP pose | 가능 (CPU) | 불필요 |
-| 경량 segmentation 학습 | 가능 (MPS, 소규모) | 큰 모델이나 sweep할 때만 |
-| Temporal estimator 학습 | 가능 | 불필요 |
-| PPO (저차원 state, 이산 action) | 가능 | seed를 병렬로 돌릴 때만 |
-| FoundationPose (선택) | 불가 (CUDA 필요) | 필요 |
-| ONNX latency (선택) | — | Jetson AGX Xavier에서 실측 |
+| MuJoCo simulation, data generation, ICP pose | yes (CPU) | not needed |
+| lightweight segmentation training | yes (MPS, small scale) | only for large models or sweeps |
+| temporal estimator training | yes | not needed |
+| PPO (low-dimensional state, discrete actions) | yes | only to run seeds in parallel |
+| FoundationPose (optional) | no (needs CUDA) | needed |
+| ONNX latency (optional) | — | measured on a Jetson AGX Xavier |
 
-Torque 모델은 timestep을 줄여야 할 수 있고, 그러면 시뮬레이션이 느려진다. Phase 0에서 속도를 실측한 뒤 필요하면 이 표를 다시 고친다. HPC 접근이 없어도 MVP 전부를 Mac에서 재현할 수 있어야 한다.
+The torque model may need a smaller timestep, which slows the simulation. After measuring speed in Phase 0, this table is revised if needed. The whole MVP must be reproducible on a Mac without HPC access.
 
-## 일정과 gate
+## Schedule and gates
 
-기간은 풀타임에 가깝게 작업한다고 보고 잡은 추정치다. Gate를 통과하기 전에는 다음 단계로 넘어가지 않는다.
+Durations are estimates assuming near full-time work. No step moves on before passing its gate.
 
-*Diagram: Track A MVP가 G1을 통과하면 지원을 시작하고, B와 C는 순서대로 간다 (로드맵 · 단계 7개, gate 3개, 축척 아님)*
+*Diagram: when the Track A MVP passes G1, applications start; B and C follow in order (roadmap · 7 steps, 3 gates, not to scale)*
 
-전체는 대략 3–4개월 분량이다. G1 이후의 단계들은 지원 활동과 병행한다.
+The whole is roughly 3–4 months of work. Steps after G1 run in parallel with applications.
 
-## MVP와 최종 목표
+## MVP and final goals
 
-| 구분 | MVP | 최종 목표 |
+| Area | MVP | Final goal |
 | --- | --- | --- |
-| 취업 (Track A) | A1–A4, HSV 대비 비교표, GIF | A5–A6, learned segmentation이 downstream에 미치는 영향 |
-| PhD (Track B) | 질량 추정, ablation, oracle, held-out 평가 | 마찰과 compliance, B6 적응 제어 |
-| Robot Learning (Track C) | Heuristic 비교와 go/no-go 결과 (음수도 결과) | 파라미터형 action, residual RL |
+| Jobs (Track A) | A1–A4, comparison table against HSV, GIF | A5–A6, the downstream effect of learned segmentation |
+| PhD (Track B) | mass estimation, ablation, oracle, held-out evaluation | friction and compliance, B6 adaptive control |
+| Robot Learning (Track C) | heuristic comparison and go/no-go result (a negative result is a result) | parametric actions, residual RL |
 
-## 리스크
+## Risks
 
-| 리스크 | 대응 |
+| Risk | Response |
 | --- | --- |
-| 근거리 부분 관측에서 FPFH가 실패한다 | 다중 초기화 ICP, 평면 제약, render-and-compare |
-| STL 대칭성 때문에 pose가 모호하다 | ADD-S로 평가하고, 모호한 축을 명시한다 |
-| Torque 제어가 불안정하다 | B1 완료 기준을 통과하기 전에는 다음으로 가지 않는다 |
-| 질량 추정이 analytic으로 너무 쉽게 풀린다 | 노이즈, 동적 probe, 복합 미지수 조건에서의 가치를 보인다 |
-| RL이 heuristic을 못 이긴다 | 유효한 결과로 보고한다 |
-| Mac에서 ROS2를 쓰기 어렵다 | ROS2는 Docker 통합 데모에서만 쓴다 |
-| 범위가 계속 늘어난다 | Gate 없이는 다음 Track을 시작하지 않는다 |
+| FPFH fails on close-range partial views | multi-start ICP, plane constraint, render-and-compare |
+| STL symmetry makes the pose ambiguous | evaluate with ADD-S and state the ambiguous axis |
+| torque control is unstable | do not move on before passing the B1 completion criteria |
+| mass estimation is too easy analytically | show value under noise, dynamic probes and combined unknowns |
+| RL does not beat the heuristic | report it as a valid result |
+| ROS2 is hard to use on a Mac | use ROS2 only in the Docker integration demo |
+| scope keeps growing | no next track without a gate |
 
-## CLI 운영 규칙
+## CLI operating rules
 
-1. 단계마다 브랜치를 따로 둔다 (`audit/phase0`, `track-a/a1-rgbd` 식).
-2. 각 단계는 완료 기준과 테스트를 `docs/`에 먼저 쓰고, 승인을 받은 뒤에 구현한다.
-3. 원본 `panda.xml`과 `mjx_*.xml`을 포함한 `mujoco_menagerie/` 전체, 기존 노드, `demo.launch.py`는 통합 단계 전까지 수정하지 않는다 (2026-12-16 확장). Regression test는 항상 통과해야 한다.
-4. README에 올리는 숫자는 config가 저장된 `runs/` 결과에서만 가져오고, 해당 run 디렉터리를 링크한다.
-5. 실패와 한계는 기록한다. 검증하지 않은 내용은 성과로 주장하지 않는다.
-6. Dependency를 추가할 때는 이유를 한 줄로 밝힌다.
+1. Each stage gets its own branch (`audit/phase0`, `track-a/a1-rgbd` and so on).
+2. Each stage first writes its completion criteria and tests in `docs/`, and is implemented only after approval.
+3. All of `mujoco_menagerie/`, including the original `panda.xml` and `mjx_*.xml`, the existing nodes and `demo.launch.py` are not modified before the integration stage (widened 2026-12-16). Regression tests must always pass.
+4. Numbers in the README come only from `runs/` results with a saved config, and link that run directory.
+5. Failures and limits are recorded. Nothing unverified is claimed as a result.
+6. Each added dependency gets a one-line reason.
