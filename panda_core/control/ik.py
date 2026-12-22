@@ -3,7 +3,7 @@
 The TCP is a point fixed in the hand frame: the midpoint of the last box geom of each finger, the
 fingertip pad that touches the object (geoms 73/80 in this model). The first box (70/77) sits at
 the finger root, only 3.4 mm below the palm; using it put the palm 32 mm into the object (A4.md,
-A4 확장). The fingers are symmetric, so the TCP does not depend on the opening.
+A4 extension). The fingers are symmetric, so the TCP does not depend on the opening.
 
 `palm_to_tcp` is how far the TCP lies below the palm's lowest point between the fingers (hand
 visual mesh, |y| <= 40 mm: the open fingers' inner faces), along the hand z axis.

@@ -148,7 +148,7 @@ def test_control_uses_no_object_state():
 
 def test_sim_robot_exposes_no_state_access():
     public = {n for n in dir(SimRobot) if not n.startswith("_")}
-    # external_torque: the real Panda reports tau_ext too (A4 확장); it is proprioception
+    # external_torque: the real Panda reports tau_ext too (A4 extension); it is proprioception
     assert public == {"command", "external_torque", "finger", "hold_current", "observe",
                       "open_fingers_now", "q", "tick", "time"}
 
@@ -224,7 +224,7 @@ def test_monitor_flags_a_simulator_reset(scene):
     assert mon.r["sim_unstable"]
 
 
-# --- A4 확장 ---------------------------------------------------------------------------------------
+# --- A4 extension ---------------------------------------------------------------------------------------
 def test_tcp_is_the_fingertip_and_the_palm_clears_the_top(ik):
     # fingertip pads (73/80), not the finger-root boxes (70/77) that put the palm in the object
     assert ik.pad_geoms == (73, 80)

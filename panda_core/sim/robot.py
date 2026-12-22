@@ -5,7 +5,7 @@ joint targets, and advance time. Evaluation registers step hooks, which do see M
 the object); control code must not.
 
 The arm keeps the model's own joint position actuators. Gravity and Coriolis forces are
-compensated by applying qfrc_bias on the arm dofs before every step (A4.md, 사전 확인: the model
+compensated by applying qfrc_bias on the arm dofs before every step (A4.md, Pre-checks: the model
 has no gravcomp, and editing body_gravcomp after compile has no effect). No model file changes.
 """
 from typing import Callable

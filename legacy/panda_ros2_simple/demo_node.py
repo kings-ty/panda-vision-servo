@@ -27,7 +27,7 @@ class DemoNode(Node):
         ]
         
         self.current_pose = 0
-        self.timer = self.create_timer(5.0, self.next_pose)  # 5초마다 다음 포즈
+        self.timer = self.create_timer(5.0, self.next_pose)  # next pose every 5 s
         
         print("🎭 Demo controller ready!")
         print("🚀 Starting demo sequence...")

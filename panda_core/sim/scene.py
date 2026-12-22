@@ -71,7 +71,7 @@ class SimScene:
         # The first RGB render of a new Renderer differs from every later one (floor shading,
         # mostly the shadow pass; depth and segmentation are unaffected). Render once at the home
         # keyframe and discard it, so a seed's observation does not depend on render history.
-        # Found in A3; docs/track-a/A1.md, "사후 수정".
+        # Found in A3; docs/track-a/A1.md, "Post-hoc fix".
         mujoco.mj_resetDataKeyframe(self.model, self.data, self.model.key("home").id)
         mujoco.mj_forward(self.model, self.data)
         self._render()

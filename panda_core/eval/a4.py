@@ -22,12 +22,12 @@ from .harness import AXES, Level, wilson
 METHODS = ("pose_perception", "pose_gt", "hsv_servo", "hsv_servo_gravcomp", "pose_perception_recovery")
 RECOVERY_OFFSET = 0.12     # m along the object's width, first attempt only (A4.md: 90 mm grazed it)
 NEAR = 0.05                # m: the slow zone (TCP to object before closing; object to table)
-# MuJoCo's soft contacts let a held object creep down the fingers at ~4 mm/s (A4 확장); extra
+# MuJoCo's soft contacts let a held object creep down the fingers at ~4 mm/s (A4 extension); extra
 # frictional iterations remove it. Switched on after the scene has settled (so scenes match A1-A3)
 # and off again at the end of the episode. The Docker ROS check runs with 0, like sim_node.
 NOSLIP = 5
 
-# A3 axes in closed loop (A4 확장). Depth noise and the observation pose do not apply to the HSV
+# A3 axes in closed loop (A4 extension). Depth noise and the observation pose do not apply to the HSV
 # servo (no depth; it chooses its own views), the GT pose ignores noise and occlusion.
 EXT_AXES = {
     "position": AXES["position"],
@@ -74,7 +74,7 @@ class Monitor:
         self.corners = np.array([[x, y, z] for x in (self.lo[0], self.hi[0])
                                  for y in (self.lo[1], self.hi[1]) for z in (self.lo[2], self.hi[2])])
         self.verts = V[np.random.default_rng(0).choice(len(V), min(4000, len(V)), replace=False)]
-        # The hand body has no collision with the object in this model (A4 확장), so palm
+        # The hand body has no collision with the object in this model (A4 extension), so palm
         # penetration is measured geometrically: hand mesh vertices inside the object's box.
         self.hand_verts = hand_mesh_vertices(m)
         self.hand_radius = float(np.linalg.norm(self.hand_verts, axis=1).max())
@@ -377,7 +377,7 @@ def gate(summary: dict) -> dict:
             "c10_perception_pnp_ge_90pct": p.get("pnp_success_rate", 0) >= 0.90}
 
 
-# --- A4 확장 -------------------------------------------------------------------------------------
+# --- A4 extension -------------------------------------------------------------------------------------
 def ext_jobs() -> list[tuple[str, str, str]]:
     """(axis, level label, method). Levels equal to the baseline (tuning box, pre_grasp) are the
     baseline rows, not run twice."""
