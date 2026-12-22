@@ -15,6 +15,7 @@ dependencies = [
     "trimesh",                       # A1 criterion 1: distance to the STL surface
     "rtree",                         # trimesh closest-point queries need it
     "pyyaml",                        # run config files
+    "open3d==0.20.0",                # A2: FPFH, RANSAC, ICP, decimation (Mac: brew install libusb)
 ]
 
 [project.optional-dependencies]
@@ -22,7 +23,8 @@ test = ["pytest"]
 
 [tool.setuptools]
 # panda_vision_servo is mapped so panda_core can wrap detect_red without moving it.
-packages = ["panda_core", "panda_core.sim", "panda_core.perception", "panda_vision_servo"]
+packages = ["panda_core", "panda_core.sim", "panda_core.perception", "panda_core.eval",
+            "panda_vision_servo"]
 
 [tool.setuptools.package-dir]
 panda_vision_servo = "src/panda_vision_servo/panda_vision_servo"

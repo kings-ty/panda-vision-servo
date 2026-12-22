@@ -1,0 +1,211 @@
+name: a2_pose_eval_s3000
+git:
+  commit: 6fbed2c9349c080c730c6b9d479df9231bfde7b2
+  dirty: false
+mujoco: 3.3.6
+script: scripts/a2_pose_eval.py
+seeds:
+- 3000
+- 3001
+- 3002
+- 3003
+- 3004
+- 3005
+- 3006
+- 3007
+- 3008
+- 3009
+- 3010
+- 3011
+- 3012
+- 3013
+- 3014
+- 3015
+- 3016
+- 3017
+- 3018
+- 3019
+- 3020
+- 3021
+- 3022
+- 3023
+- 3024
+- 3025
+- 3026
+- 3027
+- 3028
+- 3029
+- 3030
+- 3031
+- 3032
+- 3033
+- 3034
+- 3035
+- 3036
+- 3037
+- 3038
+- 3039
+- 3040
+- 3041
+- 3042
+- 3043
+- 3044
+- 3045
+- 3046
+- 3047
+- 3048
+- 3049
+- 3050
+- 3051
+- 3052
+- 3053
+- 3054
+- 3055
+- 3056
+- 3057
+- 3058
+- 3059
+- 3060
+- 3061
+- 3062
+- 3063
+- 3064
+- 3065
+- 3066
+- 3067
+- 3068
+- 3069
+- 3070
+- 3071
+- 3072
+- 3073
+- 3074
+- 3075
+- 3076
+- 3077
+- 3078
+- 3079
+- 3080
+- 3081
+- 3082
+- 3083
+- 3084
+- 3085
+- 3086
+- 3087
+- 3088
+- 3089
+- 3090
+- 3091
+- 3092
+- 3093
+- 3094
+- 3095
+- 3096
+- 3097
+- 3098
+- 3099
+poses:
+- home
+- pre_grasp
+- lower
+gate_poses:
+- home
+- pre_grasp
+variants:
+  plane_prior:
+    init: plane_prior
+    voxel: 0.004
+    reference: decimated
+    rest: stable
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.29
+    below_tol: 0.01
+    check_points: 12000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+    free_space: true
+    fs_margin: 0.01
+    fs_dilate: 3
+    long_offsets: []
+    long_offsets_border_only: true
+  plane_prior_full_ref:
+    init: plane_prior
+    voxel: 0.004
+    reference: full
+    rest: stable
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.29
+    below_tol: 0.01
+    check_points: 12000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+    free_space: true
+    fs_margin: 0.01
+    fs_dilate: 3
+    long_offsets: []
+    long_offsets_border_only: true
+  plane_prior_retry1:
+    init: plane_prior
+    voxel: 0.004
+    reference: decimated
+    rest: stable
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.27
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+    free_space: true
+    fs_margin: 0.01
+    fs_dilate: 3
+    long_offsets: []
+    long_offsets_border_only: true
+  plane_prior_first_attempt:
+    init: plane_prior
+    voxel: 0.004
+    reference: decimated
+    rest: largest
+    min_points: 200
+    max_points: 20000
+    icp_max_dist: 0.01
+    min_confidence: 0.26
+    below_tol: 0.01
+    check_points: 4000
+    upright_iters: 30
+    upright: true
+    refine_6dof: false
+    max_tilt: 8.0
+    min_height: 0.008
+    seed: 0
+    plane_points: 3000
+    mask_erode: 1
+    free_space: false
+    fs_margin: 0.01
+    fs_dilate: 3
+    long_offsets: []
+    long_offsets_border_only: true
