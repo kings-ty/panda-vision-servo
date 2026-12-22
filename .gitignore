@@ -18,3 +18,5 @@ __pycache__/
 # *.ply is tracked with Git LFS (see .gitattributes)
 # reconstruction/resized_images/ is tracked via LFS (approved for publication 2026-12-16)
 /reconstruction/colmap_workspace*/
+*.egg-info/
+MUJOCO_LOG.TXT
