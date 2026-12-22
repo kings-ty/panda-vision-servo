@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest"]
+video = ["pillow"]                  # scripts/progress_video.py: cv2 cannot draw Korean text
 
 [tool.setuptools]
 # panda_vision_servo is mapped so panda_core can wrap detect_red without moving it.

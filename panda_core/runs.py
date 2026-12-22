@@ -39,6 +39,7 @@ def write_metrics(run: Path, metrics: dict) -> None:
 
 def write_rows(run: Path, rows: list[dict], name: str = "raw.csv") -> None:
     with open(run / name, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        # rows may carry different keys (A3: condition bookkeeping); missing cells are empty
+        w = csv.DictWriter(f, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
         w.writeheader()
         w.writerows(rows)
