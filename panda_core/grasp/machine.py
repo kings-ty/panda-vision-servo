@@ -66,9 +66,14 @@ def grasp_frame(T_obj: np.ndarray, height: float, R_ref: np.ndarray):
 class PoseGrasp:
     def __init__(self, robot: SimRobot, estimate: Callable[[Observation], PoseEstimate],
                  cfg: GraspConfig | None = None,
-                 pose_hook: Callable[[PoseEstimate, int], PoseEstimate] | None = None):
+                 pose_hook: Callable[[PoseEstimate, int], PoseEstimate] | None = None,
+                 after_lift: Callable[["PoseGrasp"], float] | None = None):
         self.robot, self.estimate, self.cfg = robot, estimate, cfg or GraspConfig()
         self.pose_hook = pose_hook          # evaluation: perturb the estimate on a given attempt
+        # B1: called once the lift check passes; returns the grip target for transport and
+        # placing (default: cfg.closed, as in A4)
+        self.after_lift = after_lift
+        self.tick_hooks: list[Callable[["PoseGrasp"], None]] = []   # B1: called after each step
         self.ik = ArmIK(robot.model)
         self.place_xy = self.ik.fk(self.cfg.place_joints)[0][:2]
         # TCP height in the object frame: palm `palm_clearance` above the top
@@ -147,10 +152,14 @@ class PoseGrasp:
                 return self._fail("ik", retry=False)
             sols[name] = r.q
             q = r.q
-        self._move("TRANSPORT", sols["above_place"], c.closed, c.v_far)
-        self._move("PLACE", sols["place"], c.closed, c.v_near)
+        grip = c.closed
+        if self.after_lift is not None:
+            grip = float(self.after_lift(self))
+            self._event("transport_grip", grip=grip)
+        self._move("TRANSPORT", sols["above_place"], grip, c.v_far)
+        self._move("PLACE", sols["place"], grip, c.v_near)
         if c.place_mode == "contact":
-            self._move("PLACE_GUARDED", sols["guard"], c.closed, c.v_guard)
+            self._move("PLACE_GUARDED", sols["guard"], grip, c.v_guard)
         self._hold("RELEASE", c.open, c.release_s)
         self._move("RETREAT", sols["retreat"], c.open, c.v_near)
         self._queue.append(("DONE", None))
@@ -243,6 +252,8 @@ class PoseGrasp:
                                                      self.cfg.open, self.cfg.open, self.cfg.t_min))
                 self._seg = Segment(held, held, g, g, 0.0, 0.0)
                 self._t0 = self.robot.time
+        for h in self.tick_hooks:
+            h(self)
         if self.state not in ("DONE", "FAILED") and self._seg is not None and \
                 self.robot.time - self._t0 >= self._seg.duration - 1e-9:
             self._next()
