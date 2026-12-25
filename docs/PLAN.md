@@ -107,6 +107,8 @@ A1–A4 are the job-application MVP. The key deliverable is one table comparing 
 
 Build and validate the torque model first, then take one quantity, mass estimation, through the whole pipeline (probe → estimator → ablation → control). Friction and compliance come after.
 
+> **Order changed on 2026-12-25 (user decision).** Mass and friction are first estimated from contact with the existing position-servo arm, before the torque model. The order is: mass from joint torques, then creep without noslip, then a touch-sensor grid. Criteria are in [`docs/track-b/B1.md`](track-b/B1.md). The torque model, the F/T sensor and the push/press probes below come later.
+
 1. **B1 Torque-controlled Panda**: copy `panda.xml` to `panda_torque.xml` and change actuator1–7 to `motor` (ctrl = torque). The gripper stays as is, and the original model is not modified.
    - Implement a task-space impedance (OSC) controller with gravity and Coriolis compensation (`qfrc_bias`) in `panda_core.control`.
    - Done when: it holds its posture under gravity, its step response is stable, and it does not diverge in contact. The next step starts only after this passes.
