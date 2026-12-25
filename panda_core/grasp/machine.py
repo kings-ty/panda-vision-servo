@@ -44,6 +44,7 @@ class GraspConfig:
     observe_joints: list = field(default_factory=lambda: list(ARM_POSES["pre_grasp"]))
     retreat: float = 0.10           # m
     max_attempts: int = 2           # the first try and one retry
+    tare_s: float = 0.0             # B1: hold this long above the object, hand empty (0 = no hold, A4)
     place_joints: list = field(default_factory=lambda: list(SERVO_PLACE))
 
     def to_dict(self) -> dict:
@@ -126,6 +127,8 @@ class PoseGrasp:
             q = r.q
         self._grasp_p, self._grasp_R, self._sols = p, R, sols
         self._move("TO_ABOVE", sols["above"], c.open, c.v_far)
+        if c.tare_s > 0:
+            self._hold("TARE", c.open, c.tare_s)
         self._move("DESCEND", sols["grasp"], c.open, c.v_near)
         self._hold("CLOSE", c.closed, c.close_s)
         self._hold("SETTLE", c.closed, c.settle_s)

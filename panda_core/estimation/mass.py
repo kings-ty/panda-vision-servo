@@ -70,22 +70,63 @@ def fit_mass(taus, regs) -> tuple[float, float]:
     return m, se
 
 
+def mass_matrix(ik, q) -> np.ndarray:
+    """Arm joint-space inertia M(q), armature included, from the kinematics model (7, 7)."""
+    m, d = ik.m, ik.d
+    ik.fk(q)
+    mujoco.mj_comPos(m, d)
+    mujoco.mj_crb(m, d)
+    M = np.zeros((m.nv, m.nv))
+    mujoco.mj_fullM(m, M, d.qM)
+    return M[np.ix_(ik.dof, ik.dof)]
+
+
+def moving_regression(ik, qs, taus, dt: float, damping_scale: float = 1.0):
+    """For samples taken while the arm moves (B1.md, stage 1, harder probes): remove the arm's own
+    inertia M(q) q̈ and the joint damping D q̇ from tau_ext, and use the TCP's acceleration in the
+    regressor, J_pᵀ (g + a). Velocities and accelerations are finite differences of the joint
+    angles. damping_scale != 1 models a damping coefficient known with that error.
+    Returns (taus_compensated, regressors), both (n, 7)."""
+    qs, taus = np.asarray(qs, float), np.asarray(taus, float)
+    qd = np.gradient(qs, dt, axis=0)
+    qdd = np.gradient(qd, dt, axis=0)
+    p = np.array([ik.fk(q)[0] for q in qs])
+    acc = np.gradient(np.gradient(p, dt, axis=0), dt, axis=0)
+    D = ik.m.dof_damping[ik.dof] * damping_scale
+    comp, regs = [], []
+    for q, v, a, ad in zip(qs, qd, qdd, acc):
+        comp.append(mass_matrix(ik, q) @ a + D * v)
+        ik.fk(q)
+        mujoco.mj_comPos(ik.m, ik.d)
+        pt = ik.d.xpos[ik.hand] + ik.d.xmat[ik.hand].reshape(3, 3) @ ik.tcp_in_hand
+        jac = np.zeros((3, ik.m.nv))
+        mujoco.mj_jac(ik.m, ik.d, jac, None, pt, ik.hand)
+        regs.append(jac[:, ik.dof].T @ (np.array([0.0, 0.0, G]) + ad))
+    return taus - np.array(comp), np.array(regs)
+
+
 class MassProbe:
-    """A PoseGrasp tick hook: collects tau_ext and the regressor during the lift hold."""
+    """A PoseGrasp tick hook: collects tau_ext and the regressor during the lift hold. With
+    record_all it also logs (t, q, tau_ext) in TARE, LIFT and LIFT_SETTLE for offline estimators."""
 
     def __init__(self, state: str = "LIFT_SETTLE", skip_s: float = 0.25,
-                 scale: float = 1.0, offset: float = 0.0):
+                 scale: float = 1.0, offset: float = 0.0, record_all: bool = False):
         self.state, self.skip_s = state, skip_s
         self.scale, self.offset = scale, offset
         self.taus: list[np.ndarray] = []
         self.regs: list[np.ndarray] = []
         self.attempt = None
+        self.record_all = record_all
+        self.log: dict[str, list] = {}
 
     def __call__(self, ctl) -> None:
+        if self.attempt != ctl.attempt and ctl.state in ("TARE", "LIFT", self.state):
+            self.taus, self.regs, self.log, self.attempt = [], [], {}, ctl.attempt   # a retry restarts
+        if self.record_all and ctl.state in ("TARE", "LIFT", "LIFT_SETTLE"):
+            self.log.setdefault(ctl.state, []).append(
+                (ctl.robot.time - ctl._t0, ctl.robot.q(), ctl.robot.external_torque()))
         if ctl.state != self.state or ctl.robot.time - ctl._t0 <= self.skip_s:
             return
-        if self.attempt != ctl.attempt:          # a retry starts a new hold
-            self.taus, self.regs, self.attempt = [], [], ctl.attempt
         q = ctl.robot.q()
         self.taus.append(ctl.robot.external_torque())
         self.regs.append(tcp_weight_regressor(ctl.ik, q))

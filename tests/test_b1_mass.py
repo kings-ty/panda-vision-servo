@@ -83,3 +83,18 @@ def test_probe_ignores_other_states_and_resets_per_attempt():
     p(Ctl)
     assert len(p.taus) == 1 and p.attempt == 1
     s.close()
+
+
+def test_moving_regression_reduces_to_static_when_still(scene):
+    from panda_core.estimation import moving_regression
+    ik = ArmIK(scene.model)
+    q = np.tile(np.array(ARM_POSES["lower"]), (10, 1))
+    tau = np.ones((10, 7))
+    tc, rg = moving_regression(ik, q, tau, 0.01)
+    assert np.allclose(tc, tau)
+    assert np.allclose(rg, tcp_weight_regressor(ik, q[0]))
+
+
+def test_tare_hold_off_by_default():
+    from panda_core.grasp import GraspConfig
+    assert GraspConfig().tare_s == 0.0
