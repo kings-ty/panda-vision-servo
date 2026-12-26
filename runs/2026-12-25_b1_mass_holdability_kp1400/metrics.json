@@ -1,0 +1,109 @@
+{
+  "summary": {
+    "0.05": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "grasp_success": 20,
+      "slide_mm_median": 17.113707944930333,
+      "slide_mm_max": 17.899677923388868,
+      "hold_normal_N_median": 29.792241372047236,
+      "failures": {}
+    },
+    "0.10": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "grasp_success": 20,
+      "slide_mm_median": 17.66904631253491,
+      "slide_mm_max": 20.30112938617573,
+      "hold_normal_N_median": 30.63962053301021,
+      "failures": {}
+    },
+    "0.20": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "grasp_success": 20,
+      "slide_mm_median": 2.89800758135321,
+      "slide_mm_max": 11.697939082524172,
+      "hold_normal_N_median": 31.186706989381882,
+      "failures": {}
+    },
+    "0.30": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "grasp_success": 20,
+      "slide_mm_median": 1.887689763575187,
+      "slide_mm_max": 12.265747657585008,
+      "hold_normal_N_median": 31.390127943734626,
+      "failures": {}
+    },
+    "0.40": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "grasp_success": 20,
+      "slide_mm_median": 3.4294531668673525,
+      "slide_mm_max": 22.684475309897312,
+      "hold_normal_N_median": 31.501507518437208,
+      "failures": {}
+    },
+    "0.50": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "grasp_success": 20,
+      "slide_mm_median": 2.6439735598964424,
+      "slide_mm_max": 10.522230882649586,
+      "hold_normal_N_median": 31.57117112879546,
+      "failures": {}
+    },
+    "0.70": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "grasp_success": 20,
+      "slide_mm_median": 1.5782844565794263,
+      "slide_mm_max": 2.127939491669173,
+      "hold_normal_N_median": 31.650137615752183,
+      "failures": {}
+    },
+    "1.00": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "grasp_success": 20,
+      "slide_mm_median": 1.4723669092032987,
+      "slide_mm_max": 1.7838845207109877,
+      "hold_normal_N_median": 31.71731006961008,
+      "failures": {}
+    }
+  },
+  "wall_s": 106.76340996101499
+}
