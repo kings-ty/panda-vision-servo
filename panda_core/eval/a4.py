@@ -204,7 +204,9 @@ def _settle(robot, secs=1.0):
 
 
 def run_one(scene: SimScene, seed: int, method: str, estimator=None, cfg: GraspConfig | None = None,
-            max_t: float = 60.0, level: Level | None = None, noslip: int = NOSLIP) -> dict:
+            max_t: float = 60.0, level: Level | None = None, noslip: int = NOSLIP,
+            setup=None) -> dict:
+    """One pick-and-place. `setup(ctl)` (B1) may attach hooks to a pose controller before it runs."""
     r_range0 = scene.cfg.object_r_range
     try:
         if level is not None:
@@ -212,7 +214,7 @@ def run_one(scene: SimScene, seed: int, method: str, estimator=None, cfg: GraspC
         scene.model.opt.noslip_iterations = 0
         scene.reset(seed, "home")
         scene.model.opt.noslip_iterations = noslip
-        return _run_one(scene, seed, method, estimator, cfg, max_t, level)
+        return _run_one(scene, seed, method, estimator, cfg, max_t, level, setup)
     finally:
         scene.cfg.object_r_range = r_range0
         scene.model.opt.noslip_iterations = 0
@@ -234,7 +236,7 @@ def _conditioned(scene, seed, level, log):
     return apply
 
 
-def _run_one(scene, seed, method, estimator, cfg, max_t, level) -> dict:
+def _run_one(scene, seed, method, estimator, cfg, max_t, level, setup=None) -> dict:
     robot = SimRobot(scene, gravcomp=(method != "hsv_servo"))
     robot.open_fingers_now()
     cfg = cfg or GraspConfig()
@@ -263,6 +265,8 @@ def _run_one(scene, seed, method, estimator, cfg, max_t, level) -> dict:
                 T[:3, 3] += T[:3, 1] * RECOVERY_OFFSET
                 return PoseEstimate(T, e.confidence, e.valid, e.source, e.stamp)
         ctl = PoseGrasp(robot, est, cfg, hook)
+        if setup is not None:
+            setup(ctl)
         mon = Monitor(scene, ctl.ik.tcp_in_hand,
                       lambda: POSE_PHASE.get(ctl.state, "approach"), lambda: ctl.state)
         robot.hooks.append(mon)

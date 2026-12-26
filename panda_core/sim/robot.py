@@ -29,6 +29,8 @@ class SimRobot:
         self._finger = m.jnt_qposadr[m.joint("finger_joint1").id]
         self._substeps = max(1, round(CONTROL_DT / m.opt.timestep))
         self.hooks: list[Callable] = []     # evaluation only: f(model, data) after every mj_step
+        # B1: a sensor model for tau_ext, f(time) -> (7,) Nm added to every reading; None = exact
+        self.torque_noise: Callable[[float], np.ndarray] | None = None
 
     # --- proprioception and sensing --------------------------------------------------------
     @property
@@ -44,7 +46,10 @@ class SimRobot:
         torque minus the model's gravity and Coriolis torque. Inertial torque is not removed, so
         it is only clean when the arm moves slowly."""
         d = self._s.data
-        return d.qfrc_actuator[self._dof] + d.qfrc_applied[self._dof] - d.qfrc_bias[self._dof]
+        tau = d.qfrc_actuator[self._dof] + d.qfrc_applied[self._dof] - d.qfrc_bias[self._dof]
+        if self.torque_noise is not None:
+            tau = tau + self.torque_noise(float(d.time))
+        return tau
 
     def finger(self) -> float:
         """finger_joint1 position, m (0 closed, 0.04 open; each finger moves this much)."""

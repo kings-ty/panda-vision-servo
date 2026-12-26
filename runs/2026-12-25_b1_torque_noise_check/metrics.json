@@ -1,0 +1,115 @@
+{
+  "summary": {
+    "pose_gt/sigma0.00": {
+      "n": 100,
+      "reached_guard": 100,
+      "pnp_success": 100,
+      "false_early_stop": 0,
+      "jitter_clean_max_Nm": 0.7993790450532217,
+      "jitter_noisy_max_Nm": 0.7993790450532217,
+      "jitter_noisy_p95_Nm": 0.7663580502782327,
+      "stop_after_touch_median_s": 0.0800000000000125,
+      "table_force_place_N_max": 10.344226799246657
+    },
+    "pose_gt/sigma0.05": {
+      "n": 100,
+      "reached_guard": 100,
+      "pnp_success": 100,
+      "false_early_stop": 0,
+      "jitter_clean_max_Nm": 0.7993790450532217,
+      "jitter_noisy_max_Nm": 0.9440790401818364,
+      "jitter_noisy_p95_Nm": 0.8935916647503647,
+      "stop_after_touch_median_s": 0.0800000000000125,
+      "table_force_place_N_max": 10.344226799246657
+    },
+    "pose_gt/sigma0.10": {
+      "n": 100,
+      "reached_guard": 100,
+      "pnp_success": 100,
+      "false_early_stop": 0,
+      "jitter_clean_max_Nm": 0.7993790450532217,
+      "jitter_noisy_max_Nm": 1.1340339911275032,
+      "jitter_noisy_p95_Nm": 1.0877110190243944,
+      "stop_after_touch_median_s": 0.0800000000000125,
+      "table_force_place_N_max": 10.344226799246657
+    },
+    "pose_gt/sigma0.15": {
+      "n": 100,
+      "reached_guard": 100,
+      "pnp_success": 100,
+      "false_early_stop": 2,
+      "jitter_clean_max_Nm": 0.7993790450532217,
+      "jitter_noisy_max_Nm": 1.4169539698040847,
+      "jitter_noisy_p95_Nm": 1.2625361735787493,
+      "stop_after_touch_median_s": 0.0800000000000125,
+      "table_force_place_N_max": 10.39472001957763
+    },
+    "pose_gt/sigma0.20": {
+      "n": 100,
+      "reached_guard": 100,
+      "pnp_success": 100,
+      "false_early_stop": 6,
+      "jitter_clean_max_Nm": 0.7993790450532217,
+      "jitter_noisy_max_Nm": 1.6199088287448773,
+      "jitter_noisy_p95_Nm": 1.4152712393308093,
+      "stop_after_touch_median_s": 0.07999999999998408,
+      "table_force_place_N_max": 10.344226799246657
+    },
+    "pose_perception/sigma0.00": {
+      "n": 100,
+      "reached_guard": 100,
+      "pnp_success": 99,
+      "false_early_stop": 0,
+      "jitter_clean_max_Nm": 0.826348945736683,
+      "jitter_noisy_max_Nm": 0.826348945736683,
+      "jitter_noisy_p95_Nm": 0.8104767148154732,
+      "stop_after_touch_median_s": 0.0899999999999821,
+      "table_force_place_N_max": 9.9417904214653
+    },
+    "pose_perception/sigma0.05": {
+      "n": 100,
+      "reached_guard": 100,
+      "pnp_success": 99,
+      "false_early_stop": 0,
+      "jitter_clean_max_Nm": 0.826348945736683,
+      "jitter_noisy_max_Nm": 1.0508577614416619,
+      "jitter_noisy_p95_Nm": 0.9538744392146024,
+      "stop_after_touch_median_s": 0.0800000000000125,
+      "table_force_place_N_max": 9.9417904214653
+    },
+    "pose_perception/sigma0.10": {
+      "n": 100,
+      "reached_guard": 100,
+      "pnp_success": 99,
+      "false_early_stop": 0,
+      "jitter_clean_max_Nm": 0.826348945736683,
+      "jitter_noisy_max_Nm": 1.2202915108959351,
+      "jitter_noisy_p95_Nm": 1.114277992203451,
+      "stop_after_touch_median_s": 0.0800000000000125,
+      "table_force_place_N_max": 10.919222211339738
+    },
+    "pose_perception/sigma0.15": {
+      "n": 100,
+      "reached_guard": 100,
+      "pnp_success": 100,
+      "false_early_stop": 2,
+      "jitter_clean_max_Nm": 0.826348945736683,
+      "jitter_noisy_max_Nm": 1.393792845164822,
+      "jitter_noisy_p95_Nm": 1.2793412949451306,
+      "stop_after_touch_median_s": 0.0899999999999821,
+      "table_force_place_N_max": 9.9417904214653
+    },
+    "pose_perception/sigma0.20": {
+      "n": 100,
+      "reached_guard": 100,
+      "pnp_success": 99,
+      "false_early_stop": 8,
+      "jitter_clean_max_Nm": 0.826348945736683,
+      "jitter_noisy_max_Nm": 1.56254592748741,
+      "jitter_noisy_p95_Nm": 1.4878114916575726,
+      "stop_after_touch_median_s": 0.07999999999998408,
+      "table_force_place_N_max": 9.921153605813213
+    }
+  },
+  "wall_s": 761.821078043431
+}
