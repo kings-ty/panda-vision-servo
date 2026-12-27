@@ -60,3 +60,20 @@ def set_gripper_gain(scene, kp: float) -> None:
     m, a = scene.model, GRIPPER_ACTUATOR
     m.actuator_gainprm[a, 0] = kp
     m.actuator_biasprm[a, 1] = -kp
+
+
+def grip_geoms(scene) -> list[int]:
+    """Colliding geoms of the two fingers and the object."""
+    m = scene.model
+    bodies = {m.body("left_finger").id, m.body("right_finger").id, scene.object_body}
+    return [g for g in range(m.ngeom) if m.geom_bodyid[g] in bodies and m.geom_contype[g]]
+
+
+def set_grip_friction(scene, mu: float) -> None:
+    """Sliding friction of the finger-object contact. MuJoCo combines a pair by the larger of
+    the two geoms' values, so both sides are set. The floor keeps 1.0, so object-floor and
+    finger-floor contacts are unchanged (max(mu, 1.0) = 1.0 for mu <= 1)."""
+    if not 0 < mu <= 1.0:
+        raise ValueError(f"mu must be in (0, 1], got {mu}")
+    for g in grip_geoms(scene):
+        scene.model.geom_friction[g, 0] = mu

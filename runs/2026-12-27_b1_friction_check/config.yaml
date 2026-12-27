@@ -1,0 +1,64 @@
+name: b1_friction_check
+git:
+  commit: 5e51044e81f5be28044a2b5f7cd892c17cad980c
+  dirty: true
+mujoco: 3.3.6
+script: scripts/b1_friction_check.py
+seeds:
+- 7000
+- 7001
+- 7002
+- 7003
+- 7004
+- 7005
+- 7006
+- 7007
+- 7008
+- 7009
+- 7010
+- 7011
+- 7012
+- 7013
+- 7014
+- 7015
+- 7016
+- 7017
+- 7018
+- 7019
+mus:
+- 0.1
+- 0.2
+- 0.3
+- 0.4
+- 0.5
+- 0.6
+- 0.7
+- 0.8
+- 0.9
+- 1.0
+strategies:
+- fixed_max
+- estimate
+- oracle_mu
+solvers:
+  pyr_ns5:
+    cone: pyramidal
+    noslip: 5
+  ell_ns5:
+    cone: elliptic
+    noslip: 5
+gripper_kp: 1400.0
+mass_range_kg:
+- 0.05
+- 1.0
+safety: 1.5
+torque_noise: s0.10
+n_min_fit_from: runs/2026-12-25_b1_grip_tune
+n_min_fit:
+- 20.163934426229503
+- 3.114754098360654
+calibration_from: runs/2026-12-25_b1_mass_estimate_s7000
+calibration:
+  scale: 0.9955958638460901
+  offset: -0.0020017966979539283
+method: pose_gt
