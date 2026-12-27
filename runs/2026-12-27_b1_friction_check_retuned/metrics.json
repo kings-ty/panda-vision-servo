@@ -1,0 +1,455 @@
+{
+  "summary": {
+    "ell_ns5|0.1|fixed_max": {
+      "n": 20,
+      "pnp_success": 2,
+      "pnp_ci95": [
+        0.027865893984153206,
+        0.30103820641179335
+      ],
+      "held_at_release": 2,
+      "held_ci95": [
+        0.027865893984153206,
+        0.30103820641179335
+      ],
+      "force_place_N_mean": 13.17583068664057,
+      "unstable": 0
+    },
+    "ell_ns5|0.1|estimate": {
+      "n": 20,
+      "pnp_success": 0,
+      "pnp_ci95": [
+        -1.3877787807814457e-17,
+        0.16113012549493322
+      ],
+      "held_at_release": 0,
+      "held_ci95": [
+        -1.3877787807814457e-17,
+        0.16113012549493322
+      ],
+      "force_place_N_mean": 0.0,
+      "unstable": 0
+    },
+    "ell_ns5|0.1|oracle_mu": {
+      "n": 20,
+      "pnp_success": 2,
+      "pnp_ci95": [
+        0.027865893984153206,
+        0.30103820641179335
+      ],
+      "held_at_release": 2,
+      "held_ci95": [
+        0.027865893984153206,
+        0.30103820641179335
+      ],
+      "force_place_N_mean": 13.17583068664057,
+      "unstable": 0
+    },
+    "ell_ns5|0.2|fixed_max": {
+      "n": 20,
+      "pnp_success": 9,
+      "pnp_ci95": [
+        0.25819502085709295,
+        0.6579179916924003
+      ],
+      "held_at_release": 9,
+      "held_ci95": [
+        0.25819502085709295,
+        0.6579179916924003
+      ],
+      "force_place_N_mean": 24.135400776824632,
+      "unstable": 0
+    },
+    "ell_ns5|0.2|estimate": {
+      "n": 20,
+      "pnp_success": 2,
+      "pnp_ci95": [
+        0.027865893984153206,
+        0.30103820641179335
+      ],
+      "held_at_release": 2,
+      "held_ci95": [
+        0.027865893984153206,
+        0.30103820641179335
+      ],
+      "force_place_N_mean": 1.8582828654313372,
+      "unstable": 0
+    },
+    "ell_ns5|0.2|oracle_mu": {
+      "n": 20,
+      "pnp_success": 9,
+      "pnp_ci95": [
+        0.25819502085709295,
+        0.6579179916924003
+      ],
+      "held_at_release": 9,
+      "held_ci95": [
+        0.25819502085709295,
+        0.6579179916924003
+      ],
+      "force_place_N_mean": 24.135400776824632,
+      "unstable": 0
+    },
+    "ell_ns5|0.3|fixed_max": {
+      "n": 20,
+      "pnp_success": 18,
+      "pnp_ci95": [
+        0.6989617935882066,
+        0.9721341060158468
+      ],
+      "held_at_release": 18,
+      "held_ci95": [
+        0.6989617935882066,
+        0.9721341060158468
+      ],
+      "force_place_N_mean": 28.365352505903918,
+      "unstable": 0
+    },
+    "ell_ns5|0.3|estimate": {
+      "n": 20,
+      "pnp_success": 6,
+      "pnp_ci95": [
+        0.14547527396899385,
+        0.5189767762289793
+      ],
+      "held_at_release": 6,
+      "held_ci95": [
+        0.14547527396899385,
+        0.5189767762289793
+      ],
+      "force_place_N_mean": 3.0968453339712934,
+      "unstable": 0
+    },
+    "ell_ns5|0.3|oracle_mu": {
+      "n": 20,
+      "pnp_success": 18,
+      "pnp_ci95": [
+        0.6989617935882066,
+        0.9721341060158468
+      ],
+      "held_at_release": 18,
+      "held_ci95": [
+        0.6989617935882066,
+        0.9721341060158468
+      ],
+      "force_place_N_mean": 27.73862116853428,
+      "unstable": 0
+    },
+    "ell_ns5|0.4|fixed_max": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 31.43010075528659,
+      "unstable": 0
+    },
+    "ell_ns5|0.4|estimate": {
+      "n": 20,
+      "pnp_success": 11,
+      "pnp_ci95": [
+        0.3420820083075997,
+        0.7418049791429071
+      ],
+      "held_at_release": 11,
+      "held_ci95": [
+        0.3420820083075997,
+        0.7418049791429071
+      ],
+      "force_place_N_mean": 6.285824856265216,
+      "unstable": 0
+    },
+    "ell_ns5|0.4|oracle_mu": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 28.511340302013316,
+      "unstable": 0
+    },
+    "ell_ns5|0.5|fixed_max": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 31.43507038780882,
+      "unstable": 0
+    },
+    "ell_ns5|0.5|estimate": {
+      "n": 20,
+      "pnp_success": 19,
+      "pnp_ci95": [
+        0.7638641064874331,
+        0.9911187805671268
+      ],
+      "held_at_release": 19,
+      "held_ci95": [
+        0.7638641064874331,
+        0.9911187805671268
+      ],
+      "force_place_N_mean": 13.425280501004414,
+      "unstable": 0
+    },
+    "ell_ns5|0.5|oracle_mu": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 25.32211746746132,
+      "unstable": 0
+    },
+    "ell_ns5|0.6|fixed_max": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 31.438469079062322,
+      "unstable": 0
+    },
+    "ell_ns5|0.6|estimate": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 13.54980485890167,
+      "unstable": 0
+    },
+    "ell_ns5|0.6|oracle_mu": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 21.889713755014633,
+      "unstable": 0
+    },
+    "ell_ns5|0.7|fixed_max": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 31.43937923591369,
+      "unstable": 0
+    },
+    "ell_ns5|0.7|estimate": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 13.55191393641284,
+      "unstable": 0
+    },
+    "ell_ns5|0.7|oracle_mu": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 18.903364431049056,
+      "unstable": 0
+    },
+    "ell_ns5|0.8|fixed_max": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 31.439445638999075,
+      "unstable": 0
+    },
+    "ell_ns5|0.8|estimate": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 13.55057334530908,
+      "unstable": 0
+    },
+    "ell_ns5|0.8|oracle_mu": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 16.666882900037848,
+      "unstable": 0
+    },
+    "ell_ns5|0.9|fixed_max": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 31.439534673365323,
+      "unstable": 0
+    },
+    "ell_ns5|0.9|estimate": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 13.551355373648729,
+      "unstable": 0
+    },
+    "ell_ns5|0.9|oracle_mu": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 14.92942747399431,
+      "unstable": 0
+    },
+    "ell_ns5|1.0|fixed_max": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 31.439457005213477,
+      "unstable": 0
+    },
+    "ell_ns5|1.0|estimate": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 13.551219651022297,
+      "unstable": 0
+    },
+    "ell_ns5|1.0|oracle_mu": {
+      "n": 20,
+      "pnp_success": 20,
+      "pnp_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "held_at_release": 20,
+      "held_ci95": [
+        0.8388698745050667,
+        1.0
+      ],
+      "force_place_N_mean": 13.540978160392305,
+      "unstable": 0
+    }
+  },
+  "wall_s": 380.1292675000004
+}
