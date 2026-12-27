@@ -58,3 +58,22 @@ def test_sample_mass_is_its_own_stream():
     assert all(0.05 <= x <= 1.0 for x in a)
     rng = np.random.default_rng(7000)       # the scene's pose stream is untouched
     assert rng.uniform() == np.random.default_rng(7000).uniform()
+
+
+def test_grip_friction_sets_fingers_and_object_only():
+    import pytest
+    from panda_core.sim import SimScene, variants
+    s = SimScene()
+    m = s.model
+    before = m.geom_friction.copy()
+    variants.set_grip_friction(s, 0.3)
+    gg = set(variants.grip_geoms(s))
+    for g in range(m.ngeom):
+        if g in gg:
+            assert m.geom_friction[g, 0] == 0.3
+            assert (m.geom_friction[g, 1:] == before[g, 1:]).all()
+        else:
+            assert (m.geom_friction[g] == before[g]).all()
+    assert m.geom_friction[m.geom("floor").id, 0] == 1.0
+    with pytest.raises(ValueError):
+        variants.set_grip_friction(s, 0.0)
