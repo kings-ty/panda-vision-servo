@@ -1,0 +1,47 @@
+name: b1_grip_retune_elliptic
+git:
+  commit: 6d3d70eaa2e3710e5e8bdcf729a5db23abff91e0
+  dirty: true
+mujoco: 3.3.6
+script: scripts/b1_grip_retune.py
+seeds:
+- 7000
+- 7001
+- 7002
+- 7003
+- 7004
+- 7005
+- 7006
+- 7007
+- 7008
+- 7009
+- 7010
+- 7011
+- 7012
+- 7013
+- 7014
+- 7015
+- 7016
+- 7017
+- 7018
+- 7019
+masses_kg:
+- 0.1
+- 0.3
+- 0.5
+- 0.7
+- 1.0
+forces_N:
+- 2.0
+- 3.0
+- 4.0
+- 6.0
+- 8.0
+- 12.0
+- 16.0
+- 24.0
+gripper_kp: 1400.0
+cone: elliptic
+noslip: 5
+mu: 1.0
+method: pose_gt

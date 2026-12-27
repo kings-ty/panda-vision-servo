@@ -70,7 +70,7 @@ def _task(args):
     return dict(seed=seed, solver=solver, mu=mu, strategy=strategy, mass_kg=mass,
                 mass_hat_kg=est.mean if est else None, pnp_success=r["pnp_success"],
                 grasp_success=r["grasp_success"], held_after_lift=r["held_after_lift"],
-                held_at_release=r["held_at_release"], failures=r["failures"], attempts=r["attempts"],
+                held_at_release=bool(r["held_at_release"]), failures=r["failures"], attempts=r["attempts"],
                 final_state=r["final_state"], sim_unstable=r["sim_unstable"],
                 force_lift_N=meter.mean_force("LIFT_SETTLE"), force_place_N=meter.mean_force("PLACE"),
                 slide_transport_mm=meter.slide_mm("LIFT_SETTLE", "PLACE_GUARDED"), **chosen)
@@ -84,11 +84,12 @@ def main():
     ap.add_argument("--solvers", default=",".join(SOLVERS))
     ap.add_argument("--mus", default=",".join(map(str, MUS)))
     ap.add_argument("--name", default="b1_friction_check")
+    ap.add_argument("--tune", default=TUNE_RUN, help="run with n_min_fit_slope_intercept")
     args = ap.parse_args()
     seeds = list(range(args.start, args.start + args.seeds))
     solvers = args.solvers.split(",")
     mus = [float(x) for x in args.mus.split(",")]
-    fit = json.loads((Path(TUNE_RUN) / "metrics.json").read_text())["n_min_fit_slope_intercept"]
+    fit = json.loads((Path(args.tune) / "metrics.json").read_text())["n_min_fit_slope_intercept"]
     cal = json.loads((Path(CAL_RUN) / "metrics.json").read_text())["calibration"]
     cal = cal.get("hold", cal)
     from panda_core.eval import a4
@@ -96,7 +97,7 @@ def main():
         "script": "scripts/b1_friction_check.py", "seeds": seeds, "mus": mus, "strategies": STRATEGIES,
         "solvers": {k: dict(cone=SOLVERS[k], noslip=a4.NOSLIP) for k in solvers}, "gripper_kp": KP,
         "mass_range_kg": MASS_RANGE, "safety": SAFETY, "torque_noise": GRASP_CONDITION,
-        "n_min_fit_from": TUNE_RUN, "n_min_fit": fit, "calibration_from": CAL_RUN, "calibration": cal,
+        "n_min_fit_from": args.tune, "n_min_fit": fit, "calibration_from": CAL_RUN, "calibration": cal,
         "method": "pose_gt"})
     tasks = [(sd, sv, mu, st, cal, fit) for sv in solvers for mu in mus for st in STRATEGIES for sd in seeds]
     t0 = time.perf_counter()
@@ -109,8 +110,10 @@ def main():
                 rs = [r for r in rows if r["solver"] == sv and r["mu"] == mu and r["strategy"] == st]
                 k = sum(r["pnp_success"] for r in rs)
                 fp = [r["force_place_N"] for r in rs if r["force_place_N"] is not None]
+                h = sum(r["held_at_release"] is True for r in rs)
                 summary[f"{sv}|{mu:.1f}|{st}"] = dict(
                     n=len(rs), pnp_success=k, pnp_ci95=wilson(k, len(rs)),
+                    held_at_release=h, held_ci95=wilson(h, len(rs)),
                     force_place_N_mean=float(np.mean(fp)) if fp else None,
                     unstable=sum(bool(r["sim_unstable"]) for r in rs))
     write_metrics(run_dir, {"summary": summary, "wall_s": time.perf_counter() - t0})
@@ -124,7 +127,7 @@ def main():
             for st in STRATEGIES:
                 v = summary[f"{sv}|{mu:.1f}|{st}"]
                 f = "-" if v["force_place_N_mean"] is None else f"{v['force_place_N_mean']:.1f}N"
-                cells.append(f"{v['pnp_success']:2d}/{v['n']} {f:>7s}")
+                cells.append(f"{v['pnp_success']:2d}({v['held_at_release']:2d})/{v['n']} {f:>7s}")
             print(f"  {mu:.1f}  " + "  ".join(f"{c:>16s}" for c in cells))
 
 
