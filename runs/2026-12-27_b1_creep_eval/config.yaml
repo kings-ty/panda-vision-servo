@@ -1,0 +1,140 @@
+name: b1_creep_eval
+git:
+  commit: 03215780531b5a1b987f08a314aae2dd15c9fb19
+  dirty: true
+mujoco: 3.3.6
+script: scripts/b1_creep_eval.py
+seeds:
+- 7000
+- 7001
+- 7002
+- 7003
+- 7004
+- 7005
+- 7006
+- 7007
+- 7008
+- 7009
+masses_kg:
+- 0.05
+- 0.1
+- 0.3
+- 1.0
+gripper_kp:
+- 350.0
+- 1400.0
+solvers:
+- name: pyr
+  cone: pyramidal
+  impratio: 1.0
+  noslip: 0
+  timestep: 0.005
+  solref_tc: null
+- name: pyr_ts1
+  cone: pyramidal
+  impratio: 1.0
+  noslip: 0
+  timestep: 0.001
+  solref_tc: null
+- name: pyr_imp10
+  cone: pyramidal
+  impratio: 10
+  noslip: 0
+  timestep: 0.005
+  solref_tc: null
+- name: pyr_imp10_ts1
+  cone: pyramidal
+  impratio: 10
+  noslip: 0
+  timestep: 0.001
+  solref_tc: null
+- name: pyr_ts1_sr2
+  cone: pyramidal
+  impratio: 1.0
+  noslip: 0
+  timestep: 0.001
+  solref_tc: 0.002
+- name: ell
+  cone: elliptic
+  impratio: 1.0
+  noslip: 0
+  timestep: 0.005
+  solref_tc: null
+- name: ell_ts1
+  cone: elliptic
+  impratio: 1.0
+  noslip: 0
+  timestep: 0.001
+  solref_tc: null
+- name: ell_imp10_ts1
+  cone: elliptic
+  impratio: 10
+  noslip: 0
+  timestep: 0.001
+  solref_tc: null
+- name: ell_ts1_sr2
+  cone: elliptic
+  impratio: 1.0
+  noslip: 0
+  timestep: 0.001
+  solref_tc: 0.002
+- name: pyr_ns5
+  cone: pyramidal
+  impratio: 1.0
+  noslip: 5
+  timestep: 0.005
+  solref_tc: null
+- name: ell_ns5
+  cone: elliptic
+  impratio: 1.0
+  noslip: 5
+  timestep: 0.005
+  solref_tc: null
+mu: 1.0
+hold_s: 5.0
+creep_fit_after_s: 1.0
+onset:
+  rate_N_s: 2.0
+  slip_mm: 1.0
+  settle_s: 1.0
+  f_max_N: 60.0
+method: pose_gt
+grasp_config:
+  object_top: 0.15
+  palm_clearance: 0.01
+  approach: 0.1
+  lift: 0.15
+  v_near: 0.1
+  v_far: 0.5
+  t_min: 0.5
+  close_s: 1.0
+  settle_s: 0.5
+  release_s: 1.0
+  open: 0.04
+  closed: 0.0
+  empty_finger: 0.01
+  place_base: 0.005
+  place_mode: contact
+  guard_start: 0.04
+  guard_end: -0.03
+  v_guard: 0.02
+  contact_torque: 1.5
+  observe_joints:
+  - 0
+  - 0.529
+  - 0
+  - -1.57
+  - 0
+  - 2.28
+  - 0.695
+  retreat: 0.1
+  max_attempts: 2
+  tare_s: 0.0
+  place_joints:
+  - -0.348
+  - 0.723
+  - 0
+  - -1.57
+  - 0
+  - 2.6
+  - 0.695
