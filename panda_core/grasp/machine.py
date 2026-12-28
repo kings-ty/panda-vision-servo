@@ -75,6 +75,11 @@ class PoseGrasp:
         # placing (default: cfg.closed, as in A4)
         self.after_lift = after_lift
         self.tick_hooks: list[Callable[["PoseGrasp"], None]] = []   # B1: called after each step
+        # B1 stage 3: a probe with grip(ctl) -> target, .done, .reset(); when set, a PROBE hold
+        # follows the lift check, then a REGRIP hold and the lift check again
+        self.probe = None
+        self.regrip_s = 0.3
+        self._probed = False
         self.ik = ArmIK(robot.model)
         self.place_xy = self.ik.fk(self.cfg.place_joints)[0][:2]
         # TCP height in the object frame: palm `palm_clearance` above the top
@@ -126,6 +131,9 @@ class PoseGrasp:
             sols[name] = r.q
             q = r.q
         self._grasp_p, self._grasp_R, self._sols = p, R, sols
+        self._probed = False
+        if self.probe is not None:
+            self.probe.reset()
         self._move("TO_ABOVE", sols["above"], c.open, c.v_far)
         if c.tare_s > 0:
             self._hold("TARE", c.open, c.tare_s)
@@ -195,6 +203,11 @@ class PoseGrasp:
             self._move("LIFT", self._sols["lift"], self.cfg.closed, self.cfg.v_near)
             self._hold("LIFT_SETTLE", self.cfg.closed, self.cfg.settle_s)
             self._queue.append(("CHECK_LIFT", None))
+        elif self.probe is not None and not self._probed:
+            self._probed = True
+            self._hold("PROBE", self.cfg.closed, self.probe.max_s)
+            self._hold("REGRIP", self.cfg.closed, self.regrip_s)
+            self._queue.append(("CHECK_LIFT", None))
         else:
             self._plan_after_lift_check()
 
@@ -237,6 +250,8 @@ class PoseGrasp:
         if self.state in ("DONE", "FAILED"):
             return False
         q, g = self._seg.at(self.robot.time - self._t0)
+        if self.state == "PROBE":
+            g = self.probe.grip(self)
         self.robot.command(q, g)
         self.robot.tick()
         if self.state == "PLACE_GUARDED":
@@ -255,6 +270,9 @@ class PoseGrasp:
                                                      self.cfg.open, self.cfg.open, self.cfg.t_min))
                 self._seg = Segment(held, held, g, g, 0.0, 0.0)
                 self._t0 = self.robot.time
+        if self.state == "PROBE" and self.probe.done:
+            self._event("probe", reason=self.probe.reason, mu_hat=self.probe.mu_hat)
+            self._seg, self._t0 = Segment(q, q, g, g, 0.0, 0.0), self.robot.time
         for h in self.tick_hooks:
             h(self)
         if self.state not in ("DONE", "FAILED") and self._seg is not None and \

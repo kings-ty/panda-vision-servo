@@ -149,8 +149,10 @@ def test_control_uses_no_object_state():
 def test_sim_robot_exposes_no_state_access():
     public = {n for n in dir(SimRobot) if not n.startswith("_")}
     # external_torque: the real Panda reports tau_ext too (A4 extension); it is proprioception
+    # tactile: B1 stage 3 fingertip sensor, pad forces only (no object state); torque_noise and
+    # tactile_noise are sensor models set by the evaluation, not readings
     assert public == {"command", "external_torque", "finger", "hold_current", "observe",
-                      "open_fingers_now", "q", "tick", "time"}
+                      "open_fingers_now", "q", "tactile", "tick", "time"}
 
 
 # --- criterion 8: the HSV baseline is the original code -------------------------------------

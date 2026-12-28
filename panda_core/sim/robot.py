@@ -31,6 +31,11 @@ class SimRobot:
         self.hooks: list[Callable] = []     # evaluation only: f(model, data) after every mj_step
         # B1: a sensor model for tau_ext, f(time) -> (7,) Nm added to every reading; None = exact
         self.torque_noise: Callable[[float], np.ndarray] | None = None
+        # B1 stage 3: an idealised fingertip sensor, per pad (normal, shear) in N; noise model
+        # f(time) -> (2, 2) added to the reading, None = exact
+        self._pads = [m.geom("left_finger_pad").id, m.geom("right_finger_pad").id]
+        self._f6 = np.zeros(6)
+        self.tactile_noise: Callable[[float], np.ndarray] | None = None
 
     # --- proprioception and sensing --------------------------------------------------------
     @property
@@ -50,6 +55,22 @@ class SimRobot:
         if self.torque_noise is not None:
             tau = tau + self.torque_noise(float(d.time))
         return tau
+
+    def tactile(self) -> np.ndarray:
+        """(2, 2): per pad [left, right], [normal, shear] force in N, summed over that pad's
+        contacts (mj_contactForce, contact frame). A simulated, idealised sensor (B1.md stage 3):
+        it sees every contact on the pad, whatever it touches."""
+        m, d = self._s.model, self._s.data
+        out = np.zeros((2, 2))
+        for i, c in enumerate(d.contact[:d.ncon]):
+            for k, g in enumerate(self._pads):
+                if c.geom1 == g or c.geom2 == g:
+                    mujoco.mj_contactForce(m, d, i, self._f6)
+                    out[k, 0] += abs(self._f6[0])
+                    out[k, 1] += float(np.hypot(self._f6[1], self._f6[2]))
+        if self.tactile_noise is not None:
+            out = out + self.tactile_noise(float(d.time))
+        return out
 
     def finger(self) -> float:
         """finger_joint1 position, m (0 closed, 0.04 open; each finger moves this much)."""
