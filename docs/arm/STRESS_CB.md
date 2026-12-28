@@ -41,6 +41,8 @@ Run: [`runs/2026-12-28_arm_stress_cb_s9000/`](../../runs/2026-12-28_arm_stress_c
 
 **Label caveat.** There is no table, so "floor" here mostly means "pushed out of the start area", not "dropped from a height". Final heights were 0–5 mm, or 33 mm for a lying can. A later step should split "displaced" from "dropped".
 
+**Video:** [`docs/media/arm_stress_cb.mp4`](../media/arm_stress_cb.mp4) shows exploration seed 9000, the first seed, under μ 0.3, μ 0.2 and both cans lying. The outcomes printed in the clip match the stress run's rows for that seed.
+
 ## What this suggests (not decided)
 - **C becomes a real problem only with a cost on squeezing.** A plain fix is to squeeze harder (B1's kp 1400 holds 1 kg). But an empty aluminium can crushes under a hard squeeze, so the gripper would need to know which can it holds, how heavy and how slippery: B1's weighing and tactile friction estimate.
   - Crushing is not simulated. It would be a modelled force limit on the empty can, stated as such.
