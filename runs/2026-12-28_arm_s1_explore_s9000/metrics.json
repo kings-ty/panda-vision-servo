@@ -1,0 +1,38 @@
+{
+  "summary": {
+    "n_cans": 40,
+    "outcomes": {
+      "sorted": 40,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "per_can": {
+      "can_empty": {
+        "sorted": 20,
+        "wrong_bin": 0,
+        "floor": 0,
+        "not_moved": 0
+      },
+      "can_full": {
+        "sorted": 20,
+        "wrong_bin": 0,
+        "floor": 0,
+        "not_moved": 0
+      }
+    },
+    "score_total": 400,
+    "score_max": 400,
+    "episodes_all_sorted": 20,
+    "tilt_deg_max": 1.2633273177540154,
+    "slot_err_mm_max": 8.195376446509126,
+    "hand_bin_max_N": 0.0,
+    "can_wall_max_N": 0.0,
+    "sim_unstable": 0,
+    "ep_time_s_median": 37.480000000001766
+  },
+  "criteria": null,
+  "wall_s": 3.9649297499854583,
+  "pool_reruns": [],
+  "pool_incidents": []
+}
