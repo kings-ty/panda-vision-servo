@@ -203,9 +203,39 @@ def _band(rs, lo, hi):
                 force_place_N_mean=float(np.mean(fp)) if fp else None)
 
 
-def _pool(tasks, workers):
-    with mp.get_context("spawn").Pool(workers) as pool:
-        return pool.map(_task, tasks, chunksize=2)
+POOL_RETRIES = []        # per call: tasks rerun because a worker vanished (reported in metrics)
+
+
+def _indexed(it):
+    return it[0], _task(it[1])
+
+
+def _pool(tasks, workers, timeout_s=900):
+    """pool.map waits forever if a worker dies mid-task (seen once, 2026-12-28, no crash report).
+    Here a result gap longer than timeout_s stops the pool, and the missing tasks run again in a
+    fresh pool. Tasks are seeded, so a rerun gives the same row."""
+    out, todo = {}, list(enumerate(tasks))
+    for _ in range(3):
+        if not todo:
+            break
+        pool = mp.get_context("spawn").Pool(workers)
+        it = pool.imap_unordered(_indexed, todo, chunksize=1)
+        try:
+            for _ in range(len(todo)):
+                i, row = it.next(timeout=timeout_s)
+                out[i] = row
+        except mp.TimeoutError:
+            pass
+        finally:
+            pool.terminate()
+            pool.join()
+        todo = [(i, t) for i, t in enumerate(tasks) if i not in out]
+        if todo:
+            POOL_RETRIES.append(len(todo))
+            print(f"pool: {len(todo)} task(s) without a result, rerunning", flush=True)
+    if todo:
+        raise RuntimeError(f"{len(todo)} task(s) never returned: {[t[1][:4] for t in todo]}")
+    return [out[i] for i in range(len(tasks))]
 
 
 def tune(args):
@@ -228,7 +258,8 @@ def tune(args):
         res.append(dict(params=pp, mu=_mu_stats(rs), probe=_probe_stats(rs), all=_band(rs, 0, 9)))
     ok = [x for x in res if x["probe"]["drops"] <= 0.05 * x["probe"]["n"]]
     best = min(ok, key=lambda x: (round(x["mu"]["mae"], 4), -x["all"]["pnp"]))["params"] if ok else None
-    write_metrics(run_dir, {"results": res, "chosen": best, "wall_s": time.perf_counter() - t0})
+    write_metrics(run_dir, {"results": res, "chosen": best, "wall_s": time.perf_counter() - t0,
+                            "pool_reruns": POOL_RETRIES})
     write_rows(run_dir, rows)
     print(run_dir)
     for x in res:
@@ -274,7 +305,8 @@ def evaluate(args):
             t["high"]["force_place_N_mean"] <= 0.75 * fm["high"]["force_place_N_mean"]
         c4 = t["probe"]["drops"] <= 0.05 * t["probe"]["n"]
         crit[str(sg)] = dict(c1_mu_mae=c1, c2_low_mu_success=c2, c3_high_mu_success_force=c3, c4_probe_drops=c4)
-    write_metrics(run_dir, {"summary": out, "criteria": crit, "wall_s": time.perf_counter() - t0})
+    write_metrics(run_dir, {"summary": out, "criteria": crit, "wall_s": time.perf_counter() - t0,
+                            "pool_reruns": POOL_RETRIES})
     write_rows(run_dir, rows)
     print(run_dir)
     for k, v in out.items():
