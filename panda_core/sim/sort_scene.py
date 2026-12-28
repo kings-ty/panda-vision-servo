@@ -41,6 +41,22 @@ CAN_AREA_HALF = 0.05             # m: uniform +- in x and y
 CAN_MIN_GAP = 0.03               # m between can walls at the start
 
 
+def _footprint(xy, yaw, can, lying):
+    """2-D axis segment of a can's footprint: a point if upright; if lying, from the bottom centre
+    along the axis, which Rz(yaw) Rx(90 deg) turns to (sin yaw, -cos yaw)."""
+    xy = np.asarray(xy, float)
+    if not lying:
+        return xy, xy
+    return xy, xy + can.height * np.array([np.sin(yaw), -np.cos(yaw)])
+
+
+def _seg_dist(a0, a1, b0, b1, n=50):
+    """Distance between two 2-D segments (sampled; enough for a placement check)."""
+    t = np.linspace(0, 1, n)[:, None]
+    pa, pb = a0 + t * (a1 - a0), b0 + t * (b1 - b0)
+    return float(np.min(np.linalg.norm(pa[:, None] - pb[None], axis=2)))
+
+
 def _cylinder_inertia(m, r, h):
     ixx = m * (3 * r * r + h * h) / 12
     return [ixx, ixx, m * r * r / 2]
@@ -120,14 +136,18 @@ class SortScene(SimScene):
         mujoco.mj_resetDataKeyframe(m, d, m.key("home").id)
         for _ in range(1000):        # draw all spots together; redraw all if any two are too close
             xys = [np.asarray(CAN_AREA) + rng.uniform(-CAN_AREA_HALF, CAN_AREA_HALF, 2) for _ in self.cans]
-            ext = [max(c.radius, c.height / 2) if ly else c.radius for c, ly in zip(self.cans, self.lying)]
-            if all(np.linalg.norm(xys[i] - xys[j]) >= ext[i] + ext[j] + CAN_MIN_GAP
+            # yaws are drawn here only if a can lies (its footprint depends on the yaw); with all cans
+            # upright they are drawn after the loop, as in step 1, so step 1's layouts are unchanged
+            yaws = [rng.uniform(0, 2 * np.pi) for _ in self.cans] if any(self.lying) else [0.0] * len(self.cans)
+            segs = [_footprint(xy, yaw, c, ly) for xy, yaw, c, ly in zip(xys, yaws, self.cans, self.lying)]
+            if all(_seg_dist(*segs[i], *segs[j]) >= self.cans[i].radius + self.cans[j].radius + CAN_MIN_GAP
                    for i in range(len(self.cans)) for j in range(i + 1, len(self.cans))):
                 break
         else:
             raise RuntimeError("no room for the cans")
-        for c, a, xy, ly in zip(self.cans, self._can_qadr, xys, self.lying):
-            yaw = rng.uniform(0, 2 * np.pi)
+        for c, a, xy, yaw, ly in zip(self.cans, self._can_qadr, xys, yaws, self.lying):
+            if not any(self.lying):
+                yaw = rng.uniform(0, 2 * np.pi)
             qz = np.array([np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)])
             if ly:      # on its side: 90 deg about x, then the yaw; the origin (bottom centre) at z = r
                 q = np.zeros(4)
