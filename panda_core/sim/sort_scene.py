@@ -92,6 +92,7 @@ class SortScene(SimScene):
 
     def __init__(self, cfg: SceneConfig | None = None, cans=CANS, bins=BINS):
         self.cans, self.bins = tuple(cans), tuple(bins)
+        self.lying = (False,) * len(self.cans)   # stress test (docs/arm/STRESS_CB.md): can i starts on its side
         self.OBJECT = self.cans[0].name
         super().__init__(cfg)
         m = self.model
@@ -119,21 +120,40 @@ class SortScene(SimScene):
         mujoco.mj_resetDataKeyframe(m, d, m.key("home").id)
         for _ in range(1000):        # draw all spots together; redraw all if any two are too close
             xys = [np.asarray(CAN_AREA) + rng.uniform(-CAN_AREA_HALF, CAN_AREA_HALF, 2) for _ in self.cans]
-            if all(np.linalg.norm(xys[i] - xys[j]) >= ci.radius + cj.radius + CAN_MIN_GAP
-                   for i, ci in enumerate(self.cans) for j, cj in enumerate(self.cans) if i < j):
+            ext = [max(c.radius, c.height / 2) if ly else c.radius for c, ly in zip(self.cans, self.lying)]
+            if all(np.linalg.norm(xys[i] - xys[j]) >= ext[i] + ext[j] + CAN_MIN_GAP
+                   for i in range(len(self.cans)) for j in range(i + 1, len(self.cans))):
                 break
         else:
             raise RuntimeError("no room for the cans")
-        for c, a, xy in zip(self.cans, self._can_qadr, xys):
+        for c, a, xy, ly in zip(self.cans, self._can_qadr, xys, self.lying):
             yaw = rng.uniform(0, 2 * np.pi)
-            d.qpos[a:a + 3] = [xy[0], xy[1], 0.002]
-            d.qpos[a + 3:a + 7] = [np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]
+            qz = np.array([np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)])
+            if ly:      # on its side: 90 deg about x, then the yaw; the origin (bottom centre) at z = r
+                q = np.zeros(4)
+                mujoco.mju_mulQuat(q, qz, np.array([np.cos(np.pi / 4), np.sin(np.pi / 4), 0, 0]))
+                d.qpos[a:a + 3] = [xy[0], xy[1], c.radius + 0.002]
+                d.qpos[a + 3:a + 7] = q
+            else:
+                d.qpos[a:a + 3] = [xy[0], xy[1], 0.002]
+                d.qpos[a + 3:a + 7] = qz
         d.qvel[:] = 0
         mujoco.mj_forward(m, d)
         mujoco.mj_step(m, d, round(self.cfg.settle_s / m.opt.timestep))
         self.set_arm(arm_pose or self.cfg.arm_pose)
         self.select(0)
         self.seed = seed
+
+    def set_can_friction(self, mu: float) -> None:
+        """Finger-can sliding friction (both fingers and every can; MuJoCo takes the pair's max,
+        so floor and bin contacts, at 1.0, are unchanged). Stress test C."""
+        if not 0 < mu <= 1.0:
+            raise ValueError(f"mu must be in (0, 1], got {mu}")
+        m = self.model
+        fingers = {m.body("left_finger").id, m.body("right_finger").id}
+        for g in range(m.ngeom):
+            if (m.geom_bodyid[g] in fingers and m.geom_contype[g]) or g in self.can_geoms:
+                m.geom_friction[g, 0] = mu
 
     # Evaluation only.
     def can_pose(self, i: int) -> np.ndarray:
