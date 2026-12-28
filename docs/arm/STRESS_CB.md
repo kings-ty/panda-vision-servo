@@ -16,3 +16,32 @@ Step 1 sorted 200/200 cans, but under easy conditions ([S1.md](S1.md), "What thi
 
 ## Output
 Outcome counts per condition and per can (sorted / wrong bin / floor / not moved), in `runs/<date>_arm_stress_cb_s9000/`.
+
+## Results (2026-12-28)
+Run: [`runs/2026-12-28_arm_stress_cb_s9000/`](../../runs/2026-12-28_arm_stress_cb_s9000/). Sorted out of 20 per can.
+
+| condition | empty can (15 g) | full can (350 g) |
+|---|---|---|
+| μ 1.0 / 0.7 / 0.5 / 0.4 | 20 / 20 / 20 / 20 | 20 / 20 / 20 / 20 |
+| μ 0.3 | 19 | **0** |
+| μ 0.2 | **1** | **0** |
+| lying: none | 20 | 20 |
+| lying: the empty can | **0** | 20 |
+| lying: the full can | 20 | **0** |
+| lying: both | **0** | **0** |
+
+**C, friction: a cliff between μ 0.4 and 0.3 for the full can.**
+- At μ 0.3, the full can slips out during the lift in 20/20 runs, both attempts. The lift check catches it, so the can stays where it was (16 "not moved", 4 pushed aside).
+- **Why:** the A4 gripper (kp 350) squeezes about 11 N. Under the default pyramidal cone, B1 stage 2 measured slip at about half the nominal μ.
+- At μ 0.2, the 15 g can also fails: it slides out sideways while the fingers close ("empty after close"), and is pushed out of the start area.
+
+**B, knocked over: 0/20 for every lying can.**
+- The controller still assumes an upright can. It closes 10 mm below the top of a can that is not there, closes on nothing, retries, and pushes the lying can aside.
+- The other, upright can is unaffected.
+
+**Label caveat.** There is no table, so "floor" here mostly means "pushed out of the start area", not "dropped from a height". Final heights were 0–5 mm, or 33 mm for a lying can. A later step should split "displaced" from "dropped".
+
+## What this suggests (not decided)
+- **C becomes a real problem only with a cost on squeezing.** A plain fix is to squeeze harder (B1's kp 1400 holds 1 kg). But an empty aluminium can crushes under a hard squeeze, so the gripper would need to know which can it holds, how heavy and how slippery: B1's weighing and tactile friction estimate.
+  - Crushing is not simulated. It would be a modelled force limit on the empty can, stated as such.
+- **B needs the orientation.** With GT orientation, a lying can can still be grasped from above, closing across its diameter. Whether it rolls away during the close is the open question.
