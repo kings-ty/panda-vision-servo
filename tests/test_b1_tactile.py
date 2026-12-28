@@ -113,3 +113,43 @@ def test_gate_rejects_an_early_transient_dip():
             assert p.mu_hat < 0.1                # fooled without the gate
         else:
             assert p.rejected >= 1 and abs(p.mu_hat - expect_mu) < 1e-6
+
+
+def _run(r, p, dt=0.01):
+    c, forces = _Ctl(r), []
+    while not p.done:
+        r.target = p.grip(c)
+        forces.append(p.kp * (r.finger() - r.target))
+        r.time += dt
+    return np.array(forces)
+
+
+def test_stage3b_ramp_starts_low_scales_with_weight_and_regrips_gradually():
+    for W, mu in ((1.0, 0.6), (8.0, 0.3)):
+        r = _FakeRobot(W=W, mu=mu, kp=1400.0)
+        p = SlipProbe(kp=1400.0, drop_abs_N=0.1, weight_N=lambda: W, rate_per_W=2.0, start_mu=0.15,
+                      settle_s=0.2, regrip_N_s=300.0)
+        f = _run(r, p)
+        f0 = 1400.0 * 0.02
+        assert np.isclose(f[0], min(f0, W / 0.15))               # start, held through the settle
+        assert np.allclose(f[:20], f[0])
+        assert p.reason == "slip" and abs(p.mu_hat - mu) < 1e-6
+        assert np.isclose(f[-1], f0)                             # re-grip ends fully closed ...
+        assert np.diff(f).max() <= 300.0 * 0.01 + 1e-9           # ... without a step
+        down = np.diff(f[20:np.argmin(f)])
+        assert np.allclose(down[down < 0], -2.0 * W * 0.01)      # ramp rate = 2/s * weight
+
+
+def test_stage3b_pad_lift_off_detects_slip_the_mean_shear_hides():
+    class Chatter(_FakeRobot):
+        def tactile(self):
+            out = super().tactile()
+            if self.time >= 1.0:                 # one pad loses contact every other tick,
+                k = int(round(self.time * 100)) % 2   # the other carries the load: sum unchanged
+                out[k], out[1 - k] = 0.0, 2 * out[1 - k]
+            return out
+    for lf, slip in ((None, False), (0.5, True)):
+        r = Chatter(W=1.0, mu=1.0, kp=1400.0)      # true slip only at 1 N, near the end of the ramp
+        p = SlipProbe(kp=1400.0, drop_abs_N=0.1, lift_frac=lf, max_s=1.5)
+        _run(r, p)
+        assert (p.t_detect is not None and p.t_detect - p.t0 < 1.1) == slip

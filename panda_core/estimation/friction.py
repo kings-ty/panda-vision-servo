@@ -44,6 +44,16 @@ class SlipProbe:
                                  # the ramp goes on (round 2 of tuning, B1.md); 0 = off
     w_min_N: float = 0.0         # skip the probe when the estimated weight is below this (round 3)
     weight_N: object = None      # callable () -> estimated weight in N (from the torque estimate)
+    rate_per_W: float = None     # stage 3b: ramp rate = rate_per_W * weight (1/s), so the slide after
+                                 # slip onset, ~ mu * rate * t^3 / (6 m), does not grow as m falls
+    start_mu: float = None       # stage 3b: start the ramp at min(f0, weight / start_mu), not at f0
+    settle_s: float = 0.0        # stage 3b: hold the start squeeze this long before the shear
+                                 # reference, so the step from f0 does not enter it
+    lift_frac: float = None      # stage 3b: also slip when one pad's normal force is below
+                                 # lift_frac * commanded squeeze in 2 of the last 3 ticks (the pad
+                                 # contacts chatter once a light object slides; the mean shear hides it)
+    regrip_N_s: float = None     # stage 3b: after the probe, raise the squeeze back to f0 at this
+                                 # rate instead of one step (the step threw objects out of the hand)
 
     def __post_init__(self):
         self.reset()
@@ -59,6 +69,8 @@ class SlipProbe:
         self.done = False
         self.reason = None
         self.rejected = 0
+        self._up = None
+        self._lift = []                                # (t, force) where the re-grip ramp began
 
     # --- the probe, called by PoseGrasp in the PROBE state ---------------------------------
     def grip(self, ctl) -> float:
@@ -75,7 +87,21 @@ class SlipProbe:
                 if w is None or w < self.w_min_N:      # too light to resolve against the noise
                     self.done, self.reason = True, "skipped_light"
                     return self._target(finger, self.f0)
-        dt = t - self.t0
+            self._rate, self._fs = self.rate_N_s, self.f0
+            w = self.weight_N() if self.weight_N is not None else None
+            if w is not None and w > 0:
+                if self.rate_per_W:
+                    self._rate = self.rate_per_W * w
+                if self.start_mu:
+                    self._fs = min(self.f0, w / self.start_mu)
+        if self._up is not None:                       # re-grip ramp, ends at f0
+            f = self._up[1] + self.regrip_N_s * (t - self._up[0])
+            if f >= self.f0:
+                self.done = True
+            return self._target(finger, min(f, self.f0))
+        dt = t - self.t0 - self.settle_s
+        if dt < 0:
+            return self._target(finger, self._fs)
         if self.t_detect is not None:                  # window after detection, command held
             self._win.append((fn, ft))
             if t - self.t_detect >= self.window_s - 1e-9:
@@ -87,11 +113,11 @@ class SlipProbe:
                     self._ft = []
                 else:
                     self.mu_hat = mu_hat
-                    self.done, self.reason = True, "slip"
-                    return self._target(finger, self.f_detect)
+                    self.reason = "slip"
+                    return self._finish(t, finger, self.f_detect)
             else:
                 return self._target(finger, self.f_detect)
-        f_cmd = max(self.f0 - self.rate_N_s * dt, 0.0)
+        f_cmd = max(self._fs - self._rate * dt, 0.0)
         if dt < self.ref_s:
             self._ref.append(ft)
         else:
@@ -100,13 +126,26 @@ class SlipProbe:
             self._ft.append(ft)
             sm = float(np.mean(self._ft[-self.smooth_n:]))
             thr = max(self.drop_frac * self.ft_ref, self.drop_abs_N)
-            if len(self._ft) >= self.smooth_n and sm < self.ft_ref - thr:
+            lifted = False
+            if self.lift_frac:
+                self._lift.append(float(tac[:, 0].min()) < self.lift_frac * f_cmd)
+                lifted = sum(self._lift[-3:]) >= 2
+            if (len(self._ft) >= self.smooth_n and sm < self.ft_ref - thr) or lifted:
                 self.t_detect, self.f_detect = t, f_cmd
                 self._win.append((fn, ft))
                 return self._target(finger, f_cmd)
-        if f_cmd <= 0.0 or dt >= self.max_s - 0.02:
-            self.done, self.reason = True, "no_slip"
+        up_s = (self.f0 / self.regrip_N_s) if self.regrip_N_s else 0.0
+        if f_cmd <= 0.0 or t - self.t0 >= self.max_s - 0.02 - up_s:
+            self.reason = "no_slip"
+            return self._finish(t, finger, f_cmd)
         return self._target(finger, f_cmd)
+
+    def _finish(self, t, finger, force):
+        if self.regrip_N_s:
+            self._up = (t, force)
+        else:
+            self.done = True
+        return self._target(finger, force)
 
     def _target(self, finger, force):
         return float(np.clip(finger - force / self.kp, 0.0, 0.04))
