@@ -1,0 +1,66 @@
+name: b1_tactile_tune
+git:
+  commit: efe94515480c350ccda0c70818416142aa2fbc41
+  dirty: true
+mujoco: 3.3.6
+script: scripts/b1_tactile_eval.py tune
+seeds:
+- 7000
+- 7001
+- 7002
+- 7003
+- 7004
+- 7005
+- 7006
+- 7007
+- 7008
+- 7009
+- 7010
+- 7011
+- 7012
+- 7013
+- 7014
+- 7015
+- 7016
+- 7017
+- 7018
+- 7019
+mus:
+- 0.2
+- 0.3
+- 0.4
+- 0.5
+- 0.6
+- 0.7
+- 0.8
+- 0.9
+- 1.0
+sigma_N: 0.1
+grid:
+- drop_abs_N: 0.1
+  smooth_n: 5
+- drop_abs_N: 0.1
+  smooth_n: 10
+- drop_abs_N: 0.2
+  smooth_n: 5
+- drop_abs_N: 0.2
+  smooth_n: 10
+- drop_abs_N: 0.4
+  smooth_n: 5
+- drop_abs_N: 0.4
+  smooth_n: 10
+fixed:
+  rate_N_s: 10.0
+  window_s: 0.05
+  drop_frac: 0.03
+  safety: 1.5
+rule: lowest mu MAE with probe drops <= 5%; ties to higher pnp
+n_min_fit:
+- 8.073770491803273
+- 4.401639344262295
+n_min_fit_from: runs/2026-12-27_b1_grip_retune_elliptic
+calibration:
+  scale: 0.9955958638460901
+  offset: -0.0020017966979539283
+calibration_from: runs/2026-12-25_b1_mass_estimate_s7000
+gripper_kp: 1400.0
