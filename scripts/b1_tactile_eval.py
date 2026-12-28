@@ -2,6 +2,8 @@
 
     python scripts/b1_tactile_eval.py tune                    # seeds 7000-7019, sigma 0.1 N
     python scripts/b1_tactile_eval.py eval --probe <tune run> # seeds 8000-8019
+    python scripts/b1_tactile_eval.py tune --round 4          # stage 3b probe
+    python scripts/b1_tactile_eval.py eval --probe <r4 run> --seed0 8020
 
 Per run: pose_gt, kp 1400 gripper, elliptic cone + noslip 5 (set after reset), finger-object
 friction mu from the grid, mass from stage 1's stream, torque noise sigma 0.10 Nm.
@@ -30,7 +32,11 @@ TUNE_GRID = [dict(drop_abs_N=a, smooth_n=n) for a in (0.1, 0.2, 0.4) for n in (5
 TUNE_GRID_R2 = [dict(g, mu_min=0.1) for g in TUNE_GRID]
 # round 3 (B1.md): no gate; skip the probe for objects lighter than w_min_N (torque estimate)
 TUNE_GRID_R3 = [dict(drop_abs_N=a, smooth_n=n, w_min_N=w) for a in (0.1, 0.2) for n in (5, 10) for w in (1.0, 2.0)]
-GRIDS = {1: TUNE_GRID, 2: TUNE_GRID_R2, 3: TUNE_GRID_R3}
+# stage 3b (B1.md): weight-scaled ramp from a lower start, pad lift-off detection, ramped re-grip
+B_FIXED = dict(drop_abs_N=0.2, smooth_n=5, w_min_N=1.0, start_mu=0.15, settle_s=0.2)
+TUNE_GRID_R4 = [dict(B_FIXED, rate_per_W=k, regrip_N_s=u, lift_frac=lf)
+                for k in (2.0, 4.0) for u in (300.0, 1000.0) for lf in (0.3, 0.5)]
+GRIDS = {1: TUNE_GRID, 2: TUNE_GRID_R2, 3: TUNE_GRID_R3, 4: TUNE_GRID_R4}
 TUNE_SIGMA = 0.1
 EVAL_SIGMAS = [0.0, 0.1, 0.3]
 STRATEGIES = ["fixed_max", "estimate", "tactile", "oracle_mu"]
@@ -235,8 +241,8 @@ def tune(args):
 def evaluate(args):
     fit, cal = _common()
     pp = _load(args.probe, "chosen")
-    seeds = list(range(8000, 8000 + args.seeds))
-    run_dir = create_run("b1_tactile_eval_s8000", {
+    seeds = list(range(args.seed0, args.seed0 + args.seeds))
+    run_dir = create_run(f"b1_tactile_eval_s{args.seed0}", {
         "script": "scripts/b1_tactile_eval.py eval", "seeds": seeds, "mus": MUS, "sigmas_N": EVAL_SIGMAS,
         "strategies": STRATEGIES, "probe_params": pp, "probe_from": args.probe, "safety": SAFETY,
         "n_min_fit": fit, "n_min_fit_from": TUNE_RUN, "calibration": cal, "calibration_from": CAL_RUN,
@@ -288,6 +294,7 @@ def main():
     ap.add_argument("--seeds", type=int, default=20)
     ap.add_argument("--workers", type=int, default=7)
     ap.add_argument("--round", type=int, default=1)
+    ap.add_argument("--seed0", type=int, default=8000, help="first evaluation seed (stage 3b: 8020)")
     ap.add_argument("--probe", default=None, help="tune run whose metrics hold 'chosen'")
     args = ap.parse_args()
     (tune if args.cmd == "tune" else evaluate)(args)
