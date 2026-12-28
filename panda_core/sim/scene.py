@@ -54,15 +54,20 @@ def load_model(repo_root: Path) -> mujoco.MjModel:
 
 
 class SimScene:
+    OBJECT = "box"          # body and geom name of the object to grasp (SortScene changes it)
+
+    def _build_model(self) -> mujoco.MjModel:
+        return load_model(Path(self.cfg.repo_root))
+
     def __init__(self, cfg: SceneConfig | None = None):
         self.cfg = cfg or SceneConfig()
-        self.model = load_model(Path(self.cfg.repo_root))
+        self.model = self._build_model()
         self.data = mujoco.MjData(self.model)
         self.cam_id = self.model.camera(self.cfg.camera).id
         self.model.cam_fovy[self.cam_id] = self.cfg.fovy
         self.intrinsics = intrinsics_from_fovy(self.cfg.width, self.cfg.height, self.cfg.fovy)
-        self.object_body = self.model.body("box").id
-        self.object_geom = self.model.geom("box").id
+        self.object_body = self.model.body(self.OBJECT).id
+        self.object_geom = self.model.geom(self.OBJECT).id
         self.floor_geom = self.model.geom("floor").id
         self._obj_qadr = self.model.jnt_qposadr[self.model.body_jntadr[self.object_body]]
         self._arm_qadr = [self.model.jnt_qposadr[self.model.joint(j).id] for j in ARM_JOINTS]
