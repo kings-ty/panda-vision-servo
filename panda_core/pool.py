@@ -35,7 +35,7 @@ def _init_worker(log_dir, fn):
 def _indexed(it):
     i, task = it
     if _WLOG:
-        _WLOG.write(f"{time.strftime('%H:%M:%S')} start {i} {task[:4]}\n")
+        _WLOG.write(f"{time.strftime('%H:%M:%S')} start {i} {repr(task)[:80]}\n")
     t = time.perf_counter()
     import os
     if os.environ.get("B1_POOL_TEST_STALL") == str(i):          # tests only: simulate a stuck task
@@ -116,5 +116,5 @@ def run_pool(fn, tasks, workers, log_dir=None, timeout_s=900):
     if log_dir and not POOL_INCIDENTS:
         shutil.rmtree(log_dir)
     if todo:
-        raise RuntimeError(f"{len(todo)} task(s) never returned: {[t[1][:4] for t in todo]}")
+        raise RuntimeError(f"{len(todo)} task(s) never returned: {[repr(t[1])[:80] for t in todo]}")
     return [out[i] for i in range(len(tasks))]

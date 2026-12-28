@@ -117,15 +117,14 @@ class SortScene(SimScene):
         rng = np.random.default_rng(seed)
         m, d = self.model, self.data
         mujoco.mj_resetDataKeyframe(m, d, m.key("home").id)
-        placed = []
-        for c, a in zip(self.cans, self._can_qadr):
-            for _ in range(1000):
-                xy = np.asarray(CAN_AREA) + rng.uniform(-CAN_AREA_HALF, CAN_AREA_HALF, 2)
-                if all(np.linalg.norm(xy - p) >= c.radius + r + CAN_MIN_GAP for p, r in placed):
-                    break
-            else:
-                raise RuntimeError("no room for the cans")
-            placed.append((xy, c.radius))
+        for _ in range(1000):        # draw all spots together; redraw all if any two are too close
+            xys = [np.asarray(CAN_AREA) + rng.uniform(-CAN_AREA_HALF, CAN_AREA_HALF, 2) for _ in self.cans]
+            if all(np.linalg.norm(xys[i] - xys[j]) >= ci.radius + cj.radius + CAN_MIN_GAP
+                   for i, ci in enumerate(self.cans) for j, cj in enumerate(self.cans) if i < j):
+                break
+        else:
+            raise RuntimeError("no room for the cans")
+        for c, a, xy in zip(self.cans, self._can_qadr, xys):
             yaw = rng.uniform(0, 2 * np.pi)
             d.qpos[a:a + 3] = [xy[0], xy[1], 0.002]
             d.qpos[a + 3:a + 7] = [np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]
