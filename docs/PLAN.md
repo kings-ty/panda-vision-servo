@@ -164,6 +164,19 @@ RL is adopted only if it beats the strongest heuristic. If it does not, "a heuri
 - Go/no-go criteria are fixed before the experiment: on held-out parameters, over at least 5 seeds, it must beat the strongest heuristic by a margin set in advance.
 - Residual RL is an optional extension after this verdict.
 
+## ARM Challenge–style self benchmark (added 2026-12-28)
+
+The user asked (2026-12-27) to extend the work toward a task like RoboCup ARM Challenge 2026 (MathWorks; arm.robocup.org): recycling objects on a table, sorted into two bins.
+
+- **Our own benchmark.** Objects, scene and scoring are our own. Nothing is copied from the challenge, and results are reported as an "ARM Challenge–style self benchmark", not as competition results.
+- **Steps.** Each step gets its own branch and a criteria doc in `docs/arm/`:
+  1. two bins + one can, GT pose
+  2. add objects one at a time: can → bottle → cube → marker
+  3. layout conditions
+  4. perception from RGB + depth only
+  5. B1 mass and friction adaptation, including torque-based weighing
+- **Relation to the tracks.** It reuses Track A's grasp pipeline and Track B's estimates. It does not replace Track C.
+
 ## Integration
 
 The final demo runs in this order: Track A pose → approach → probe selection by the Track C policy (or heuristic) → Track B estimation → grip force and impedance adjustment → pick-and-place. The same demo is run with `pose_source=gt` and with `perception`, and the performance difference is reported.
