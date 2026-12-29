@@ -33,6 +33,15 @@ SENSING = ("weigh", "weigh_tactile") + EVAL_EXTRA
 # exploration round 2 (S3.md): dynamic oracle; heavy-can trigger from joint torque during the lift;
 # passive tactile (mu lower bound in the lift, slip monitor in transport)
 ROUND2 = ("oracle_dyn", "early_max", "early_shear", "early_fused", "early_tactile")
+# round 2b (S3.md): A = torque trigger tared in the empty-hand TARE hold above the can (before any
+# palm contact); B = trigger on the upward pad force of a 3-axis pad sensor (robot.tactile3)
+ROUND2B = ("early_max_tare", "early_vec")
+TARE_HOLD_S = 0.5           # s: A's empty-hand hold above the can (B1's TARE)
+VEC_TRIGGER_N = 2.0         # N: B: rise of the summed upward pad force over its SETTLE tare.
+# With palm contact the palm keeps pushing on the held can, so the pads carry weight + palm push:
+# the empty can rose by up to 1.47 N on development seeds (run 13, threshold 1.5 then); raised to 2.0
+M_TRIGGER_TARE = 0.18       # kg: A's threshold; empty can up to 0.137 kg on development seeds (run 13)
+TACTILE3_SIGMA = 0.10       # N per axis per pad, assumed as B1's sensor
 SHEAR_FUSED_N = 0.3         # N: the shear condition of the fused trigger (torque AND shear)
 # N: rise of the summed pad shear over its tare (end of SETTLE) in the lift above this = heavy. The
 # tare matters: closing on the can leaves up to 1.5 N of tangential force per pad on the table (seed
@@ -171,23 +180,30 @@ class LiftLoad:
     LIFT, the load on the hand from the torque change, and the largest pad shear/normal ratio.
     `trigger(ctl)` is a PoseGrasp.lift_trigger: fully closed (0.0) once the load passes M_TRIGGER."""
 
-    def __init__(self, rec: dict, on_trigger=None, mode: str = "torque"):
-        self.rec, self.on_trigger, self.mode = rec, on_trigger, mode    # "torque", "shear", "fused"
+    def __init__(self, rec: dict, on_trigger=None, mode: str = "torque", tare_state: str = "SETTLE"):
+        # mode: "torque", "shear", "fused", "vec"; tare_state: where the torque tare is taken
+        self.rec, self.on_trigger, self.mode, self.tare_state = rec, on_trigger, mode, tare_state
         self.reset()
 
     def reset(self):
         self.tare, self.loads, self.ratios, self.mu_lb, self.m_peak, self.sh_peak = [], [], [], None, 0.0, 0.0
         self.qs, self.shears, self.shear_tare = [], [], []
+        self.ups, self.up_tare, self.up_peak = [], [], 0.0
 
     def __call__(self, ctl):
         r = ctl.robot
-        if ctl.state == "CLOSE":
-            if self.tare or self.loads:
+        if ctl.state == ("TO_ABOVE" if self.tare_state == "TARE" else "CLOSE"):
+            if self.tare or self.loads or self.shear_tare:
                 self.reset()
             return
-        if ctl.state == "SETTLE" and r.time - ctl._t0 >= ctl.cfg.settle_s - TARE_S:
+        if ctl.state == self.tare_state and r.time - ctl._t0 >= ctl._seg.duration - TARE_S:
             self.tare.append(r.external_torque())
+        if ctl.state == "SETTLE" and r.time - ctl._t0 >= ctl.cfg.settle_s - TARE_S:
             self.shear_tare.append(float(r.tactile()[:, 1].sum()))
+            if self.mode == "vec":
+                self.up_tare.append(-float(r.tactile3().sum(0)[2]))    # hand z points down
+        if ctl.state == "LIFT" and not ctl._triggered and self.mode == "vec":
+            self.ups.append(-float(r.tactile3().sum(0)[2]))
         if ctl.state == "LIFT" and not ctl._triggered:
             tac = r.tactile()
             fn, ft = float(tac[:, 0].sum()), float(tac[:, 1].sum())
@@ -222,8 +238,14 @@ class LiftLoad:
             if len(self.shears) >= TRIGGER_N and self.shear_tare else None
         if sh is not None:
             self.sh_peak = max(self.sh_peak, sh)
-        heavy_t = m is not None and m > M_TRIGGER
-        if self.mode == "shear":
+        heavy_t = m is not None and m > (M_TRIGGER_TARE if self.tare_state == "TARE" else M_TRIGGER)
+        up = float(np.mean(self.ups[-TRIGGER_N:]) - np.mean(self.up_tare)) \
+            if len(self.ups) >= TRIGGER_N and self.up_tare else None
+        if up is not None:
+            self.up_peak = max(self.up_peak, up)
+        if self.mode == "vec":
+            ok = up is not None and up > VEC_TRIGGER_N
+        elif self.mode == "shear":
             ok = sh is not None and sh > SHEAR_TRIGGER_N
         elif self.mode == "fused":
             ok = heavy_t and sh is not None and sh > SHEAR_FUSED_N
@@ -278,6 +300,14 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
         if robot.torque_noise is None:
             robot.torque_noise = TorqueNoise(TORQUE_SIGMA, 0.0, seed=seed)
             robot.tactile_noise = TactileNoise(TACTILE_SIGMA, seed=seed)
+            rng3 = np.random.default_rng([seed, 0x7A3])
+            cache = {}
+            def t3noise(t):
+                if t not in cache:
+                    cache.clear()
+                    cache[t] = rng3.normal(0.0, TACTILE3_SIGMA, (2, 3))
+                return cache[t]
+            robot.tactile3_noise = t3noise
         rec = log.setdefault(i, {})
         def close_at(f):        # first close, before contact; the empty check follows the target
             t = target_for(can.radius, f, kp)
@@ -314,8 +344,12 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
         ctl.tick_hooks.append(mprobe)
         probe = None
         lift = None
-        if strategy in ("early_max", "early_shear", "early_fused", "early_tactile"):
-            lift = LiftLoad(rec, mode={"early_max": "torque", "early_shear": "shear"}.get(strategy, "fused"))
+        if strategy.startswith("early"):
+            mode = {"early_max": "torque", "early_max_tare": "torque", "early_shear": "shear",
+                    "early_vec": "vec"}.get(strategy, "fused")
+            lift = LiftLoad(rec, mode=mode, tare_state="TARE" if strategy == "early_max_tare" else "SETTLE")
+            if strategy == "early_max_tare":
+                ctl.cfg.tare_s = TARE_HOLD_S
             ctl.tick_hooks.append(lift)
             ctl.lift_trigger = lift.trigger
         monitor = None
@@ -342,7 +376,8 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
             e = mprobe.estimate()
             m_hat = e.mean if e is not None else None
             if lift is not None:
-                rec.update(m_lift_peak=lift.m_peak, shear_lift_peak=lift.sh_peak, mu_lb=lift.mu_lb)
+                rec.update(m_lift_peak=lift.m_peak, shear_lift_peak=lift.sh_peak, up_lift_peak=lift.up_peak,
+                           mu_lb=lift.mu_lb)
             crushable = m_hat is not None and m_hat < M_CRUSHABLE and not rec.get("triggered")
             if strategy == "early_tactile" and m_hat is not None and not crushable:
                 a = transport_a_max(c)

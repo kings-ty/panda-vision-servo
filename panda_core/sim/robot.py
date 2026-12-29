@@ -34,8 +34,10 @@ class SimRobot:
         # B1 stage 3: an idealised fingertip sensor, per pad (normal, shear) in N; noise model
         # f(time) -> (2, 2) added to the reading, None = exact
         self._pads = [m.geom("left_finger_pad").id, m.geom("right_finger_pad").id]
+        self._hand = m.body("hand").id
         self._f6 = np.zeros(6)
         self.tactile_noise: Callable[[float], np.ndarray] | None = None
+        self.tactile3_noise: Callable[[float], np.ndarray] | None = None   # (2, 3), see tactile3
 
     # --- proprioception and sensing --------------------------------------------------------
     @property
@@ -70,6 +72,23 @@ class SimRobot:
                     out[k, 1] += float(np.hypot(self._f6[1], self._f6[2]))
         if self.tactile_noise is not None:
             out = out + self.tactile_noise(float(d.time))
+        return out
+
+    def tactile3(self) -> np.ndarray:
+        """(2, 3): per pad [left, right], the force the pad applies to what it touches, as a vector
+        in the hand frame (ARM step 3 round 2, docs/arm/S3.md). A 3-axis pad sensor, simulated and
+        idealised as tactile(); added beside it, which is kept as B1's sensor."""
+        m, d = self._s.model, self._s.data
+        out = np.zeros((2, 3))
+        R_hand = d.xmat[self._hand].reshape(3, 3)
+        for i, c in enumerate(d.contact[:d.ncon]):
+            for k, g in enumerate(self._pads):
+                if c.geom1 == g or c.geom2 == g:
+                    mujoco.mj_contactForce(m, d, i, self._f6)
+                    f = c.frame.reshape(3, 3).T @ self._f6[:3]      # on geom2, by geom1, world
+                    out[k] += R_hand.T @ (f if c.geom1 == g else -f)
+        if self.tactile3_noise is not None:
+            out = out + self.tactile3_noise(float(d.time))
         return out
 
     def finger(self) -> float:

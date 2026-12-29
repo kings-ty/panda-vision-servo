@@ -60,7 +60,7 @@ def main():
     ap.add_argument("--f-crush", default=None, help="explore only: comma-separated F_crush subset")
     a = ap.parse_args()
     from panda_core.eval import crush
-    strategies = list(crush.STRATEGIES) + list(crush.CANDIDATES + crush.ROUND2 if a.cmd == "explore" else crush.EVAL_EXTRA)
+    strategies = list(crush.STRATEGIES) + list(crush.CANDIDATES + crush.ROUND2 + crush.ROUND2B if a.cmd == "explore" else crush.EVAL_EXTRA)
     if a.only:
         strategies = [s for s in strategies if s in a.only.split(",")]
     s0, n = SEEDS[a.cmd]
@@ -72,7 +72,8 @@ def main():
     seeds = list(range(s0, s0 + n))
     run_dir = create_run(f"arm_s3_{a.cmd}_s{s0}", json.loads(json.dumps({
         "script": f"scripts/arm_s3_eval.py {a.cmd}", "seeds": seeds, "mus": MUS, "strategies": strategies,
-        "f_crush": grid, "m_trigger": crush.M_TRIGGER, "palm_clearance": a.clearance, "avoid_neighbours": a.avoid, "gentle_frac": crush.GENTLE_FRAC, "safety": crush.SAFETY,
+        "f_crush": grid, "m_trigger": crush.M_TRIGGER, "m_trigger_tare": crush.M_TRIGGER_TARE, "vec_trigger_N": crush.VEC_TRIGGER_N,
+        "tactile3_sigma": crush.TACTILE3_SIGMA, "palm_clearance": a.clearance, "avoid_neighbours": a.avoid, "gentle_frac": crush.GENTLE_FRAC, "safety": crush.SAFETY,
         "m_crushable": crush.M_CRUSHABLE, "mu_task_min": crush.MU_TASK_MIN, "f_floor": crush.F_FLOOR,
         "torque_sigma": crush.TORQUE_SIGMA, "tactile_sigma": crush.TACTILE_SIGMA, "probe": crush.PROBE,
         "mass_cal": crush.MASS_CAL, "score": crush.SCORE, "grip": "STRONG (docs/arm/S2.md)",

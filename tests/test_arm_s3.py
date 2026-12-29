@@ -53,3 +53,18 @@ def test_slip_log_records_a_lost_can_with_a_positive_slide():
         s.set_can_friction(1.0)
     f = r["cans"][1]
     assert f["outcome_s3"] != "sorted" and f["ev_slip_max_mm"] > 30 and f["ev_lost_state"].startswith("LIFT")
+
+
+def test_tactile3_upward_pad_force_carries_the_held_can():
+    # A4 palm clearance (no palm contact), hand still in the lift hold: the pads' upward force on
+    # the can is its weight (hand z points down, so the sum's z is minus the weight)
+    from panda_core.eval.sort import STRONG, run_episode
+    s = SortScene()
+    seen = {}
+
+    def hook(sc, ctl, i):
+        if ctl is not None and ctl.state == "LIFT_SETTLE" and ctl.robot.time - ctl._t0 > 0.3:
+            seen.setdefault(i, -float(ctl.robot.tactile3().sum(0)[2]))
+    run_episode(s, 9000, grip=STRONG, frame_hook=hook)
+    for i, c in enumerate(s.cans):
+        assert abs(seen[i] - 9.81 * c.mass) < 0.3, (c.name, seen[i])
