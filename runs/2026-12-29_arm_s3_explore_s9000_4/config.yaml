@@ -1,0 +1,73 @@
+name: arm_s3_explore_s9000
+git:
+  commit: 2c51c9e89280ac96a1b7b09a2f91143826b50188
+  dirty: true
+mujoco: 3.3.6
+script: scripts/arm_s3_eval.py explore
+seeds:
+- 9000
+- 9001
+- 9002
+- 9003
+- 9004
+- 9005
+- 9006
+- 9007
+- 9008
+- 9009
+- 9010
+- 9011
+- 9012
+- 9013
+- 9014
+- 9015
+- 9016
+- 9017
+- 9018
+- 9019
+mus:
+- 1.0
+- 0.7
+- 0.5
+- 0.4
+- 0.3
+- 0.2
+strategies:
+- fixed_max
+- oracle
+- weigh_max_escalate
+- oracle_dyn
+- early_max
+- early_tactile
+f_crush:
+- 20.0
+m_trigger: 0.15
+gentle_frac: 0.75
+safety: 1.5
+m_crushable: 0.1
+mu_task_min: 0.2
+f_floor: 5.0
+torque_sigma: 0.1
+tactile_sigma: 0.1
+probe:
+  drop_abs_N: 0.2
+  smooth_n: 5
+  w_min_N: 1.0
+  start_mu: 0.15
+  settle_s: 0.2
+  rate_per_W: 2.0
+  regrip_N_s: 300.0
+  lift_frac: 0.3
+mass_cal:
+  scale: 0.9955958638460901
+  offset: -0.0020017966979539283
+score:
+  sorted: 10
+  crushed: -10
+  wrong_bin: -10
+  floor: -5
+  not_moved: 0
+grip: STRONG (docs/arm/S2.md)
+criteria: 'at F_crush 20: best sensing strategy sorted >= 95% per can, empty crushed
+  <= 2%; beats both fixed strategies on score, Wilson CIs of sorted-and-not-crushed
+  not overlapping'

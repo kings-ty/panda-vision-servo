@@ -16,7 +16,10 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
+from ..control import plan_segment
 from ..estimation import MassProbe, TorqueNoise
+from ..estimation.mass import mass_matrix, tcp_weight_regressor
+from ..sim.robot import CONTROL_DT
 from ..estimation.friction import SlipProbe, TactileNoise
 from .sort import STRONG, run_episode
 
@@ -27,6 +30,23 @@ STRATEGIES = ("fixed_max", "fixed_gentle", "weigh", "weigh_tactile", "oracle")
 CANDIDATES = ("weigh_escalate", "weigh_max", "weigh_max_escalate")
 EVAL_EXTRA = ("weigh_max_escalate",)       # proposed for the evaluation (S3.md), pending approval
 SENSING = ("weigh", "weigh_tactile") + EVAL_EXTRA
+# exploration round 2 (S3.md): dynamic oracle; heavy-can trigger from joint torque during the lift;
+# passive tactile (mu lower bound in the lift, slip monitor in transport)
+ROUND2 = ("oracle_dyn", "early_max", "early_shear", "early_fused", "early_tactile")
+SHEAR_FUSED_N = 0.3         # N: the shear condition of the fused trigger (torque AND shear)
+# N: rise of the summed pad shear over its tare (end of SETTLE) in the lift above this = heavy. The
+# tare matters: closing on the can leaves up to 1.5 N of tangential force per pad on the table (seed
+# 9006). The full can at the gentle grip of F_crush 20 adds 3 N of load; the empty can 0.15 N.
+SHEAR_TRIGGER_N = 0.6
+# kg: lift load above this stops the lift and closes fully. The empty can reads up to 0.089 in the
+# first 0.3 s of the lift (a systematic bump, seeds 9000-9002, S3.md); the full can sliding at the
+# gentle grip of F_crush 20 at mu 0.2 reads 0.2-0.3
+M_TRIGGER = 0.15
+TRIGGER_N = 5               # ticks averaged for the load
+TARE_S = 0.25               # s: tare = mean tau_ext over the end of the SETTLE hold
+MON_LIFT_FRAC = 0.3         # monitor: a pad's normal force below this x command (2 of 3 ticks)
+MON_RATIO = 0.8             # monitor: summed shear / normal above this x mu_hat (smoothed)
+MU_RATIO_MIN_N = 2.0        # N: the lift's shear/normal ratio is read only above this normal force
 # weigh_max*: a can judged not crushable is gripped fully closed, not at SAFETY * W / mu_min
 TIGHTEN_S = 0.5             # s: a new transport grip is ramped to in place before moving (S3.md)
 F_CRUSH_GRID = (10.0, 20.0, 30.0)
@@ -63,6 +83,8 @@ class PadForceMeter:
         self.fing = {g for g in range(m.ngeom) if m.geom_bodyid[g] in fingers}
         self.cans = {g: i for i, g in enumerate(scene.can_geoms)}
         self.f_max = [0.0] * len(scene.can_geoms)
+        self.state = None                           # the controller's state, set by a tick hook
+        self.f_transport = [[0.0, 0] for _ in scene.can_geoms]   # sum, ticks in TRANSPORT
         self._f = np.zeros(6)
 
     def __call__(self, m, d):
@@ -79,10 +101,168 @@ class PadForceMeter:
             tot[i] += abs(float(self._f[0]))
         for i, f in enumerate(tot):
             self.f_max[i] = max(self.f_max[i], f)
+            if self.state == "TRANSPORT" and f > 0:
+                self.f_transport[i][0] += f
+                self.f_transport[i][1] += 1
+
+
+SLIP_MM = (5.0, 30.0)       # diagnostic thresholds: slipping, lost
+TILT_DEG = 10.0             # diagnostic: the can turned this far in the hand (about the closing axis)
+_HELD = ("LIFT", "LIFT_SETTLE", "PROBE", "REGRIP", "TRIGGER_TIGHTEN", "TRIGGER_SETTLE", "TIGHTEN",
+         "TIGHTEN_SETTLE", "TRANSPORT", "PLACE")   # not PLACE_GUARDED: the bin floor pushes the can up
+
+
+class SlipLog:
+    """Evaluation (MjData): how far the can slid down relative to the hand since the start of the
+    lift; the first state at each of SLIP_MM, and the largest slide. A controller tick hook."""
+
+    def __init__(self, scene, i, meter):
+        self.s, self.i, self.meter = scene, i, meter
+        self.hand = scene.model.body("hand").id
+        self.ref, self.first, self.max_mm = None, {}, 0.0
+        self.tilt_state, self.tilt_max = "", 0.0
+
+    def __call__(self, ctl):
+        self.meter.state = ctl.state
+        d = self.s.data
+        rel = float(d.xpos[self.hand, 2] - d.xpos[self.s.can_bodies[self.i], 2])
+        if ctl.state == "CLOSE":
+            self.ref = None
+        elif ctl.state == "LIFT" and self.ref is None:
+            self.ref = rel
+        if self.ref is None or ctl.state not in _HELD:
+            return
+        mm = 1e3 * (rel - self.ref)               # can lower relative to the hand (rel = hand z - can z)
+        zc = d.xmat[self.s.can_bodies[self.i]].reshape(3, 3)[:, 2]
+        zh = -d.xmat[self.hand].reshape(3, 3)[:, 2]          # hand z points down
+        tilt = float(np.degrees(np.arccos(np.clip(zc @ zh, -1, 1))))
+        self.tilt_max = max(self.tilt_max, tilt)
+        if tilt > TILT_DEG and not self.tilt_state:
+            self.tilt_state = f"{ctl.state}@a{ctl.attempt}"
+        self.max_mm = max(self.max_mm, mm)
+        for th in SLIP_MM:
+            if mm > th and th not in self.first:
+                self.first[th] = f"{ctl.state}@a{ctl.attempt}"
+
+    def fields(self) -> dict:
+        return dict(ev_slip_state=self.first.get(SLIP_MM[0], ""), ev_lost_state=self.first.get(SLIP_MM[1], ""),
+                    ev_slip_max_mm=round(self.max_mm, 1), ev_tilt_state=self.tilt_state,
+                    ev_tilt_max_deg=round(self.tilt_max, 1))
 
 
 def target_for(robot_finger: float, force: float, kp: float) -> float:
     return float(np.clip(robot_finger - force / kp, 0.0, 0.04))
+
+
+def transport_a_max(c) -> float:
+    """Peak TCP acceleration of the transport the controller will plan, m/s^2 (its own plan:
+    lift pose to above the place point at v_far), by finite differences."""
+    q0 = c._sols["lift"]
+    r = c.ik.solve(np.r_[c.place_xy, c._grasp_p[2] + c.cfg.lift], c._grasp_R, q0)
+    seg = plan_segment(c.ik, q0, r.q, c.cfg.v_far, 0.0, 0.0, c.cfg.t_min)
+    dt = 0.005
+    p = np.array([c.ik.fk(seg.at(t)[0])[0] for t in np.arange(0.0, seg.duration + dt / 2, dt)])
+    a = np.gradient(np.gradient(p, dt, axis=0), dt, axis=0)
+    return float(np.linalg.norm(a[2:-2], axis=1).max())
+
+
+class LiftLoad:
+    """Control side. Tick hook: tare tau_ext at the end of SETTLE (can on the table, gripped); in
+    LIFT, the load on the hand from the torque change, and the largest pad shear/normal ratio.
+    `trigger(ctl)` is a PoseGrasp.lift_trigger: fully closed (0.0) once the load passes M_TRIGGER."""
+
+    def __init__(self, rec: dict, on_trigger=None, mode: str = "torque"):
+        self.rec, self.on_trigger, self.mode = rec, on_trigger, mode    # "torque", "shear", "fused"
+        self.reset()
+
+    def reset(self):
+        self.tare, self.loads, self.ratios, self.mu_lb, self.m_peak, self.sh_peak = [], [], [], None, 0.0, 0.0
+        self.qs, self.shears, self.shear_tare = [], [], []
+
+    def __call__(self, ctl):
+        r = ctl.robot
+        if ctl.state == "CLOSE":
+            if self.tare or self.loads:
+                self.reset()
+            return
+        if ctl.state == "SETTLE" and r.time - ctl._t0 >= ctl.cfg.settle_s - TARE_S:
+            self.tare.append(r.external_torque())
+            self.shear_tare.append(float(r.tactile()[:, 1].sum()))
+        if ctl.state == "LIFT" and not ctl._triggered:
+            tac = r.tactile()
+            fn, ft = float(tac[:, 0].sum()), float(tac[:, 1].sum())
+            self.shears.append(ft)
+            if fn > MU_RATIO_MIN_N:
+                self.ratios.append(ft / fn)
+                sm = float(np.mean(self.ratios[-TRIGGER_N:]))
+                self.mu_lb = sm if self.mu_lb is None else max(self.mu_lb, sm)
+
+    def load(self, ctl) -> float | None:
+        if not self.tare:
+            return None
+        q = ctl.robot.q()
+        self.qs.append(q)
+        if len(self.qs) < 3:
+            return None
+        # the arm's own torque while it moves (B1 moving_regression): M(q) qdd + D qd, from the
+        # measured joint angles by backward differences
+        qd = (self.qs[-1] - self.qs[-2]) / CONTROL_DT
+        qdd = (self.qs[-1] - 2 * self.qs[-2] + self.qs[-3]) / CONTROL_DT ** 2
+        own = mass_matrix(ctl.ik, q) @ qdd + ctl.ik.m.dof_damping[ctl.ik.dof] * qd
+        reg = tcp_weight_regressor(ctl.ik, q)
+        dtau = ctl.robot.external_torque() - own - np.mean(self.tare, 0)
+        self.loads.append(float(reg @ dtau / (reg @ reg)))
+        return float(np.mean(self.loads[-TRIGGER_N:])) if len(self.loads) >= TRIGGER_N else None
+
+    def trigger(self, ctl):
+        m = self.load(ctl)
+        if m is not None:
+            self.m_peak = max(self.m_peak, m)
+        sh = float(np.mean(self.shears[-TRIGGER_N:]) - np.mean(self.shear_tare)) \
+            if len(self.shears) >= TRIGGER_N and self.shear_tare else None
+        if sh is not None:
+            self.sh_peak = max(self.sh_peak, sh)
+        heavy_t = m is not None and m > M_TRIGGER
+        if self.mode == "shear":
+            ok = sh is not None and sh > SHEAR_TRIGGER_N
+        elif self.mode == "fused":
+            ok = heavy_t and sh is not None and sh > SHEAR_FUSED_N
+        else:
+            ok = heavy_t
+        if not ok:
+            return None
+        self.rec.update(trigger_shear_N=sh)
+        self.rec.update(triggered=True, trigger_m=m, trigger_t=ctl.robot.time - ctl._t0)
+        ctl.cfg.empty_finger = 0.010                  # as fully closed
+        if self.on_trigger:
+            self.on_trigger(ctl)
+        return 0.0
+
+
+class SlipMonitor:
+    """Control side, transport: close fully if a pad's normal force falls below MON_LIFT_FRAC x
+    the commanded squeeze in 2 of 3 ticks, or the smoothed shear/normal ratio passes MON_RATIO x mu_hat."""
+
+    def __init__(self, rec: dict):
+        self.rec, self.f_cmd, self.mu_hat = rec, None, None
+        self._low, self._ratio = [], []
+
+    def __call__(self, ctl):
+        if self.f_cmd is None or ctl.grip_override is not None or \
+                ctl.state not in ("TRANSPORT", "PLACE", "PLACE_GUARDED"):
+            return
+        tac = ctl.robot.tactile()
+        fn, ft = float(tac[:, 0].sum()), float(tac[:, 1].sum())
+        self._low.append(float(tac[:, 0].min()) < MON_LIFT_FRAC * self.f_cmd)
+        self._ratio.append(ft / max(fn, 1e-6))
+        why = None
+        if sum(self._low[-3:]) >= 2:
+            why = "pad_low"
+        elif len(self._ratio) >= TRIGGER_N and np.mean(self._ratio[-TRIGGER_N:]) > MON_RATIO * self.mu_hat:
+            why = "ratio"
+        if why:
+            ctl.grip_override = 0.0
+            self.rec.update(monitor=why, monitor_state=ctl.state)
 
 
 def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float, log: dict):
@@ -111,19 +291,38 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
             ctl.cfg.closed = close_at(task.f_gentle)
             rec.update(f_first=task.f_gentle)
             return
-        if strategy == "oracle":
+        if strategy in ("oracle", "oracle_dyn"):
             crushable = can.mass < M_CRUSHABLE
-            f = need(G * can.mass, mu_true)
-            f = min(max(f, F_FLOOR), task.f_gentle) if crushable else max(f, F_FLOOR)
+            def oracle_f(w):
+                f = need(w, mu_true)
+                return min(max(f, F_FLOOR), task.f_gentle) if crushable else max(f, F_FLOOR)
+            f = oracle_f(G * can.mass)
             ctl.cfg.closed = close_at(f)
             rec.update(f_first=f, f_transport=f)
+            if strategy == "oracle_dyn":         # in-place tighten to the dynamic need
+                def after_lift_oracle(c):
+                    a = transport_a_max(c)
+                    f2 = oracle_f(can.mass * (G + a))
+                    rec.update(a_max=a, f_transport=f2)
+                    return target_for(c.robot.finger(), f2, kp)
+                ctl.after_lift = after_lift_oracle
+                ctl.tighten_s = TIGHTEN_S
             return
         # weigh, weigh_tactile: close gently, weigh in the lift hold, then choose
         ctl.cfg.closed = close_at(task.f_gentle)
         mprobe = MassProbe(**MASS_CAL)
         ctl.tick_hooks.append(mprobe)
         probe = None
-        if strategy in ("weigh_escalate", "weigh_max_escalate"):
+        lift = None
+        if strategy in ("early_max", "early_shear", "early_fused", "early_tactile"):
+            lift = LiftLoad(rec, mode={"early_max": "torque", "early_shear": "shear"}.get(strategy, "fused"))
+            ctl.tick_hooks.append(lift)
+            ctl.lift_trigger = lift.trigger
+        monitor = None
+        if strategy == "early_tactile":
+            monitor = SlipMonitor(rec)
+            ctl.tick_hooks.append(monitor)
+        if strategy in ("weigh_escalate", "weigh_max_escalate") or strategy.startswith("early"):
             def escalate(c):
                 if c.attempt > 0 and not rec.get("escalated"):
                     c.cfg.closed, c.cfg.empty_finger = 0.0, 0.010      # as fixed_max
@@ -142,12 +341,28 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
                 return 0.0                           # fully closed, as on the retry
             e = mprobe.estimate()
             m_hat = e.mean if e is not None else None
-            crushable = m_hat is not None and m_hat < M_CRUSHABLE
+            if lift is not None:
+                rec.update(m_lift_peak=lift.m_peak, shear_lift_peak=lift.sh_peak, mu_lb=lift.mu_lb)
+            crushable = m_hat is not None and m_hat < M_CRUSHABLE and not rec.get("triggered")
+            if strategy == "early_tactile" and m_hat is not None and not crushable:
+                a = transport_a_max(c)
+                mu_hat = lift.mu_lb if lift.mu_lb else MU_TASK_MIN
+                f = max(need(m_hat * (G + a), mu_hat), F_FLOOR)
+                rec.update(m_hat=m_hat, crushable_hat=False, a_max=a, mu_hat=mu_hat)
+                if f >= kp * c.robot.finger():          # at or past fully closed
+                    rec.update(f_transport=None)
+                    return 0.0
+                rec.update(f_transport=f)
+                monitor.f_cmd, monitor.mu_hat = f, mu_hat
+                return target_for(c.robot.finger(), f, kp)
+            if rec.get("triggered") and strategy.startswith("early"):
+                rec.update(m_hat=m_hat, crushable_hat=False, f_transport=None)
+                return 0.0
             if m_hat is None:                       # no estimate: keep the gentle grip
                 f = task.f_gentle
             elif crushable:
                 f = min(max(need(G * m_hat, MU_TASK_MIN), F_FLOOR), task.f_gentle)
-            elif strategy.startswith("weigh_max"):
+            elif strategy.startswith("weigh_max") or strategy.startswith("early"):
                 rec.update(m_hat=m_hat, crushable_hat=False, f_transport=None)
                 return 0.0
             elif strategy in ("weigh", "weigh_escalate"):
@@ -166,19 +381,27 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
     return setup
 
 
-def run_crush_episode(scene, seed: int, strategy: str, task: CrushTask, mu: float) -> dict:
-    """One sorting episode under a strategy; outcomes with the crush rule applied."""
+def run_crush_episode(scene, seed: int, strategy: str, task: CrushTask, mu: float,
+                      palm_clearance: float | None = None, avoid_neighbours: bool = False) -> dict:
+    """One sorting episode under a strategy; outcomes with the crush rule applied.
+    palm_clearance (round 2, S3.md): palm height above the can top at the grasp, m; None = A4's."""
     log: dict = {}
     meters = {}
+    slips = {}
 
     def setup(robot, ctl, i):
         if "pad" not in meters:
             meters["pad"] = PadForceMeter(scene)
             robot.hooks.append(meters["pad"])
+        if palm_clearance is not None:
+            ctl.cfg.palm_clearance = palm_clearance
+            ctl.grasp_height = ctl.cfg.object_top + palm_clearance - ctl.ik.palm_to_tcp
         inner(robot, ctl, i)
+        slips[i] = SlipLog(scene, i, meters["pad"])
+        ctl.tick_hooks.append(slips[i])
 
     inner = make_setup(strategy, task, scene, seed, mu, log)
-    r = run_episode(scene, seed, grip=STRONG, setup=setup)
+    r = run_episode(scene, seed, grip=STRONG, setup=setup, avoid_neighbours=avoid_neighbours)
     for row in r["cans"]:
         i = [c.name for c in scene.cans].index(row["can"])
         f_peak = meters["pad"].f_max[i] if "pad" in meters else 0.0
@@ -189,4 +412,8 @@ def run_crush_episode(scene, seed: int, strategy: str, task: CrushTask, mu: floa
         row["score_s3"] = SCORE[row["outcome_s3"]]
         for k, v in log.get(i, {}).items():
             row[k] = v
+        if i in slips:
+            row.update(slips[i].fields())
+        ft = meters["pad"].f_transport[i] if "pad" in meters else [0.0, 0]
+        row["ev_f_transport_mean_N"] = ft[0] / ft[1] if ft[1] else None
     return r

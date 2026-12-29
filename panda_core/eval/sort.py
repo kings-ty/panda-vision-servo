@@ -48,14 +48,47 @@ STRONG_PLAIN = Grip(kp=1400.0, cone="elliptic")     # the draft's step 2, kept f
 _CONE = {"pyramidal": mujoco.mjtCone.mjCONE_PYRAMIDAL, "elliptic": mujoco.mjtCone.mjCONE_ELLIPTIC}
 
 
-def symmetric_gt(scene: SortScene, robot: SimRobot, ik):
-    """GT position, upright, yaw aligned with the hand's closing axis."""
+FINGER_OUT_M = 0.066     # open finger's outer face from the TCP along the closing axis (hand model)
+FINGER_HALF_W = 0.011    # finger half width across the closing axis
+AVOID_CLEAR_M = 0.010    # wanted gap between an open finger and a neighbouring can
+
+
+def closing_axis_clearance(c_xy, u, others) -> float:
+    """Smallest gap between the two open fingers (segments along +-u from the can centre, out to
+    FINGER_OUT_M) and the other cans (centre, radius), m."""
+    gaps = []
+    for sgn in (1.0, -1.0):
+        for o_xy, o_r in others:
+            v = np.asarray(o_xy) - c_xy
+            t = np.clip(sgn * (v @ u), 0.04, FINGER_OUT_M)          # along the finger
+            d = np.linalg.norm(v - sgn * t * u)
+            gaps.append(d - o_r - FINGER_HALF_W)
+    return min(gaps) if gaps else np.inf
+
+
+def symmetric_gt(scene: SortScene, robot: SimRobot, ik, avoid_neighbours: bool = False):
+    """GT position, upright, yaw aligned with the hand's closing axis. With avoid_neighbours
+    (ARM step 3 round 2, S3.md) the closing axis is the one nearest the hand's that keeps the open
+    fingers AVOID_CLEAR_M from the other unsorted cans (GT positions, as for the target), or the
+    one with the largest gap if none does."""
     def est(obs):
         T = scene.gt_object_pose().T_world_obj.copy()
         _, R_hand = ik.fk(robot.q())
         y = R_hand[:, 1].copy()
         y[2] = 0.0
         y /= np.linalg.norm(y)
+        if avoid_neighbours:
+            c_xy = T[:2, 3]
+            others = [(scene.can_pose(j)[:2, 3], scene.cans[j].radius) for j in range(len(scene.cans))
+                      if j != scene.target and np.linalg.norm(scene.can_pose(j)[:2, 3] - c_xy) < 0.25
+                      and scene.can_pose(j)[2, 3] < 0.05]
+            phi0 = np.arctan2(y[1], y[0])
+            cands = []
+            for dphi in np.radians(np.arange(-90, 90, 7.5)):
+                u3 = np.array([np.cos(phi0 + dphi), np.sin(phi0 + dphi), 0.0])
+                cands.append((closing_axis_clearance(c_xy, u3[:2], others), abs(dphi), u3))
+            ok = [c for c in cands if c[0] >= AVOID_CLEAR_M]
+            y = min(ok, key=lambda c: c[1])[2] if ok else max(cands, key=lambda c: c[0])[2]
         z = np.array([0.0, 0.0, 1.0])
         T[:3, :3] = np.column_stack([np.cross(y, z), y, z])
         return PoseEstimate(T, 1.0, True, "gt", obs.stamp)
@@ -111,7 +144,8 @@ class ContactMeter:
 
 
 def run_episode(scene: SortScene, seed: int, order=None, cfg: GraspConfig | None = None,
-                max_t_per_can: float = 60.0, frame_hook=None, grip: Grip = STEP1, setup=None) -> dict:
+                max_t_per_can: float = 60.0, frame_hook=None, grip: Grip = STEP1, setup=None,
+                avoid_neighbours: bool = False) -> dict:
     """Sort every can of the scene. `frame_hook(scene, ctl, can_index)` (video) runs each tick.
     `setup(robot, ctl, can_index)` (step 3 strategies) runs once per can before its grasp."""
     m = scene.model
@@ -145,7 +179,7 @@ def run_episode(scene: SortScene, seed: int, order=None, cfg: GraspConfig | None
             c = scene.cans[i]
             gc = GraspConfig(object_top=c.height) if cfg is None else cfg
             ctl = PoseGrasp(robot, None, gc)
-            ctl.estimate = symmetric_gt(scene, robot, ctl.ik)
+            ctl.estimate = symmetric_gt(scene, robot, ctl.ik, avoid_neighbours)
             ctl.place_xy = np.asarray(tb.centre) + np.asarray(SLOT_OFFSETS[k])
             if frame_hook is not None:
                 ctl.tick_hooks.append(lambda cc, i=i: frame_hook(scene, cc, i))
