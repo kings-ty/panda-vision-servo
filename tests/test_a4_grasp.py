@@ -151,8 +151,10 @@ def test_sim_robot_exposes_no_state_access():
     # external_torque: the real Panda reports tau_ext too (A4 extension); it is proprioception
     # tactile: B1 stage 3 fingertip sensor, pad forces only (no object state); torque_noise and
     # tactile_noise are sensor models set by the evaluation, not readings
+    # tactile3: ARM step 3 round 2b (docs/arm/S3.md), the same pad forces as 3-axis vectors in the
+    # hand frame; still no object state
     assert public == {"command", "external_torque", "finger", "hold_current", "observe",
-                      "open_fingers_now", "q", "tactile", "tick", "time"}
+                      "open_fingers_now", "q", "tactile", "tactile3", "tick", "time"}
 
 
 # --- criterion 8: the HSV baseline is the original code -------------------------------------
