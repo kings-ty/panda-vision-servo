@@ -1,0 +1,141 @@
+name: arm_s2_eval_s9200
+git:
+  commit: c1fb64b515c2c73f3e757eb55f50d87569744984
+  dirty: false
+mujoco: 3.3.6
+script: scripts/arm_s2_eval.py eval
+seeds:
+- 9200
+- 9201
+- 9202
+- 9203
+- 9204
+- 9205
+- 9206
+- 9207
+- 9208
+- 9209
+- 9210
+- 9211
+- 9212
+- 9213
+- 9214
+- 9215
+- 9216
+- 9217
+- 9218
+- 9219
+- 9220
+- 9221
+- 9222
+- 9223
+- 9224
+- 9225
+- 9226
+- 9227
+- 9228
+- 9229
+- 9230
+- 9231
+- 9232
+- 9233
+- 9234
+- 9235
+- 9236
+- 9237
+- 9238
+- 9239
+- 9240
+- 9241
+- 9242
+- 9243
+- 9244
+- 9245
+- 9246
+- 9247
+- 9248
+- 9249
+- 9250
+- 9251
+- 9252
+- 9253
+- 9254
+- 9255
+- 9256
+- 9257
+- 9258
+- 9259
+- 9260
+- 9261
+- 9262
+- 9263
+- 9264
+- 9265
+- 9266
+- 9267
+- 9268
+- 9269
+- 9270
+- 9271
+- 9272
+- 9273
+- 9274
+- 9275
+- 9276
+- 9277
+- 9278
+- 9279
+- 9280
+- 9281
+- 9282
+- 9283
+- 9284
+- 9285
+- 9286
+- 9287
+- 9288
+- 9289
+- 9290
+- 9291
+- 9292
+- 9293
+- 9294
+- 9295
+- 9296
+- 9297
+- 9298
+- 9299
+mus:
+- 1.0
+- 0.7
+- 0.5
+- 0.4
+- 0.3
+- 0.2
+pose_source: pose_gt
+grips:
+  STEP1:
+    kp: 350.0
+    cone: pyramidal
+    multiccd: false
+    impratio: 1.0
+    can_condim: 3
+    iterations: null
+  STRONG_PLAIN:
+    kp: 1400.0
+    cone: elliptic
+    multiccd: false
+    impratio: 1.0
+    can_condim: 3
+    iterations: null
+  STRONG:
+    kp: 1400.0
+    cone: elliptic
+    multiccd: true
+    impratio: 1.0
+    can_condim: 6
+    iterations: null
+noslip: 5
+lifted_m: 0.03
+criteria: 'STRONG: sorted >= 95% per can over all mu, wrong_bin = 0, sim_unstable
+  = 0 (docs/arm/S2-S4.md)'
