@@ -79,6 +79,9 @@ class PoseGrasp:
         # follows the lift check, then a REGRIP hold and the lift check again
         self.probe = None
         self.regrip_s = 0.3
+        # ARM step 3: if set, a new after_lift grip is reached in a hold of this length (ramped),
+        # then a settle, before the transport starts; None = ramped along the transport (A4, B1)
+        self.tighten_s = None
         self._probed = False
         self.ik = ArmIK(robot.model)
         self.place_xy = self.ik.fk(self.cfg.place_joints)[0][:2]
@@ -167,6 +170,9 @@ class PoseGrasp:
         if self.after_lift is not None:
             grip = float(self.after_lift(self))
             self._event("transport_grip", grip=grip)
+            if self.tighten_s:
+                self._hold("TIGHTEN", grip, self.tighten_s)
+                self._hold("TIGHTEN_SETTLE", grip, c.settle_s)
         self._move("TRANSPORT", sols["above_place"], grip, c.v_far)
         self._move("PLACE", sols["place"], grip, c.v_near)
         if c.place_mode == "contact":

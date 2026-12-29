@@ -111,8 +111,9 @@ class ContactMeter:
 
 
 def run_episode(scene: SortScene, seed: int, order=None, cfg: GraspConfig | None = None,
-                max_t_per_can: float = 60.0, frame_hook=None, grip: Grip = STEP1) -> dict:
-    """Sort every can of the scene. `frame_hook(scene, ctl, can_index)` (video) runs each tick."""
+                max_t_per_can: float = 60.0, frame_hook=None, grip: Grip = STEP1, setup=None) -> dict:
+    """Sort every can of the scene. `frame_hook(scene, ctl, can_index)` (video) runs each tick.
+    `setup(robot, ctl, can_index)` (step 3 strategies) runs once per can before its grasp."""
     m = scene.model
     kp0, cone0, en0, ir0 = (float(m.actuator_gainprm[variants.GRIPPER_ACTUATOR, 0]), m.opt.cone,
                             m.opt.enableflags, m.opt.impratio)
@@ -148,6 +149,8 @@ def run_episode(scene: SortScene, seed: int, order=None, cfg: GraspConfig | None
             ctl.place_xy = np.asarray(tb.centre) + np.asarray(SLOT_OFFSETS[k])
             if frame_hook is not None:
                 ctl.tick_hooks.append(lambda cc, i=i: frame_hook(scene, cc, i))
+            if setup is not None:
+                setup(robot, ctl, i)
             ts = robot.time
             final = ctl.run(max_t_per_can)
             fails = [e["why"] for e in ctl.events if e["kind"] == "failure"]
