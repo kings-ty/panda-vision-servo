@@ -1,0 +1,61 @@
+name: arm_s2_explore_s9000
+git:
+  commit: 417fb65e80b797f15888148df25aa57c1e2c4c9c
+  dirty: true
+mujoco: 3.3.6
+script: scripts/arm_s2_eval.py explore
+seeds:
+- 9000
+- 9001
+- 9002
+- 9003
+- 9004
+- 9005
+- 9006
+- 9007
+- 9008
+- 9009
+- 9010
+- 9011
+- 9012
+- 9013
+- 9014
+- 9015
+- 9016
+- 9017
+- 9018
+- 9019
+mus:
+- 1.0
+- 0.7
+- 0.5
+- 0.4
+- 0.3
+- 0.2
+pose_source: pose_gt
+grips:
+  STEP1:
+    kp: 350.0
+    cone: pyramidal
+    multiccd: false
+    impratio: 1.0
+    can_condim: 3
+    iterations: null
+  STRONG_PLAIN:
+    kp: 1400.0
+    cone: elliptic
+    multiccd: false
+    impratio: 1.0
+    can_condim: 3
+    iterations: null
+  STRONG:
+    kp: 1400.0
+    cone: elliptic
+    multiccd: true
+    impratio: 1.0
+    can_condim: 6
+    iterations: null
+noslip: 5
+lifted_m: 0.03
+criteria: 'STRONG: sorted >= 95% per can over all mu, wrong_bin = 0, sim_unstable
+  = 0 (docs/arm/S2-S4.md)'

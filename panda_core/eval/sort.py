@@ -7,11 +7,13 @@ that lines the can's y axis up with the hand's current closing axis (the least w
 Evaluation hooks read MjData.
 """
 import time
+from dataclasses import dataclass
 
 import mujoco
 import numpy as np
 
 from ..grasp import GraspConfig, PoseGrasp
+from ..sim import variants
 from ..sim.robot import SimRobot
 from ..sim.sort_scene import CAN_AREA, CAN_AREA_HALF, SortScene
 from ..types import PoseEstimate
@@ -20,6 +22,30 @@ TARGET_BIN = "bin_green"          # every can goes here in step 1
 SLOT_OFFSETS = [(-0.04, -0.04), (0.04, 0.04), (-0.04, 0.04), (0.04, -0.04)]   # m, diagonal first
 SCORE = {"sorted": 10, "wrong_bin": -10, "floor": -5, "not_moved": 0}
 NOSLIP = 5                        # as A4 (eval/a4.py)
+LIFTED_M = 0.03                   # a can whose origin rose this far above its start was carried
+
+
+@dataclass(frozen=True)
+class Grip:
+    """Gripper and contact settings of an episode. The default is step 1's (A4 gripper, pyramidal
+    cone); `STRONG` is step 2's (docs/arm/S2-S4.md): kp 1400 and the elliptic cone, as in B1.
+    Applied after the scene has settled, so each seed's start layout is unchanged."""
+    kp: float = 350.0
+    cone: str = "pyramidal"
+    multiccd: bool = False      # several contact points per convex pair (finger pad vs cylinder)
+    impratio: float = 1.0
+    can_condim: int = 3         # 4: + torsional, 6: + rolling friction (patch-like)
+    iterations: int | None = None   # solver iterations; None = as loaded (5)
+
+
+STEP1 = Grip()
+# step 2, chosen on exploration seeds 9000-9019 (docs/arm/S2.md): a flat pad on a cylinder is a line
+# contact; with one point per pad MuJoCo puts the two points at different heights and one pad
+# carries the weight. multiccd gives several points; condim 6 adds the can's torsional and rolling
+# friction (0.03, 0.003 as loaded), which stands in for the pad's contact patch.
+STRONG = Grip(kp=1400.0, cone="elliptic", multiccd=True, can_condim=6)
+STRONG_PLAIN = Grip(kp=1400.0, cone="elliptic")     # the draft's step 2, kept for the record
+_CONE = {"pyramidal": mujoco.mjtCone.mjCONE_PYRAMIDAL, "elliptic": mujoco.mjtCone.mjCONE_ELLIPTIC}
 
 
 def symmetric_gt(scene: SortScene, robot: SimRobot, ik):
@@ -46,6 +72,11 @@ def classify(scene: SortScene, i: int) -> str:
     return "floor"
 
 
+def floor_kind(lifted: bool) -> str:
+    """"floor" split (docs/arm/S2-S4.md): carried and then lost, or pushed without being lifted."""
+    return "dropped" if lifted else "displaced"
+
+
 class ContactMeter:
     """Evaluation: largest hand-bin and can-bin-rim contact force, N."""
 
@@ -59,9 +90,13 @@ class ContactMeter:
         self.cans = set(scene.can_geoms)
         self.hand_bin_N = 0.0
         self.can_wall_N = 0.0
+        self.can_z0 = [float(scene.data.xpos[b, 2]) for b in scene.can_bodies]   # at the start
+        self.can_z_max = list(self.can_z0)          # highest can origin (bottom centre) seen
         self._f = np.zeros(6)
 
     def __call__(self, m, d):
+        for i, b in enumerate(self.s.can_bodies):
+            self.can_z_max[i] = max(self.can_z_max[i], float(d.xpos[b, 2]))
         for k, c in enumerate(d.contact[:d.ncon]):
             pair = {c.geom1, c.geom2}
             hb = bool(pair & self.hand) and bool(pair & self.bins)
@@ -76,11 +111,25 @@ class ContactMeter:
 
 
 def run_episode(scene: SortScene, seed: int, order=None, cfg: GraspConfig | None = None,
-                max_t_per_can: float = 60.0, frame_hook=None) -> dict:
+                max_t_per_can: float = 60.0, frame_hook=None, grip: Grip = STEP1) -> dict:
     """Sort every can of the scene. `frame_hook(scene, ctl, can_index)` (video) runs each tick."""
-    scene.model.opt.noslip_iterations = 0
+    m = scene.model
+    kp0, cone0, en0, ir0 = (float(m.actuator_gainprm[variants.GRIPPER_ACTUATOR, 0]), m.opt.cone,
+                            m.opt.enableflags, m.opt.impratio)
+    it0 = m.opt.iterations
+    cd0 = [int(m.geom_condim[g]) for g in scene.can_geoms]
+    m.opt.noslip_iterations = 0
     scene.reset(seed, "home")
-    scene.model.opt.noslip_iterations = NOSLIP
+    m.opt.noslip_iterations = NOSLIP
+    variants.set_gripper_gain(scene, grip.kp)
+    m.opt.cone = _CONE[grip.cone]
+    if grip.multiccd:
+        m.opt.enableflags |= mujoco.mjtEnableBit.mjENBL_MULTICCD
+    m.opt.impratio = grip.impratio
+    if grip.iterations is not None:
+        m.opt.iterations = grip.iterations
+    for g in scene.can_geoms:
+        m.geom_condim[g] = grip.can_condim
     try:
         robot = SimRobot(scene)
         robot.open_fingers_now()
@@ -114,7 +163,9 @@ def run_episode(scene: SortScene, seed: int, order=None, cfg: GraspConfig | None
             T = scene.can_pose(i)
             out = classify(scene, i)
             slot = np.asarray(tb.centre) + np.asarray(SLOT_OFFSETS[row["slot"]])
-            row.update(outcome=out, score=SCORE[out], tilt_deg=float(np.degrees(np.arccos(np.clip(T[2, 2], -1, 1)))),
+            lifted = meter.can_z_max[i] - meter.can_z0[i] > LIFTED_M
+            row.update(outcome=out, score=SCORE[out], lifted=lifted,
+                       floor_kind=floor_kind(lifted) if out == "floor" else "", tilt_deg=float(np.degrees(np.arccos(np.clip(T[2, 2], -1, 1)))),
                        slot_err_mm=1e3 * float(np.linalg.norm(T[:2, 3] - slot)),
                        final_xyz=np.round(T[:3, 3], 4).tolist())
         unstable = bool(scene.data.warning[mujoco.mjtWarning.mjWARN_BADQACC].number)
@@ -123,4 +174,8 @@ def run_episode(scene: SortScene, seed: int, order=None, cfg: GraspConfig | None
                     time_s=robot.time - t0, wall_s=time.perf_counter() - w0, sim_unstable=unstable,
                     hand_bin_max_N=meter.hand_bin_N, can_wall_max_N=meter.can_wall_N)
     finally:
-        scene.model.opt.noslip_iterations = 0
+        m.opt.noslip_iterations = 0
+        variants.set_gripper_gain(scene, kp0)
+        m.opt.cone, m.opt.enableflags, m.opt.impratio, m.opt.iterations = cone0, en0, ir0, it0
+        for g, c in zip(scene.can_geoms, cd0):
+            m.geom_condim[g] = c

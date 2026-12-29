@@ -1,0 +1,117 @@
+{
+  "sorted_of_20": {
+    "plain|0.3": {
+      "empty": 20,
+      "full": 15,
+      "unstable_eps": 0
+    },
+    "plain|0.2": {
+      "empty": 4,
+      "full": 15,
+      "unstable_eps": 0
+    },
+    "impratio10|0.3": {
+      "empty": 4,
+      "full": 0,
+      "unstable_eps": 14
+    },
+    "impratio10|0.2": {
+      "empty": 0,
+      "full": 0,
+      "unstable_eps": 13
+    },
+    "iter50|0.3": {
+      "empty": 20,
+      "full": 15,
+      "unstable_eps": 0
+    },
+    "iter50|0.2": {
+      "empty": 2,
+      "full": 14,
+      "unstable_eps": 1
+    },
+    "eq_solref_0.02|0.3": {
+      "empty": 20,
+      "full": 16,
+      "unstable_eps": 0
+    },
+    "eq_solref_0.02|0.2": {
+      "empty": 3,
+      "full": 15,
+      "unstable_eps": 1
+    },
+    "condim4|0.3": {
+      "empty": 20,
+      "full": 20,
+      "unstable_eps": 0
+    },
+    "condim4|0.2": {
+      "empty": 0,
+      "full": 13,
+      "unstable_eps": 0
+    },
+    "condim6|0.3": {
+      "empty": 20,
+      "full": 20,
+      "unstable_eps": 0
+    },
+    "condim6|0.2": {
+      "empty": 4,
+      "full": 18,
+      "unstable_eps": 0
+    },
+    "condim6_iter50|0.3": {
+      "empty": 20,
+      "full": 20,
+      "unstable_eps": 0
+    },
+    "condim6_iter50|0.2": {
+      "empty": 6,
+      "full": 19,
+      "unstable_eps": 0
+    },
+    "multiccd|0.3": {
+      "empty": 20,
+      "full": 19,
+      "unstable_eps": 1
+    },
+    "multiccd|0.2": {
+      "empty": 14,
+      "full": 0,
+      "unstable_eps": 0
+    },
+    "multiccd_iter50|0.3": {
+      "empty": 20,
+      "full": 20,
+      "unstable_eps": 0
+    },
+    "multiccd_iter50|0.2": {
+      "empty": 16,
+      "full": 1,
+      "unstable_eps": 0
+    },
+    "multiccd_condim6|0.3": {
+      "empty": 20,
+      "full": 20,
+      "unstable_eps": 0
+    },
+    "multiccd_condim6|0.2": {
+      "empty": 20,
+      "full": 15,
+      "unstable_eps": 0
+    },
+    "multiccd_condim6_iter50|0.3": {
+      "empty": 20,
+      "full": 20,
+      "unstable_eps": 0
+    },
+    "multiccd_condim6_iter50|0.2": {
+      "empty": 19,
+      "full": 16,
+      "unstable_eps": 0
+    }
+  },
+  "wall_s": 67.83791616698727,
+  "pool_reruns": [],
+  "pool_incidents": []
+}
