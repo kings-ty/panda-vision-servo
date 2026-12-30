@@ -9,15 +9,15 @@ mkdir -p /ws/src /out && cp -r /repo/ros/panda_core_ros /ws/src/ && cd /ws
 colcon build --packages-select panda_core_ros > /out/colcon.log 2>&1
 source install/setup.bash
 cd /repo
-SEEDS=${SEEDS:-9600:10}
-python3 scripts/r1_compare.py ref --out /out/ref_rows.json --seeds $SEEDS
-ros2 launch panda_core_ros sort.launch.py seeds:=$SEEDS mu:=0.2 strategies:=early_max_tare,fixed_gentle \
+SEED=${SEED:-9600}; N=${N:-10}
+python3 scripts/r1_compare.py ref --out /out/ref_rows.json --seeds $SEED:$N
+ros2 launch panda_core_ros sort.launch.py seed:=$SEED n:=$N mu:=0.2 strategies:=early_max_tare,fixed_gentle \
     out:=/out/ros_rows.json > /out/launch.log 2>&1
 # one episode with the bag and the topic list
 ros2 bag record -o /out/bag /sim/request /sim/response /joint_states /grasp_state /episode_result > /out/bag.log 2>&1 &
 BAG=$!
 sleep 3
-ros2 launch panda_core_ros sort.launch.py seeds:=9600:1 mu:=0.2 strategies:=early_max_tare \
+ros2 launch panda_core_ros sort.launch.py seed:=9600 n:=1 mu:=0.2 strategies:=early_max_tare \
     out:=/out/ros_rows_bag.json > /out/launch_bag.log 2>&1 &
 L=$!
 sleep 15; ros2 topic list > /out/topics.txt

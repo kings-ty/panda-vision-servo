@@ -17,7 +17,8 @@ from .sim_node import QOS
 class SorterNode(Node):
     def __init__(self):
         super().__init__("sorter_node")
-        self.declare_parameter("seeds", "9600:10")
+        self.declare_parameter("seed", 9600)
+        self.declare_parameter("n", 10)
         self.declare_parameter("mu", 0.2)
         self.declare_parameter("strategies", "early_max_tare,fixed_gentle")
         self.declare_parameter("out", "/out/ros_rows.json")
@@ -53,7 +54,7 @@ class SorterNode(Node):
 
     def run(self):
         p = lambda k: self.get_parameter(k).value
-        s0, n = map(int, p("seeds").split(":"))
+        s0, n = int(p("seed")), int(p("n"))
         mu, strategies = float(p("mu")), p("strategies").split(",")
         model = SortScene().model                  # static description only (kinematics for IK)
         self.wait_for_sim()
