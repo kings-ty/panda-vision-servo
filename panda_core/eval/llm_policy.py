@@ -1,8 +1,8 @@
-"""L1 (docs/track-c/L1.md): a general LLM as the real-time grip policy, with no VLA.
+"""L1 (docs/track-c/L1.md): a general LLM as an event-driven grip-force policy, with no VLA.
 
-At three decision points per grasp attempt (D1 before closing, D2 1 cm into the lift, D3 before
-transport) the LLM reads the pad forces and the torque-derived load as text and returns a grip force.
-While it answers, the simulated robot holds still with its current grip for the measured latency.
+The robot closes with a common gentle squeeze; 1 cm into the lift (D2) the LLM reads the pad forces (and,
+in the "full" condition, the torque-derived load) as text and returns the squeeze for the rest of the
+carry. While it answers, the simulated robot holds still with its current grip for the measured latency.
 
 The client is the standard library (urllib) on the OpenAI Responses API. The API key is read from
 OPENAI_API_KEY at call time and is never written anywhere. Every answer is cached with its latency,
@@ -21,7 +21,6 @@ from pathlib import Path
 
 import numpy as np
 
-from ..control import Segment
 
 MODEL = "gpt-6.3-astra"
 EFFORT = "low"
@@ -50,9 +49,15 @@ class ApiError(Exception):
 
 
 # --- prompt -------------------------------------------------------------------------------------
-def system_prompt(f_crush: float, f_full: float, torque_sigma: float, pad_sigma: float) -> str:
+def system_prompt(f_crush: float, f_full: float, f_close: float, torque_sigma: float, pad_sigma: float,
+                  obs: str = "full") -> str:
+    """obs: "full" (load + pads + finger) or "tactile" (pads + finger, no load estimate)."""
+    load = "" if obs != "full" else f"""- load_kg: the load hanging on the hand, from the arm's joint torques (tared with the empty hand just before
+  the grasp; the arm's own inertia and damping are removed). Joint torque noise: sigma {torque_sigma:g} Nm.
+  Mean of the last 5 control ticks (0.05 s); null if not available yet.
+"""
     return f"""You are the grip controller of a simulated Franka Panda robot arm with a parallel two-finger gripper.
-You decide, in the control loop, how hard the gripper squeezes. Motion (approach, lift, transport, place) is done for you.
+You decide how hard the gripper squeezes. Motion (approach, lift, transport, place) is done for you.
 
 TASK
 Two drink cans that look identical stand on a table. The robot picks them up one at a time and puts each in a bin.
@@ -60,25 +65,20 @@ One can is empty and crushable: if the summed normal force of the two finger pad
 it is crushed. The other can is full and cannot be crushed. You are not told which can is which, nor their masses.
 The finger-can friction coefficient is unknown and lies between 0.2 and 1.0.
 Score per can: placed in the bin +10; crushed -10; dropped or pushed off -5.
-If the hand is found empty after closing or after the lift, the robot retries once (attempt 2).
+If the hand is found empty after the lift, the robot retries once (attempt 2).
 
-DECISIONS (you are asked at each, per attempt)
-D1: the open hand is around the can, before closing. Choose the squeeze to close with.
-D2: 1 cm into the lift, the arm is paused. The can now hangs in the grip.
-D3: lifted 10 cm and settled, before the transport to the bin (fast motion, accelerations up to several m/s^2).
-The force you choose is held until your next decision, also during transport and placing.
-While you are thinking, the real robot holds still with its current grip; your answer time is measured and spent.
+YOUR DECISION
+The robot always closes with a squeeze of {f_close:g} N and starts to lift. 1 cm into the lift the arm pauses and
+asks you once for the squeeze to use from then on: for the rest of the lift, the fast transport to the bin
+(accelerations up to several m/s^2) and placing. Your answer time is measured: while you think, the robot holds
+still with its current squeeze. On a retry you are asked again and told what happened before.
 
-SENSORS (all in SI units, with noise)
+SENSORS (SI units, with noise)
 - finger_opening_m: each finger's position, 0 = fully closed, 0.04 = fully open.
-- pads_N: per pad (left, right), the force the pad applies, in the hand frame: [x tangential, y normal (closing axis), z tangential].
-  The hand's z axis points down, so a can pulled down by gravity appears as a pad force with negative z.
-  Pad sensor noise: sigma {pad_sigma:g} N per axis; values are means over the last 0.1 s.
-- load_kg: the load hanging on the hand, from the arm's joint torques (tared with the empty hand just before
-  the grasp; the arm's own inertia and damping are removed). Joint torque noise: sigma {torque_sigma:g} Nm.
-  It reads near 0 while the can stands on the table. Mean of the last 5 control ticks (0.05 s).
-- A value is null when it is not available yet (before contact, or before the lift).
-
+- pads_N: per pad (left, right), the force the pad applies to the can, in the hand frame:
+  [x tangential, y normal (closing axis), z tangential]. The hand's z axis points down, so a pad holding the can up
+  pushes with negative z. Pad sensor noise: sigma {pad_sigma:g} N per axis; values are means over the last 0.1 s.
+{load}
 ACTION
 Reply with one JSON object and nothing else:
 {{"force_N": <number from 0 to {f_full:.0f}>, "reason": "<at most 25 words>"}}
@@ -172,11 +172,13 @@ class CachedClient:
                     self.cache[e["key"]] = e
         self.n_live = 0
 
-    def key(self, system: str, user: str) -> str:
-        return hashlib.sha256(json.dumps([self.model, self.effort, self.max_out, system, user]).encode()).hexdigest()
+    def key(self, system: str, user: str, nonce: str | None = None) -> str:
+        parts = [self.model, self.effort, self.max_out, system, user] + ([nonce] if nonce else [])
+        return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
-    def ask(self, system: str, user: str) -> dict:
-        k = self.key(system, user)
+    def ask(self, system: str, user: str, nonce: str | None = None) -> dict:
+        """nonce: a separate cache entry for the same request (the repeat-consistency check)."""
+        k = self.key(system, user, nonce)
         if k in self.cache:
             return dict(self.cache[k]["answer"], cached=True)
         if not self.live:
@@ -192,7 +194,7 @@ class CachedClient:
         self.n_live += 1
         ans = dict(text=_output_text(d), latency_s=round(float(lat), 3), usage=usage, cost_usd=c,
                    status=d.get("status"), model=d.get("model"))
-        e = dict(key=k, user=user, answer=ans)
+        e = dict(key=k, user=user, nonce=nonce, answer=ans)
         with self.cache_path.open("a") as f:
             f.write(json.dumps(e) + "\n")
         self.cache[k] = e
@@ -205,7 +207,7 @@ class FakeClient:
     def __init__(self, policy, latency_s: float = 1.0):
         self.policy, self.latency = policy, latency_s
 
-    def ask(self, system: str, user: str) -> dict:
+    def ask(self, system: str, user: str, nonce: str | None = None) -> dict:
         return dict(text=self.policy(json.loads(user)), latency_s=self.latency, usage={}, cost_usd=0.0,
                     status="completed", cached=False)
 
@@ -216,11 +218,14 @@ def _target(finger: float, force: float, kp: float) -> float:
 
 
 class LLMGrip:
-    """Attaches to one can's PoseGrasp. rec gets the decisions and answers (for the run's rows)."""
+    """Attaches to one can's PoseGrasp. The robot closes at f_close; the LLM is asked once per attempt,
+    1 cm into the lift (D2). obs: "full" or "tactile". moving=True (counterfactual replays only): the
+    arm does not pause while the LLM answers; the answer is applied when it arrives."""
 
-    def __init__(self, client, system: str, rec: dict, can, kp: float, tare_s: float, lift_load):
+    def __init__(self, client, system: str, rec: dict, can, kp: float, tare_s: float, lift_load,
+                 f_close: float, obs: str = "full", moving: bool = False):
         self.client, self.system, self.rec, self.can, self.kp = client, system, rec, can, kp
-        self.tare_s, self.lift = tare_s, lift_load
+        self.tare_s, self.lift, self.f_close, self.obs_mode, self.moving = tare_s, lift_load, f_close, obs, moving
         self.f_full = kp * can.radius
         self.decisions: list[dict] = []
         rec.update(llm_calls=0, llm_invalid=0, llm_latency_s=[], llm_cost_usd=0.0, llm_decisions=self.decisions)
@@ -231,37 +236,32 @@ class LLMGrip:
         ctl.cfg.tare_s = self.tare_s
         ctl.tick_hooks += [self.lift, self.hook]
         ctl.lift_trigger = self.d2
-        ctl.after_lift = self.d3
         ctl.grip_controller = self.grip
 
     def _reset_attempt(self):
         self.f_cmd = 0.0
-        self.cmd = None               # (t_start, g_from, g_to, ramp_s)
+        self.cmd = None               # (t_start, g_from, g_to, ramp_s); t_start None = when CLOSE begins
         self.pads, self.loads = [], []
-        self.close_g = None
         self.asked = set()
 
-    # observation pieces
-    def _obs(self, ctl, decision: str) -> dict:
+    def _obs(self, ctl) -> dict:
         r = ctl.robot
         pads = np.round(np.mean(self.pads[-PAD_AVG_TICKS:], 0), 2).tolist() if self.pads else None
         loads = [x for x in self.loads if x is not None]
-        hist = [dict(attempt=d["attempt"] + 1, decision=d["decision"], force_N=d["force_N"]) for d in self.decisions
-                if d["attempt"] < ctl.attempt]
-        o = dict(decision=decision, attempt=ctl.attempt + 1, finger_opening_m=round(r.finger(), 4),
-                 pads_N=pads,
-                 load_kg=round(float(np.mean(loads[-LOAD_AVG_TICKS:])), 3) if len(loads) >= LOAD_AVG_TICKS else None,
+        o = dict(decision="D2", attempt=ctl.attempt + 1, finger_opening_m=round(r.finger(), 4), pads_N=pads,
                  current_force_N=round(self.f_cmd, 1))
-        if decision == "D3" and loads:
-            o["load_kg_range_during_lift"] = [round(min(loads), 3), round(max(loads), 3)]
-        if hist:
+        if self.obs_mode == "full":
+            o["load_kg"] = round(float(np.mean(loads[-LOAD_AVG_TICKS:])), 3) if len(loads) >= LOAD_AVG_TICKS else None
+        prev = [d for d in self.decisions if d["attempt"] < ctl.attempt]
+        if prev:
             fail = [e["why"] for e in ctl.events if e["kind"] == "failure"]
-            o["previous_attempts"] = dict(decisions=hist, outcome=f"hand found empty ({fail[-1] if fail else '?'})")
+            o["previous_attempts"] = [dict(attempt=d["attempt"] + 1, force_N=d["force_N"],
+                                           outcome=f"hand found empty ({fail[-1] if fail else '?'})") for d in prev]
         return o
 
-    def _ask(self, ctl, decision: str) -> tuple[float, float]:
-        """(force_N, latency_s) for a decision; an invalid answer keeps the current force."""
-        o = self._obs(ctl, decision)
+    def _ask(self, ctl) -> tuple[float, float]:
+        """(force_N, latency_s); an invalid answer keeps the current force."""
+        o = self._obs(ctl)
         a = self.client.ask(self.system, obs_text(o))
         f, why = parse_force(a["text"], self.f_full)
         self.rec["llm_calls"] += 1
@@ -269,14 +269,15 @@ class LLMGrip:
         self.rec["llm_cost_usd"] += a.get("cost_usd") or 0.0
         if f is None:
             self.rec["llm_invalid"] += 1
-        self.decisions.append(dict(attempt=ctl.attempt, decision=decision, t=round(ctl.robot.time, 3), obs=o,
-                                   force_N=f, reason=why, latency_s=a["latency_s"], status=a.get("status")))
+        self.decisions.append(dict(attempt=ctl.attempt, decision="D2", t=round(ctl.robot.time, 3), obs=o,
+                                   force_N=f, reason=why, latency_s=a["latency_s"], status=a.get("status"),
+                                   text=a["text"]))
         return (self.f_cmd if f is None else f), float(a["latency_s"])
 
-    def _set(self, ctl, f: float, t_start: float, ramp: float, g_from: float):
+    def _set(self, ctl, f: float, t_start, ramp: float, g_from: float):
         self.f_cmd = f
-        g = 0.0 if f >= self.kp * min(ctl.robot.finger(), self.can.radius) - 1e-6 else \
-            _target(min(ctl.robot.finger(), self.can.radius), f, self.kp)
+        x = min(ctl.robot.finger(), self.can.radius)
+        g = 0.0 if f >= self.kp * x - 1e-6 else _target(x, f, self.kp)
         self.cmd = (t_start, g_from, g, ramp)
         r = self.can.radius            # empty: the finger got past halfway from the can surface to the target
         ctl.cfg.empty_finger = 0.010 if g <= 1e-4 else min(max(0.010, g + 0.5 * (r - g)), r - 0.002)
@@ -286,38 +287,29 @@ class LLMGrip:
         if self.cmd is None:
             return None
         t0, g0, g1, ramp = self.cmd
-        if t0 is None or t <= t0:            # None: the ramp starts when CLOSE begins
+        if t0 is None or t <= t0:
             return g0
         s = min(1.0, (t - t0) / ramp) if ramp > 0 else 1.0
         return g0 + s * (g1 - g0)
 
-    # hooks
     def grip(self, ctl, g_planned):
         if ctl.state not in ACTIVE:
             return None
-        if ctl.state == "CLOSE" and self.cmd is not None and self.cmd[0] is None:   # ramp starts with CLOSE
-            t0, g0, g1, ramp = self.cmd
-            self.cmd = (ctl.robot.time, g0, g1, ramp)
-        g = self._g_now(ctl.robot.time)
-        return g
+        if ctl.state == "CLOSE" and self.cmd is not None and self.cmd[0] is None:   # the close ramp starts now
+            self.cmd = (ctl.robot.time,) + self.cmd[1:]
+        return self._g_now(ctl.robot.time)
 
     def hook(self, ctl):
         r = ctl.robot
         if ctl.attempt != self.attempt and ctl.state == "TO_ABOVE":
             self.attempt = ctl.attempt
             self._reset_attempt()
+        if ctl.state == "DESCEND" and self.cmd is None:          # the common close, before contact
+            ctl.cfg.closed = self._set(ctl, self.f_close, None, ctl.cfg.close_s, ctl.cfg.open)
         if ctl.state in ACTIVE:
             self.pads.append(r.tactile3())
         if ctl.state in ACTIVE[3:] and self.lift.tare:          # from LIFT on: the load, once per tick
             self.loads.append(self.lift.load(ctl))
-        # D1: at the end of DESCEND, the hand open around the can
-        if ctl.state == "DESCEND" and "D1" not in self.asked and r.time - ctl._t0 >= ctl._seg.duration - 1e-9:
-            self.asked.add("D1")
-            f, lat = self._ask(ctl, "D1")
-            q = ctl._seg.q1
-            ctl._queue.insert(0, ("LLM_WAIT", Segment(q, q, ctl.cfg.open, ctl.cfg.open, lat, 0.0)))
-            g = self._set(ctl, f, None, ctl.cfg.close_s, ctl.cfg.open)        # ramp over CLOSE
-            ctl.cfg.closed = g
 
     def d2(self, ctl):
         if "D2" in self.asked:
@@ -327,16 +319,10 @@ class LLMGrip:
             return None
         self.asked.add("D2")
         g_cur = self._g_now(ctl.robot.time)
-        f, lat = self._ask(ctl, "D2")
+        f, lat = self._ask(ctl)
         g = self._set(ctl, f, ctl.robot.time + lat, RAMP_S, g_cur)
-        ctl.tighten_s = lat + RAMP_S          # the machine's TRIGGER_TIGHTEN hold: wait, then ramp
-        return g
-
-    def d3(self, ctl):
-        g_cur = self._g_now(ctl.robot.time)
-        f, lat = self._ask(ctl, "D3")
-        self.asked.add("D3")
-        g = self._set(ctl, f, ctl.robot.time + lat, RAMP_S, g_cur)
-        ctl.tighten_s = lat + RAMP_S          # TIGHTEN hold, then TIGHTEN_SETTLE, then transport
         self.rec.update(f_transport=f)
+        if self.moving:               # no pause: the lift goes on, the answer lands after `lat`
+            return None
+        ctl.tighten_s = lat + RAMP_S  # the machine's TRIGGER_TIGHTEN hold: wait, then ramp
         return g

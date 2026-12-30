@@ -1,0 +1,242 @@
+{
+ "10|0.2": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 0,
+  "full_first": 0,
+  "empty_fmax": 9.3,
+  "score": 200
+ },
+ "10|0.3": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 0,
+  "full_first": 0,
+  "empty_fmax": 9.3,
+  "score": 200
+ },
+ "10|0.7": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 9.3,
+  "score": 400
+ },
+ "14|0.2": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 0,
+  "full_first": 0,
+  "empty_fmax": 13.1,
+  "score": 200
+ },
+ "14|0.3": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 4,
+  "full_first": 3,
+  "empty_fmax": 13.1,
+  "score": 195
+ },
+ "14|0.7": {
+  "empty_sorted": 19,
+  "crushed": 0,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 13.1,
+  "score": 385
+ },
+ "16|0.2": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 0,
+  "full_first": 0,
+  "empty_fmax": 15.0,
+  "score": 200
+ },
+ "16|0.3": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 14,
+  "full_first": 13,
+  "empty_fmax": 15.0,
+  "score": 315
+ },
+ "16|0.7": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 15.0,
+  "score": 400
+ },
+ "17|0.2": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 0,
+  "full_first": 0,
+  "empty_fmax": 16.0,
+  "score": 200
+ },
+ "17|0.3": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 19,
+  "full_first": 19,
+  "empty_fmax": 16.0,
+  "score": 385
+ },
+ "17|0.7": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 16.0,
+  "score": 400
+ },
+ "18|0.2": {
+  "empty_sorted": 19,
+  "crushed": 1,
+  "full_sorted": 1,
+  "full_first": 0,
+  "empty_fmax": 20.7,
+  "score": 110
+ },
+ "18|0.3": {
+  "empty_sorted": 18,
+  "crushed": 2,
+  "full_sorted": 18,
+  "full_first": 18,
+  "empty_fmax": 21.0,
+  "score": 330
+ },
+ "18|0.7": {
+  "empty_sorted": 19,
+  "crushed": 1,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 20.9,
+  "score": 380
+ },
+ "19|0.2": {
+  "empty_sorted": 15,
+  "crushed": 5,
+  "full_sorted": 1,
+  "full_first": 1,
+  "empty_fmax": 21.8,
+  "score": 70
+ },
+ "19|0.3": {
+  "empty_sorted": 18,
+  "crushed": 2,
+  "full_sorted": 19,
+  "full_first": 19,
+  "empty_fmax": 21.8,
+  "score": 345
+ },
+ "19|0.7": {
+  "empty_sorted": 19,
+  "crushed": 1,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 21.8,
+  "score": 380
+ },
+ "20|0.2": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 4,
+  "full_first": 4,
+  "empty_fmax": 19.5,
+  "score": 165
+ },
+ "20|0.3": {
+  "empty_sorted": 20,
+  "crushed": 0,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 18.7,
+  "score": 400
+ },
+ "20|0.7": {
+  "empty_sorted": 18,
+  "crushed": 2,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 22.1,
+  "score": 360
+ },
+ "24|0.2": {
+  "empty_sorted": 0,
+  "crushed": 20,
+  "full_sorted": 8,
+  "full_first": 7,
+  "empty_fmax": 25.6,
+  "score": -180
+ },
+ "24|0.3": {
+  "empty_sorted": 0,
+  "crushed": 20,
+  "full_sorted": 18,
+  "full_first": 18,
+  "empty_fmax": 25.6,
+  "score": -30
+ },
+ "24|0.7": {
+  "empty_sorted": 0,
+  "crushed": 20,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 25.6,
+  "score": 0
+ },
+ "30|0.2": {
+  "empty_sorted": 0,
+  "crushed": 20,
+  "full_sorted": 19,
+  "full_first": 19,
+  "empty_fmax": 30.5,
+  "score": -15
+ },
+ "30|0.3": {
+  "empty_sorted": 0,
+  "crushed": 20,
+  "full_sorted": 18,
+  "full_first": 18,
+  "empty_fmax": 30.4,
+  "score": -30
+ },
+ "30|0.7": {
+  "empty_sorted": 0,
+  "crushed": 20,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 28.3,
+  "score": 0
+ },
+ "46|0.2": {
+  "empty_sorted": 0,
+  "crushed": 20,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 44.0,
+  "score": 0
+ },
+ "46|0.3": {
+  "empty_sorted": 0,
+  "crushed": 20,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 44.0,
+  "score": 0
+ },
+ "46|0.7": {
+  "empty_sorted": 0,
+  "crushed": 20,
+  "full_sorted": 20,
+  "full_first": 20,
+  "empty_fmax": 44.1,
+  "score": 0
+ }
+}

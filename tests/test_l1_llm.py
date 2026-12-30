@@ -56,9 +56,9 @@ def test_budget_cap_stops_before_calling(tmp_path):
     assert calls == []
 
 
-def _episode(policy, latency, seed=9000, mu=1.0):
+def _episode(policy, latency, seed=9000, mu=1.0, obs="full", moving=False):
     import scripts_l1 as s
-    crush.LLM_ATTACH = s.make_attach(lp.FakeClient(policy, latency))
+    crush.LLM_ATTACH = s.make_attach(lp.FakeClient(policy, latency), obs, moving)
     try:
         return s.episode(seed, mu, "llm")
     finally:
@@ -84,10 +84,31 @@ def test_closed_loop_with_fake_llm_and_latency_hold():
     rows = _episode(s.fake_policy, 1.0)
     assert [r["outcome_s3"] for r in rows] == ["sorted", "sorted"]
     e = [r for r in rows if r["can"] == "can_empty"][0]
-    assert not e["crushed"] and e["llm_calls"] == 3 and e["llm_invalid"] == 0
-    d = {k["decision"]: k for k in e["llm_decisions"]}
-    assert d["D1"]["obs"]["pads_N"] is None and d["D1"]["obs"]["load_kg"] is None      # nothing before contact
-    assert d["D2"]["obs"]["load_kg"] is not None and abs(d["D2"]["obs"]["load_kg"]) < 0.1
+    assert not e["crushed"] and e["llm_calls"] == 1 and e["llm_invalid"] == 0      # D2 only
+    o = e["llm_decisions"][0]["obs"]
+    assert o["load_kg"] is not None and abs(o["load_kg"]) < 0.1 and o["current_force_N"] == 15.0
+    f = [r for r in rows if r["can"] == "can_full"][0]
+    assert f["llm_decisions"][0]["obs"]["load_kg"] > 0.18 and f["f_transport"] == 46.0
+
+
+def test_tactile_condition_hides_the_load():
+    import scripts_l1 as s
+    rows = _episode(s.fake_policy, 0.5, obs="tactile")
+    for r in rows:
+        o = r["llm_decisions"][0]["obs"]
+        assert "load_kg" not in o and o["pads_N"] is not None
+    sp = lp.system_prompt(20, 46, 15, 0.1, 0.1, "tactile")
+    assert "load_kg" not in sp and "load_kg" in lp.system_prompt(20, 46, 15, 0.1, 0.1, "full")
+
+
+def test_moving_counterfactual_does_not_pause():
+    import scripts_l1 as s
+    pause = _episode(s.fake_policy, 3.0)
+    move = _episode(s.fake_policy, 3.0, moving=True)
+    for a, b in zip(pause, move):
+        assert b["time_s"] < a["time_s"] - 2.5            # the 3 s hold is gone
+    # the first can's question is the same; later cans see shifted sensor noise, hence ActionReplay
+    assert pause[0]["llm_decisions"][0]["obs"] == move[0]["llm_decisions"][0]["obs"]
 
 
 def test_invalid_answers_keep_the_force_and_are_counted():
@@ -100,7 +121,7 @@ def test_latency_costs_simulated_time():
     fast = _episode(s.fake_policy, 0.0)
     slow = _episode(s.fake_policy, 3.0)
     for a, b in zip(fast, slow):
-        assert b["time_s"] - a["time_s"] == pytest.approx(3 * 3.0, abs=0.05)     # 3 decisions x 3 s held
+        assert b["time_s"] - a["time_s"] == pytest.approx(3.0, abs=0.05)     # one decision, 3 s held
 
 
 def test_replay_is_deterministic():

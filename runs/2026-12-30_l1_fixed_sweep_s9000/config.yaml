@@ -1,0 +1,6 @@
+name: l1_fixed_sweep_s9000
+script: runs/2026-12-30_l1_fixed_sweep_s9000/sweep.py (run from the repo root at commit 1738fa4, clean)
+seeds: 9000-9019 (development)
+mus: [0.2, 0.3, 0.7]
+forces_N: [10, 14, 16, 17, 18, 19, 20, 24, 30, 46]
+note: fixed_gentle with GENTLE_FRAC = F / 20; 46 = fixed_max. Per cell 20 cans of each type.
