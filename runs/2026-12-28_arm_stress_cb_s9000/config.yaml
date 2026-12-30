@@ -1,0 +1,48 @@
+name: arm_stress_cb_s9000
+git:
+  commit: fb1e46941e2e3447084fa0cb52cde5c2e55d4259
+  dirty: false
+mujoco: 3.3.6
+script: scripts/arm_stress_cb.py
+seeds:
+- 9000
+- 9001
+- 9002
+- 9003
+- 9004
+- 9005
+- 9006
+- 9007
+- 9008
+- 9009
+- 9010
+- 9011
+- 9012
+- 9013
+- 9014
+- 9015
+- 9016
+- 9017
+- 9018
+- 9019
+mus:
+- 1.0
+- 0.7
+- 0.5
+- 0.4
+- 0.3
+- 0.2
+lying:
+  none:
+  - false
+  - false
+  empty:
+  - true
+  - false
+  full:
+  - false
+  - true
+  both:
+  - true
+  - true
+pipeline: ARM step 1, unchanged (pose_gt, upright assumption, A4 gripper kp 350)

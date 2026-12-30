@@ -1,0 +1,127 @@
+{
+  "summary": {
+    "C|1.0|can_empty": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "C|1.0|can_full": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "C|0.7|can_empty": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "C|0.7|can_full": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "C|0.5|can_empty": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "C|0.5|can_full": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "C|0.4|can_empty": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "C|0.4|can_full": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "C|0.3|can_empty": {
+      "sorted": 19,
+      "wrong_bin": 0,
+      "floor": 1,
+      "not_moved": 0
+    },
+    "C|0.3|can_full": {
+      "sorted": 0,
+      "wrong_bin": 0,
+      "floor": 4,
+      "not_moved": 16
+    },
+    "C|0.2|can_empty": {
+      "sorted": 1,
+      "wrong_bin": 0,
+      "floor": 17,
+      "not_moved": 2
+    },
+    "C|0.2|can_full": {
+      "sorted": 0,
+      "wrong_bin": 0,
+      "floor": 13,
+      "not_moved": 7
+    },
+    "B|none|can_empty": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "B|none|can_full": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "B|empty|can_empty": {
+      "sorted": 0,
+      "wrong_bin": 0,
+      "floor": 20,
+      "not_moved": 0
+    },
+    "B|empty|can_full": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "B|full|can_empty": {
+      "sorted": 20,
+      "wrong_bin": 0,
+      "floor": 0,
+      "not_moved": 0
+    },
+    "B|full|can_full": {
+      "sorted": 0,
+      "wrong_bin": 0,
+      "floor": 20,
+      "not_moved": 0
+    },
+    "B|both|can_empty": {
+      "sorted": 0,
+      "wrong_bin": 0,
+      "floor": 20,
+      "not_moved": 0
+    },
+    "B|both|can_full": {
+      "sorted": 0,
+      "wrong_bin": 0,
+      "floor": 20,
+      "not_moved": 0
+    }
+  },
+  "wall_s": 17.453542000002926,
+  "pool_reruns": [],
+  "pool_incidents": []
+}

@@ -41,6 +41,22 @@ CAN_AREA_HALF = 0.05             # m: uniform +- in x and y
 CAN_MIN_GAP = 0.03               # m between can walls at the start
 
 
+def _footprint(xy, yaw, can, lying):
+    """2-D axis segment of a can's footprint: a point if upright; if lying, from the bottom centre
+    along the axis, which Rz(yaw) Rx(90 deg) turns to (sin yaw, -cos yaw)."""
+    xy = np.asarray(xy, float)
+    if not lying:
+        return xy, xy
+    return xy, xy + can.height * np.array([np.sin(yaw), -np.cos(yaw)])
+
+
+def _seg_dist(a0, a1, b0, b1, n=50):
+    """Distance between two 2-D segments (sampled; enough for a placement check)."""
+    t = np.linspace(0, 1, n)[:, None]
+    pa, pb = a0 + t * (a1 - a0), b0 + t * (b1 - b0)
+    return float(np.min(np.linalg.norm(pa[:, None] - pb[None], axis=2)))
+
+
 def _cylinder_inertia(m, r, h):
     ixx = m * (3 * r * r + h * h) / 12
     return [ixx, ixx, m * r * r / 2]
@@ -92,6 +108,7 @@ class SortScene(SimScene):
 
     def __init__(self, cfg: SceneConfig | None = None, cans=CANS, bins=BINS):
         self.cans, self.bins = tuple(cans), tuple(bins)
+        self.lying = (False,) * len(self.cans)   # stress test (docs/arm/STRESS_CB.md): can i starts on its side
         self.OBJECT = self.cans[0].name
         super().__init__(cfg)
         m = self.model
@@ -119,21 +136,44 @@ class SortScene(SimScene):
         mujoco.mj_resetDataKeyframe(m, d, m.key("home").id)
         for _ in range(1000):        # draw all spots together; redraw all if any two are too close
             xys = [np.asarray(CAN_AREA) + rng.uniform(-CAN_AREA_HALF, CAN_AREA_HALF, 2) for _ in self.cans]
-            if all(np.linalg.norm(xys[i] - xys[j]) >= ci.radius + cj.radius + CAN_MIN_GAP
-                   for i, ci in enumerate(self.cans) for j, cj in enumerate(self.cans) if i < j):
+            # yaws are drawn here only if a can lies (its footprint depends on the yaw); with all cans
+            # upright they are drawn after the loop, as in step 1, so step 1's layouts are unchanged
+            yaws = [rng.uniform(0, 2 * np.pi) for _ in self.cans] if any(self.lying) else [0.0] * len(self.cans)
+            segs = [_footprint(xy, yaw, c, ly) for xy, yaw, c, ly in zip(xys, yaws, self.cans, self.lying)]
+            if all(_seg_dist(*segs[i], *segs[j]) >= self.cans[i].radius + self.cans[j].radius + CAN_MIN_GAP
+                   for i in range(len(self.cans)) for j in range(i + 1, len(self.cans))):
                 break
         else:
             raise RuntimeError("no room for the cans")
-        for c, a, xy in zip(self.cans, self._can_qadr, xys):
-            yaw = rng.uniform(0, 2 * np.pi)
-            d.qpos[a:a + 3] = [xy[0], xy[1], 0.002]
-            d.qpos[a + 3:a + 7] = [np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]
+        for c, a, xy, yaw, ly in zip(self.cans, self._can_qadr, xys, yaws, self.lying):
+            if not any(self.lying):
+                yaw = rng.uniform(0, 2 * np.pi)
+            qz = np.array([np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)])
+            if ly:      # on its side: 90 deg about x, then the yaw; the origin (bottom centre) at z = r
+                q = np.zeros(4)
+                mujoco.mju_mulQuat(q, qz, np.array([np.cos(np.pi / 4), np.sin(np.pi / 4), 0, 0]))
+                d.qpos[a:a + 3] = [xy[0], xy[1], c.radius + 0.002]
+                d.qpos[a + 3:a + 7] = q
+            else:
+                d.qpos[a:a + 3] = [xy[0], xy[1], 0.002]
+                d.qpos[a + 3:a + 7] = qz
         d.qvel[:] = 0
         mujoco.mj_forward(m, d)
         mujoco.mj_step(m, d, round(self.cfg.settle_s / m.opt.timestep))
         self.set_arm(arm_pose or self.cfg.arm_pose)
         self.select(0)
         self.seed = seed
+
+    def set_can_friction(self, mu: float) -> None:
+        """Finger-can sliding friction (both fingers and every can; MuJoCo takes the pair's max,
+        so floor and bin contacts, at 1.0, are unchanged). Stress test C."""
+        if not 0 < mu <= 1.0:
+            raise ValueError(f"mu must be in (0, 1], got {mu}")
+        m = self.model
+        fingers = {m.body("left_finger").id, m.body("right_finger").id}
+        for g in range(m.ngeom):
+            if (m.geom_bodyid[g] in fingers and m.geom_contype[g]) or g in self.can_geoms:
+                m.geom_friction[g, 0] = mu
 
     # Evaluation only.
     def can_pose(self, i: int) -> np.ndarray:
