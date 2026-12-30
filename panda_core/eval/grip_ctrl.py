@@ -11,6 +11,9 @@ import numpy as np
 # states in which the controllers command the grip (from the lift to the end of placing)
 HOLD_STATES = ("LIFT", "LIFT_SETTLE", "TRIGGER_TIGHTEN", "TRIGGER_SETTLE", "TIGHTEN", "TIGHTEN_SETTLE",
                "TRANSPORT", "PLACE", "PLACE_GUARDED")
+# M1 detects slip only until placing: setting the can down changes the tangential force as slip
+# does (development seeds: 48 of 72 first false steps on empty cans were in PLACE / PLACE_GUARDED)
+DETECT_STATES = HOLD_STATES[:-2]
 
 
 def _target(finger: float, force: float, kp: float) -> float:
@@ -63,7 +66,7 @@ class SlipStep:
         if self.base is None:
             self.base = np.mean(self.base_s, 0) if self.base_s else np.zeros((2, 2))
         _, ft = pad_forces(tac, self.base)
-        if self.prev is not None and float(np.abs(ft - self.prev).max()) > self.d_th:
+        if st in DETECT_STATES and self.prev is not None and float(np.abs(ft - self.prev).max()) > self.d_th:
             self.f_cmd = min(self.f_cmd + self.step, self.kp * 0.04)     # at most the fully-open squeeze
             self.steps += 1
             self.rec.update(slip_steps=self.steps, f_cmd_max=self.f_cmd)

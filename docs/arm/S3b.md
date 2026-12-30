@@ -1,6 +1,6 @@
-# ARM-style step 3b — grip control from the literature (plan; needs approval)
+# ARM-style step 3b — grip control from the literature
 
-**Status:** plan only (2026-12-30). Nothing below is implemented. Step 3's evaluation ([S3.md](S3.md)) is frozen and is not changed by this step.
+**Status:** plan approved 2026-12-30 ("구현을 하라고"); implemented and explored on development seeds 9000–9019; evaluation on 9500–9599 below. Step 3's evaluation ([S3.md](S3.md)) is frozen and is not changed by this step.
 
 **Why.** In step 3 the best strategy (`weigh_max_escalate`) passes by dropping a slipping full can and re-grasping at full force. The lift-time torque trigger uses finite-difference joint accelerations. This step tries three published methods on the same task. The user chose them (2026-12-30): two grip controllers and one load estimator. Simulator tuning (noslip, timestep) and vision/language force prediction are out of scope.
 
@@ -97,3 +97,44 @@ Source: the standard generalized-momentum residual (De Luca et al.; Haddadin et 
 - Code on branch `arm/s3b-adaptive`.
 - An exploration record, then the evaluation run in `runs/`.
 - Results and failures written here.
+
+## Found while implementing: the inertia term was zero
+`mass_matrix` returned zeros under MuJoCo 3.3 (`mj_crb` no longer fills qM; `mj_makeM` does). Every M(q) q̈ term before this step was 0: step 3's `LiftLoad` and B1's `moving_regression` compensated damping only. The details are in [S3.md, Correction](S3.md#correction-2026-12-30-the-inertia-term-was-zero).
+- **Found by M3's free-arm test:** an empty hand in a fast move read up to 0.178 kg (observer) and 0.188 kg (finite difference). With the simulator's own M it stayed within 0.009 kg.
+- **Fixed** with a regression test. In this step, every torque strategy (including the re-run `early_max_tare`) uses the corrected M.
+- **On development seeds** the empty can's largest lift reading under `early_max_tare` fell from 0.137 kg (step 3, run 13) to 0.052 kg. M_TRIGGER_TARE (0.18 kg) is unchanged.
+
+## Exploration (development seeds 9000–9019, F_crush 20, setting B; 120 cans of each kind)
+Runs: `runs/2026-12-30_arm_s3_explore_s9000_2` … `_6` (the overrides are in each config's `s3b`). These are tuning numbers, not results.
+
+| run | change | empty sorted / crushed | full sorted (first attempt) |
+|---|---|---|---|
+| _2 | M1 Δ_th 0.5, δ 5 | 0.45 / 0.53 | 0.98 (0.98) |
+| _2 | M2 `admit` (paper k_i = k_s = 3) | 0.99 / 0 | 0.84 (0.75) |
+| _2 | M2 `admit_base` | 0.97 / 0.01 | 0.87 (0.72) |
+| _2 | M2 `admit_up` (Eq. 11 only rising) | 0 / 1.00 | 1.00 |
+| _2 | M3 K_O 30 | 1.00 / 0 | 0.96; RMS empty 0.027 vs FD 0.026, full 0.41 vs 0.38 |
+| _2 | ref `early_max_tare` (M fixed) | 0.99 / 0 | 0.99 (0.99) |
+| _2 | ref `weigh_max_escalate` | 0.97 / 0.01 | 0.99 (0.79) |
+| _1 | M1 Δ_th 1.0; M2 k_s 6 (both); M3 K_O 100 | M1 0.94 / 0.05; admit 0.71 / 0.29; base 0.88 / 0.12; M3 1.00 / 0 | M1 0.92; admit 0.92; base 0.91; M3 0.98 |
+| _3 | M1 Δ_th 2.0 | 1.00 / 0 | 0.90 (0.75) |
+| _4 | M1 Δ_th 1.0, δ 2, no detection while placing | 0.99 / 0 | 0.85 (0.83) |
+| _5 | `admit_base` k_s 4.5 | 0.99 / 0 | 0.87 (0.85) |
+| _6 | M1 Δ_th 1.0, δ 5, no detection while placing | 0.99 / 0 | 0.92 (0.92) |
+
+### What was found
+- **M1 fired on placing.** Of the first false steps on empty cans, 48 of 72 were in PLACE / PLACE_GUARDED. Setting the can down changes the tangential force as slip does. The paper validated vertical lifts only. Detection now stops at PLACE; the last command is held.
+  - With the gentle grip at 15 N and F_crush 20 N, one 5 N false step crushes the can. Smaller steps (2 N) were too slow for the transport drops.
+- **M2 has a trade-off here.** f_n,d grows with ‖f_t‖, and ‖f_t‖ holds more than the weight: the closing preload, the palm push and sensor noise. A k_s high enough for μ 0.2 (6) crushes empty cans (29%, 12% with baseline subtraction). The paper's k_s 3 drops full cans at low μ. As written (signed Eq. 11), the grip also *falls* once a can slides, because the sliding tangential force μ_k f_n is below the weight.
+  - The one-sided variant integrates positive noise and ratchets every grip to fully closed: rejected.
+- **M3 did not beat finite differences.** At K_O = 100 and dt = 0.01 s (K_O dt = 1) the discrete observer is exactly the finite-difference estimate; RMS agreed to 6 digits. At K_O = 30 it lags (33 ms) and the RMS is slightly worse.
+  - The load error is systematic, not noise. Both estimators dip by the same 12% mid-lift on a held 0.35 kg can (seed 9000, test trace), from the point-weight regressor at the TCP.
+
+### Frozen for the evaluation
+- **M1 `slip_step`:** Δ_th 1.0 N, δ 5 N, 50 Hz, baseline of 20 readings in SETTLE, no detection from PLACE on.
+- **M2:**
+  - `admit`: the paper's k_i = k_s = 3, f_min 0.6 N, f_max fully closed, M, D, K = 0.002, 0.1, 0.05 (force units, K_e = 1).
+  - `admit_base`: the same with baseline subtraction (10 samples at the start of SETTLE) and k_s 4.5.
+- **M3 `early_max_mo`:** K_O 30 (a gain at which it is an observer, not the finite difference); M_TRIGGER_TARE 0.18 kg.
+- **References re-run unchanged:** fixed_max, fixed_gentle, weigh_max_escalate, early_max_tare (now with the corrected M).
+- **Expectation before the run:** on development seeds no new method reached criterion 1 except M3. M1 and M2 are expected to fail it on full cans at μ ≤ 0.3.

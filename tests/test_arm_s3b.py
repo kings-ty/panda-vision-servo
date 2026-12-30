@@ -69,6 +69,21 @@ def test_slip_step_jump_gives_one_step():
     assert s.steps == 1 and abs(f - 20.0) < 1e-6 and rec["slip_first_state"] == "LIFT"
 
 
+def test_slip_step_does_not_step_while_placing():
+    rec, c = {}, _Ctl()
+    s = SlipStep(rec, 15.0, KP, d_th=0.5, step=5.0)
+    c.state = "SETTLE"
+    for _ in range(40):
+        c.robot.tac = np.array([[0.0, -7.0, 0.0], [0.0, 7.0, 0.0]])
+        s(c, 0.02)
+    for st in ("PLACE", "PLACE_GUARDED"):
+        c.state = st
+        for z in [0.0] * 4 + [2.0] * 4:
+            c.robot.tac = np.array([[0.0, -7.0, z], [0.0, 7.0, z]])
+            s(c, 0.02)
+    assert s.steps == 0
+
+
 def test_slip_step_baseline_offset_alone_gives_no_step():
     # a constant tangential preload from closing (as in step 3) is in the baseline
     s, rec, f = _run_slip([1.5] * 30, settle_t=1.5)

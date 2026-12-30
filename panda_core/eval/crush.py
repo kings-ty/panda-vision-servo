@@ -44,10 +44,21 @@ ROUND2 = ("oracle_dyn", "early_max", "early_shear", "early_fused", "early_tactil
 ROUND2B = ("early_max_tare", "early_vec")
 # step 3b (docs/arm/S3b.md): M1 slip_step, M2 admit (admit_base: with baseline subtraction), M3 early_max_mo
 ROUND3 = ("slip_step", "admit", "admit_base", "admit_up", "early_max_mo")
-SLIP_D_TH = 0.5             # N: M1 slip threshold, change of a pad's tangential magnitude per 20 ms
+EVAL3B_REF = ("fixed_max", "fixed_gentle", "weigh_max_escalate", "early_max_tare")   # re-run, unchanged
+EVAL3B_NEW = ("slip_step", "admit", "admit_base", "early_max_mo")
+SLIP_D_TH = 1.0             # N: M1 slip threshold, change of a pad's tangential magnitude per 20 ms (S3b.md tuning)
 SLIP_STEP_N = 5.0           # N: M1 grip force step per detection
 MO_K = 30.0                 # 1/s: M3 observer gain
 MO_RMS_SKIP_S = 0.1         # s: M3 criterion, RMS over LIFT after its first 0.1 s
+ADMIT_K_S = 4.5             # M2 admit_base's k_s (admit keeps the paper's 3.0; S3b.md tuning)
+ADMIT_K_I = 3.0             # M2 admit_base's k_i (admit keeps the paper's 3.0)
+# exploration only: PVS_S3B="NAME=VALUE,..." overrides the step 3b constants above (recorded in
+# the run's config by scripts/arm_s3_eval.py); the evaluation refuses it
+S3B_KNOBS = ("SLIP_D_TH", "SLIP_STEP_N", "MO_K", "ADMIT_K_S", "ADMIT_K_I")
+for _kv in filter(None, __import__("os").environ.get("PVS_S3B", "").split(",")):
+    _k, _v = _kv.split("=")
+    assert _k in S3B_KNOBS, _k
+    globals()[_k] = float(_v)
 TARE_HOLD_S = 0.5           # s: A's empty-hand hold above the can (B1's TARE)
 VEC_TRIGGER_N = 2.0         # N: B: rise of the summed upward pad force over its SETTLE tare.
 # With palm contact the palm keeps pushing on the held can, so the pads carry weight + palm push:
@@ -399,7 +410,10 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
             if strategy == "slip_step":
                 ctl.grip_controller = SlipStep(rec, task.f_gentle, kp, SLIP_D_TH, SLIP_STEP_N)
             else:
-                ctl.grip_controller = AdmitGrip(rec, kp, baseline=strategy == "admit_base",
+                base = strategy == "admit_base"
+                ctl.grip_controller = AdmitGrip(rec, kp, k_i=ADMIT_K_I if base else 3.0,
+                                                k_s=ADMIT_K_S if base else 3.0,
+                                                baseline=strategy == "admit_base",
                                                 ratchet=strategy == "admit_up")
             def escalate3(c):
                 if c.attempt > 0 and not rec.get("escalated"):
