@@ -28,8 +28,13 @@ STRATEGIES = ("fixed_max", "fixed_gentle", "weigh", "weigh_tactile", "oracle")
 # exploration candidate, not in the approved plan (docs/arm/S3.md): weigh, and on a retry after a
 # lost can, close fully (an empty can does not slip at the gentle grip for any task mu)
 CANDIDATES = ("weigh_escalate", "weigh_max", "weigh_max_escalate")
-EVAL_EXTRA = ("weigh_max_escalate",)       # proposed for the evaluation (S3.md), pending approval
+# approved for the evaluation (S3.md, "Proposed evaluation setup"): retry at full grip; torque trigger
+# tared in the TARE hold (A); 3-axis pad trigger (B) is reported only, not a candidate for "best"
+EVAL_EXTRA = ("weigh_max_escalate", "early_max_tare")
+EVAL_REPORT_ONLY = ("early_vec",)
 SENSING = ("weigh", "weigh_tactile") + EVAL_EXTRA
+EVAL_AVOID = True           # every strategy: closing axis away from neighbouring cans (S3.md setting B)
+EVAL_CLEARANCE = 0.003      # m: palm clearance above the can top (S3.md setting B)
 # exploration round 2 (S3.md): dynamic oracle; heavy-can trigger from joint torque during the lift;
 # passive tactile (mu lower bound in the lift, slip monitor in transport)
 ROUND2 = ("oracle_dyn", "early_max", "early_shear", "early_fused", "early_tactile")
