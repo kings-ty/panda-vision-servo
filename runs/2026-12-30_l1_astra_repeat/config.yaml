@@ -1,0 +1,9 @@
+name: l1_astra_repeat
+git:
+  commit: 52ffbcb1074244cf2816d0ced2464c9d0b718640
+  dirty: true
+mujoco: 3.3.6
+script: scripts/l1_astra.py repeat
+of: runs/2026-12-30_l1_astra_full_s9600_n100
+k: 5
+obs: full

@@ -1,0 +1,34 @@
+== Astra-Full
+  vs early_max_tare       full first-attempt   LLM 81/100  base 88/100  discordant LLM-only 6 base-only 13  McNemar p=0.167
+  vs early_max_tare       empty sorted         LLM 84/100  base 98/100  discordant LLM-only 2 base-only 16  McNemar p=0.00131
+  vs weigh_max_escalate   full first-attempt   LLM 81/100  base 0/100  discordant LLM-only 81 base-only 0  McNemar p=8.27e-25
+  vs weigh_max_escalate   empty sorted         LLM 84/100  base 98/100  discordant LLM-only 2 base-only 16  McNemar p=0.00131
+  vs slip_step            full first-attempt   LLM 81/100  base 74/100  discordant LLM-only 15 base-only 8  McNemar p=0.21
+  vs slip_step            empty sorted         LLM 84/100  base 99/100  discordant LLM-only 1 base-only 16  McNemar p=0.000275
+  vs admit                full first-attempt   LLM 81/100  base 1/100  discordant LLM-only 80 base-only 0  McNemar p=1.65e-24
+  vs admit                empty sorted         LLM 84/100  base 100/100  discordant LLM-only 0 base-only 16  McNemar p=3.05e-05
+  vs fixed_20             full first-attempt   LLM 81/100  base 6/100  discordant LLM-only 76 base-only 1  McNemar p=1.03e-21
+  vs fixed_20             empty sorted         LLM 84/100  base 86/100  discordant LLM-only 10 base-only 12  McNemar p=0.832
+  vs fixed_max            full first-attempt   LLM 81/100  base 100/100  discordant LLM-only 0 base-only 19  McNemar p=3.81e-06
+  vs fixed_max            empty sorted         LLM 84/100  base 0/100  discordant LLM-only 84 base-only 0  McNemar p=1.03e-25
+  vs weigh                full first-attempt   LLM 81/100  base 0/100  discordant LLM-only 81 base-only 0  McNemar p=8.27e-25
+  vs weigh                empty sorted         LLM 84/100  base 100/100  discordant LLM-only 0 base-only 16  McNemar p=3.05e-05
+  vs fixed_gentle         full first-attempt   LLM 81/100  base 0/100  discordant LLM-only 81 base-only 0  McNemar p=8.27e-25
+  vs fixed_gentle         empty sorted         LLM 84/100  base 100/100  discordant LLM-only 0 base-only 16  McNemar p=3.05e-05
+== Astra-Tactile
+  vs early_max_tare       full first-attempt   LLM 78/100  base 88/100  discordant LLM-only 5 base-only 15  McNemar p=0.0414
+  vs early_max_tare       empty sorted         LLM 80/100  base 98/100  discordant LLM-only 2 base-only 20  McNemar p=0.000121
+  vs weigh_max_escalate   full first-attempt   LLM 78/100  base 0/100  discordant LLM-only 78 base-only 0  McNemar p=6.62e-24
+  vs weigh_max_escalate   empty sorted         LLM 80/100  base 98/100  discordant LLM-only 1 base-only 19  McNemar p=4.01e-05
+  vs slip_step            full first-attempt   LLM 78/100  base 74/100  discordant LLM-only 11 base-only 7  McNemar p=0.481
+  vs slip_step            empty sorted         LLM 80/100  base 99/100  discordant LLM-only 1 base-only 20  McNemar p=2.1e-05
+  vs admit                full first-attempt   LLM 78/100  base 1/100  discordant LLM-only 77 base-only 0  McNemar p=1.32e-23
+  vs admit                empty sorted         LLM 80/100  base 100/100  discordant LLM-only 0 base-only 20  McNemar p=1.91e-06
+  vs fixed_20             full first-attempt   LLM 78/100  base 6/100  discordant LLM-only 73 base-only 1  McNemar p=7.94e-21
+  vs fixed_20             empty sorted         LLM 80/100  base 86/100  discordant LLM-only 13 base-only 19  McNemar p=0.377
+  vs fixed_max            full first-attempt   LLM 78/100  base 100/100  discordant LLM-only 0 base-only 22  McNemar p=4.77e-07
+  vs fixed_max            empty sorted         LLM 80/100  base 0/100  discordant LLM-only 80 base-only 0  McNemar p=1.65e-24
+  vs weigh                full first-attempt   LLM 78/100  base 0/100  discordant LLM-only 78 base-only 0  McNemar p=6.62e-24
+  vs weigh                empty sorted         LLM 80/100  base 100/100  discordant LLM-only 0 base-only 20  McNemar p=1.91e-06
+  vs fixed_gentle         full first-attempt   LLM 78/100  base 0/100  discordant LLM-only 78 base-only 0  McNemar p=6.62e-24
+  vs fixed_gentle         empty sorted         LLM 80/100  base 100/100  discordant LLM-only 0 base-only 20  McNemar p=1.91e-06

@@ -11,6 +11,7 @@ keyed by the request, so a replay reproduces a run at no cost; a ledger stops ca
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -142,8 +143,8 @@ def _http_post(body: dict) -> tuple[dict, float]:
             d = json.load(r)
     except urllib.error.HTTPError as e:
         raise ApiError(f"HTTP {e.code}: {e.read()[:400].decode(errors='replace')}") from None
-    except (urllib.error.URLError, TimeoutError) as e:
-        raise ApiError(f"network: {e}") from None
+    except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as e:
+        raise ApiError(f"network: {type(e).__name__}: {e}") from None
     return d, time.perf_counter() - t
 
 

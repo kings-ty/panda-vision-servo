@@ -1,0 +1,51 @@
+{
+  "summary": {
+    "llm": {
+      "n_empty": 100,
+      "n_full": 100,
+      "empty_sorted": 92,
+      "empty_crushed": 8,
+      "full_sorted": 0,
+      "full_first": 0,
+      "empty_sorted_ci": [
+        0.8500173312059693,
+        0.9589070305141891
+      ],
+      "full_sorted_ci": [
+        0.0,
+        0.03699480747600191
+      ],
+      "full_first_ci": [
+        0.0,
+        0.03699480747600191
+      ],
+      "score": 840,
+      "by_mu": {
+        "0.2": {
+          "empty": 92,
+          "full": 0
+        }
+      },
+      "outcomes": {
+        "sorted": 92,
+        "crushed": 8,
+        "floor": 0,
+        "not_moved": 100,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 19.11500000000099,
+      "calls": 283,
+      "invalid": 83,
+      "latency_median_s": 2.18,
+      "latency_max_s": 8.983,
+      "cost_usd": 0.0
+    }
+  },
+  "stopped": null,
+  "episodes_done": 100,
+  "ledger": {
+    "total_usd": 1.863976,
+    "calls": 296
+  },
+  "wall_s": 153.3015108749969
+}
