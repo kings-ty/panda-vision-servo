@@ -71,11 +71,13 @@ def fit_mass(taus, regs) -> tuple[float, float]:
 
 
 def mass_matrix(ik, q) -> np.ndarray:
-    """Arm joint-space inertia M(q), armature included, from the kinematics model (7, 7)."""
+    """Arm joint-space inertia M(q), armature included, from the kinematics model (7, 7).
+    Fixed 2026-12-30 (ARM step 3b, docs/arm/S3b.md): in MuJoCo 3.3 mj_crb no longer fills qM
+    (mj_makeM does), so this returned zeros and every M(q) qdd term before was 0."""
     m, d = ik.m, ik.d
     ik.fk(q)
     mujoco.mj_comPos(m, d)
-    mujoco.mj_crb(m, d)
+    mujoco.mj_makeM(m, d)
     M = np.zeros((m.nv, m.nv))
     mujoco.mj_fullM(m, M, d.qM)
     return M[np.ix_(ik.dof, ik.dof)]
@@ -139,3 +141,35 @@ class MassProbe:
             return None
         m, se = self.raw()
         return PhysEstimate("mass", self.scale * m + self.offset, abs(self.scale) * se, len(self.taus))
+
+
+class MomentumObserver:
+    """Generalized-momentum residual (De Luca et al.; Haddadin, De Luca, Albu-Schaeffer, IEEE T-RO
+    2017), on top of tau_ext = tau - g - C qd (SimRobot.external_torque, as the Panda reports it):
+        r = K_O [ integral(tau_ext - tare - D qd + Mdot qd - r) dt - (M qd - p0) ]
+    so that dr/dt = K_O (w - r), with w = tau_ext - tare - M qdd - D qd the joint torque of the
+    payload. No joint acceleration is formed and M is not inverted; qd is the backward difference
+    of the measured joints, Mdot that of M(q) (ARM step 3b, docs/arm/S3b.md)."""
+
+    def __init__(self, ik, k_o: float, dt: float):
+        self.ik, self.k_o, self.dt = ik, k_o, dt
+        self.D = ik.m.dof_damping[ik.dof]
+        self.q_prev = None
+
+    def reset(self, q, tare=None):
+        self.q_prev, self.M_prev = np.asarray(q, float).copy(), mass_matrix(self.ik, q)
+        self.tare = np.zeros(7) if tare is None else np.asarray(tare, float)
+        self.p0, self.integral, self.r = None, np.zeros(7), np.zeros(7)
+
+    def update(self, q, tau_ext) -> np.ndarray:
+        q = np.asarray(q, float)
+        qd = (q - self.q_prev) / self.dt
+        M = mass_matrix(self.ik, q)
+        p = M @ qd
+        if self.p0 is None:
+            self.p0 = p
+        Md = (M - self.M_prev) / self.dt
+        self.integral += (np.asarray(tau_ext, float) - self.tare - self.D * qd + Md @ qd - self.r) * self.dt
+        self.r = self.k_o * (self.integral - (p - self.p0))
+        self.q_prev, self.M_prev = q, M
+        return self.r

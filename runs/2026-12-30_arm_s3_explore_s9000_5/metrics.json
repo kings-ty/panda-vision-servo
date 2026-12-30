@@ -1,0 +1,48 @@
+{
+  "summary": {
+    "admit_base|20": {
+      "empty_sorted": 0.9916666666666667,
+      "empty_crushed": 0.0,
+      "full_sorted": 0.8666666666666667,
+      "score": 2145,
+      "ok": 223,
+      "n": 240,
+      "ok_ci": [
+        0.8895022909855278,
+        0.9553084386028606
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 18,
+        "0.3": 18,
+        "0.2": 8
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 33.03095497574298,
+      "full_tilted": 29,
+      "empty_triggered": 0,
+      "empty_m_peak_max": null,
+      "full_m_peak_min": null,
+      "full_first": 0.85,
+      "empty_f_transport_mean_N": 7.867755633000984,
+      "rms_fd_mu1": {
+        "can_empty": null,
+        "can_full": null
+      },
+      "rms_mo_mu1": {
+        "can_empty": null,
+        "can_full": null
+      },
+      "full_lost_state": {
+        "TRANSPORT@a0": 13,
+        "LIFT@a0": 3
+      }
+    }
+  },
+  "criteria": null,
+  "wall_s": 30.033423833956476,
+  "pool_reruns": [],
+  "pool_incidents": []
+}

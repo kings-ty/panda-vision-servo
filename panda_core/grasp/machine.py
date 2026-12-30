@@ -88,6 +88,9 @@ class PoseGrasp:
         self.lift_trigger = None
         self.grip_override = None
         self._triggered = False
+        # ARM step 3b (docs/arm/S3b.md): grip_controller(ctl, g_planned) -> grip target or None,
+        # asked every tick; a target replaces the planned grip (feedback grip control). None = off.
+        self.grip_controller = None
         self._probed = False
         self.ik = ArmIK(robot.model)
         self.place_xy = self.ik.fk(self.cfg.place_joints)[0][:2]
@@ -268,6 +271,10 @@ class PoseGrasp:
             g = self.probe.grip(self)
         if self.grip_override is not None and self.state in ("TRANSPORT", "PLACE", "PLACE_GUARDED"):
             g = self.grip_override
+        if self.grip_controller is not None:
+            g_c = self.grip_controller(self, g)
+            if g_c is not None:
+                g = float(g_c)
         self.robot.command(q, g)
         self.robot.tick()
         if self.state == "PLACE_GUARDED":

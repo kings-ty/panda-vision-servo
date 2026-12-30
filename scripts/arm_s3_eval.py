@@ -5,6 +5,7 @@
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -15,7 +16,7 @@ from b1_mass_eval import wilson  # noqa: E402
 from panda_core.pool import POOL_INCIDENTS, POOL_RETRIES, run_pool  # noqa: E402
 from panda_core.runs import create_run, write_metrics, write_rows  # noqa: E402
 
-SEEDS = {"explore": (9000, 20), "eval": (9300, 100)}
+SEEDS = {"explore": (9000, 20), "eval": (9300, 100), "eval3b": (9500, 100)}   # eval3b: docs/arm/S3b.md
 MUS = [1.0, 0.7, 0.5, 0.4, 0.3, 0.2]
 _SCENE = None
 
@@ -60,8 +61,12 @@ def main():
     ap.add_argument("--f-crush", default=None, help="explore only: comma-separated F_crush subset")
     a = ap.parse_args()
     from panda_core.eval import crush
-    strategies = list(crush.STRATEGIES) + list(crush.CANDIDATES + crush.ROUND2 + crush.ROUND2B if a.cmd == "explore" else crush.EVAL_EXTRA + crush.EVAL_REPORT_ONLY)
-    if a.cmd == "eval":            # the approved setup; explore flags do not apply
+    strategies = list(crush.STRATEGIES) + list(crush.CANDIDATES + crush.ROUND2 + crush.ROUND2B + crush.ROUND3 if a.cmd == "explore" else crush.EVAL_EXTRA + crush.EVAL_REPORT_ONLY)
+    if a.cmd == "eval3b":
+        strategies = list(crush.EVAL3B_REF + crush.EVAL3B_NEW)
+    if a.cmd.startswith("eval") and os.environ.get("PVS_S3B"):
+        raise SystemExit("PVS_S3B overrides are for exploration only")
+    if a.cmd.startswith("eval"):   # the approved setup; explore flags do not apply
         a.avoid, a.clearance = crush.EVAL_AVOID, crush.EVAL_CLEARANCE
     if a.only:
         strategies = [s for s in strategies if s in a.only.split(",")]
@@ -75,7 +80,7 @@ def main():
     run_dir = create_run(f"arm_s3_{a.cmd}_s{s0}", json.loads(json.dumps({
         "script": f"scripts/arm_s3_eval.py {a.cmd}", "seeds": seeds, "mus": MUS, "strategies": strategies, "sensing_candidates": list(crush.SENSING),
         "f_crush": grid, "m_trigger": crush.M_TRIGGER, "m_trigger_tare": crush.M_TRIGGER_TARE, "vec_trigger_N": crush.VEC_TRIGGER_N,
-        "tactile3_sigma": crush.TACTILE3_SIGMA, "palm_clearance": a.clearance, "avoid_neighbours": a.avoid, "gentle_frac": crush.GENTLE_FRAC, "safety": crush.SAFETY,
+        "tactile3_sigma": crush.TACTILE3_SIGMA, "s3b": {k: getattr(crush, k) for k in crush.S3B_KNOBS}, "palm_clearance": a.clearance, "avoid_neighbours": a.avoid, "gentle_frac": crush.GENTLE_FRAC, "safety": crush.SAFETY,
         "m_crushable": crush.M_CRUSHABLE, "mu_task_min": crush.MU_TASK_MIN, "f_floor": crush.F_FLOOR,
         "torque_sigma": crush.TORQUE_SIGMA, "tactile_sigma": crush.TACTILE_SIGMA, "probe": crush.PROBE,
         "mass_cal": crush.MASS_CAL, "score": crush.SCORE, "grip": "STRONG (docs/arm/S2.md)",
@@ -115,6 +120,12 @@ def main():
                 full_f_transport_mean_N=_mean([r.get("ev_f_transport_mean_N") for r in f]),
                 full_tilted=sum(float(r.get("ev_tilt_max_deg") or 0) > crush.TILT_DEG for r in f),
                 empty_triggered=sum(bool(r.get("triggered")) for r in e),
+                empty_m_peak_max=max([float(r["m_lift_peak"]) for r in e if r.get("m_lift_peak") not in (None, "")], default=None),
+                full_m_peak_min=min([float(r["m_lift_peak"]) for r in f if r.get("m_lift_peak") not in (None, "")], default=None),
+                full_first=sum(r["outcome_s3"] == "sorted" and int(r["attempts"]) == 1 for r in f) / len(f),
+                empty_f_transport_mean_N=_mean([r.get("ev_f_transport_mean_N") for r in e]),
+                rms_fd_mu1={c: _mean([r.get("rms_fd") for r in rs if r["can"] == c and r["mu"] == 1.0]) for c in ("can_empty", "can_full")},
+                rms_mo_mu1={c: _mean([r.get("rms_mo") for r in rs if r["can"] == c and r["mu"] == 1.0]) for c in ("can_empty", "can_full")},
                 full_lost_state=_count([r.get("ev_lost_state", "") for r in f if r["outcome_s3"] != "sorted"]))
     crit = None
     if a.cmd == "eval":
@@ -126,6 +137,18 @@ def main():
         crit = dict(best=best,
                     c1=b["empty_sorted"] >= 0.95 and b["full_sorted"] >= 0.95 and b["empty_crushed"] <= 0.02,
                     c2=all(b["score"] > x["score"] and b["ok_ci"][0] > x["ok_ci"][1] for x in fx))
+    if a.cmd == "eval3b":          # S3b.md criteria, at F_crush 20
+        fc = crush.F_CRUSH_CRITERION
+        crit = {}
+        for st in crush.EVAL3B_NEW:
+            v = summary[f"{st}|{fc:g}"]
+            c = dict(c1=v["empty_sorted"] >= 0.95 and v["full_sorted"] >= 0.95 and v["empty_crushed"] <= 0.02)
+            if st != "early_max_mo":
+                c["c2"] = v["full_first"] >= 0.95
+            else:
+                fd, mo = v["rms_fd_mu1"], v["rms_mo_mu1"]
+                c["c3"] = all(fd[k] is not None and mo[k] <= fd[k] for k in fd) and v["empty_triggered"] == 0
+            crit[st] = c
     write_metrics(run_dir, {"summary": summary, "criteria": crit, "wall_s": time.perf_counter() - t0,
                             "pool_reruns": POOL_RETRIES, "pool_incidents": POOL_INCIDENTS})
     write_rows(run_dir, rows)
@@ -133,7 +156,8 @@ def main():
     for k, v in summary.items():
         print(f"  {k:22s} E {v['empty_sorted']:.2f} crushed {v['empty_crushed']:.2f} | F {v['full_sorted']:.2f} "
               f"{v['full_sorted_by_mu']} | score {v['score']} ok {v['ok']}/{v['n']} unst {v['unstable']} "
-              f"tiltF {v['full_tilted']} Ftr {v['full_f_transport_mean_N'] or 0:.1f} trigE {v['empty_triggered']} lost {v['full_lost_state']}")
+              f"tiltF {v['full_tilted']} Ftr {v['full_f_transport_mean_N'] or 0:.1f} trigE {v['empty_triggered']} lost {v['full_lost_state']} "
+              f"first {v['full_first']:.2f} FtrE {v['empty_f_transport_mean_N'] or 0:.1f} rmsFD {v['rms_fd_mu1']} rmsMO {v['rms_mo_mu1']} mE {v['empty_m_peak_max']} mF {v['full_m_peak_min']}")
     if crit:
         print("criteria", crit)
 

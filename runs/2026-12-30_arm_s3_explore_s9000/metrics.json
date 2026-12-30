@@ -1,0 +1,166 @@
+{
+  "summary": {
+    "slip_step|20": {
+      "empty_sorted": 0.9416666666666667,
+      "empty_crushed": 0.05,
+      "full_sorted": 0.9166666666666666,
+      "score": 2115,
+      "ok": 223,
+      "n": 240,
+      "ok_ci": [
+        0.8895022909855278,
+        0.9553084386028606
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 17,
+        "0.3": 18,
+        "0.2": 15
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 25.705766789222686,
+      "full_tilted": 24,
+      "empty_triggered": 0,
+      "empty_m_peak_max": null,
+      "full_m_peak_min": null,
+      "full_first": 0.9166666666666666,
+      "empty_f_transport_mean_N": 14.999917372457839,
+      "rms_fd_mu1": {
+        "can_empty": null,
+        "can_full": null
+      },
+      "rms_mo_mu1": {
+        "can_empty": null,
+        "can_full": null
+      },
+      "full_lost_state": {
+        "TRANSPORT@a0": 10
+      }
+    },
+    "admit|20": {
+      "empty_sorted": 0.7083333333333334,
+      "empty_crushed": 0.2916666666666667,
+      "full_sorted": 0.9166666666666666,
+      "score": 1550,
+      "ok": 195,
+      "n": 240,
+      "ok_ci": [
+        0.7583391679533968,
+        0.8568142759216433
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 20,
+        "0.3": 20,
+        "0.2": 10
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 40.40540550347244,
+      "full_tilted": 17,
+      "empty_triggered": 0,
+      "empty_m_peak_max": null,
+      "full_m_peak_min": null,
+      "full_first": 0.9166666666666666,
+      "empty_f_transport_mean_N": 10.355116913499604,
+      "rms_fd_mu1": {
+        "can_empty": null,
+        "can_full": null
+      },
+      "rms_mo_mu1": {
+        "can_empty": null,
+        "can_full": null
+      },
+      "full_lost_state": {
+        "TRANSPORT@a0": 9,
+        "LIFT@a0": 1
+      }
+    },
+    "admit_base|20": {
+      "empty_sorted": 0.875,
+      "empty_crushed": 0.11666666666666667,
+      "full_sorted": 0.9083333333333333,
+      "score": 1940,
+      "ok": 214,
+      "n": 240,
+      "ok_ci": [
+        0.84600039728268,
+        0.9249919190407039
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 20,
+        "0.3": 17,
+        "0.2": 12
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 38.925022951857926,
+      "full_tilted": 21,
+      "empty_triggered": 0,
+      "empty_m_peak_max": null,
+      "full_m_peak_min": null,
+      "full_first": 0.9083333333333333,
+      "empty_f_transport_mean_N": 9.579202162423066,
+      "rms_fd_mu1": {
+        "can_empty": null,
+        "can_full": null
+      },
+      "rms_mo_mu1": {
+        "can_empty": null,
+        "can_full": null
+      },
+      "full_lost_state": {
+        "TRANSPORT@a0": 10,
+        "LIFT@a0": 1
+      }
+    },
+    "early_max_mo|20": {
+      "empty_sorted": 1.0,
+      "empty_crushed": 0.0,
+      "full_sorted": 0.9833333333333333,
+      "score": 2370,
+      "ok": 238,
+      "n": 240,
+      "ok_ci": [
+        0.9701296537265586,
+        0.997711764636838
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 20,
+        "0.3": 20,
+        "0.2": 18
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 45.40171055276809,
+      "full_tilted": 8,
+      "empty_triggered": 0,
+      "empty_m_peak_max": 0.048559602191589925,
+      "full_m_peak_min": 0.18004452533876436,
+      "full_first": 0.9833333333333333,
+      "empty_f_transport_mean_N": 5.6357918653322105,
+      "rms_fd_mu1": {
+        "can_empty": 0.025825996773952732,
+        "can_full": 0.395747763977897
+      },
+      "rms_mo_mu1": {
+        "can_empty": 0.025825946509253073,
+        "can_full": 0.39574769297670176
+      },
+      "full_lost_state": {
+        "TRANSPORT@a0": 2
+      }
+    }
+  },
+  "criteria": null,
+  "wall_s": 119.17417383298744,
+  "pool_reruns": [],
+  "pool_incidents": []
+}
