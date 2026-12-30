@@ -2,7 +2,7 @@
 
 Technical report, December 2026. Repository: github.com/kings-ty/panda-vision-servo.
 
-**Scope.** Everything here is in simulation: MuJoCo 3.3.6 and the Franka Panda model from mujoco_menagerie. Nothing is claimed about real hardware or sim-to-real transfer. Every number below comes from a run directory under `runs/`, which stores its config, its commit and its raw rows. Each section links its run and its stage document, and the stage document records the method in full.
+**Scope.** Everything here is in simulation: MuJoCo 3.3.6 and the Franka Panda model from mujoco_menagerie. Nothing is claimed about real hardware or sim-to-real transfer. Every number links its run directory (config, commit, raw rows) and its stage document, which records the method in full.
 
 ## 1. Question and method
 
@@ -17,7 +17,7 @@ An integrated sorting benchmark (Section 4) then combines both. It is inspired b
 - Completion criteria are written down and approved before any implementation.
 - Seeds are split into exploration and tuning sets and an unseen evaluation set. The evaluation is run once, with the setup frozen at a recorded commit.
 - A failed gate is recorded. A retry is judged on new seeds.
-- Bugs found later are fixed. The affected claims are corrected in the documents, and the old numbers are kept as what that code produced.
+- Bugs found later are fixed, and the affected claims are corrected in place.
 
 ## 2. Track A: vision
 
@@ -48,7 +48,7 @@ An integrated sorting benchmark (Section 4) then combines both. It is inspired b
 | occlusion | 25% | 25% |
 | camera distance | 0.26 m | 0.26 m |
 
-**Finding: confidence breaks before accuracy.** On every axis, wrong estimates start to pass as valid before grasp success falls. The valid rate stays almost flat while the false-valid rate rises: 12% at 40% occlusion, where grasp success is 58%. Every false valid is a slide along the box's long axis. A threshold tuned on clean scenes does not hold under change, so vision needs another signal to tell it when it is wrong.
+On every axis, wrong estimates start to pass as valid before grasp success falls: at 40% occlusion, 12% false valid against 58% grasp success. Every false valid is a slide along the box's long axis. The confidence threshold, tuned on clean scenes, does not hold under change.
 
 **A4, grasp** ([A4.md](track-a/A4.md)). Seeds 5000–5099, 100 trials per method ([run](../runs/2026-12-19_a4_eval_s5000_2/)).
 
@@ -70,13 +70,11 @@ Stage document: [B1.md](track-b/B1.md).
 | static hold | **3.4** |
 | static hold, with a per-run sensor bias of σ 0.5 Nm | 43.0 |
 | static hold with bias, after an empty-hand tare | **6.6** |
-| while lifting, lift speed varied, compensated | 9.0 (37.5 before a bug fix, below) |
+| while lifting, lift speed varied, compensated | 9.0 (37.5 before the bug fix in Section 4) |
 | while lifting, damping 20% wrong | 103 |
 
 [Static run](../runs/2026-12-25_b1_mass_estimate_s8000/); [moving re-run](../runs/2026-12-30_b1_mass_estimate_s8000_speed/).
-- A constant sensor bias, not white noise, is what breaks the static estimate. A tare fixes it.
-- Estimating while moving works only if the joint friction is known: a 20% damping error is the open problem.
-- **Using the estimate:** setting the grip from the estimate placed every object (100/100), with 38% less grip force than a maximum grip (19.5 N vs 31.4 N). It matched the oracle ([run](../runs/2026-12-26_b1_mass_grasp_s8000/)).
+**Using the estimate:** setting the grip from the estimate placed every object (100/100), with 38% less grip force than a maximum grip (19.5 N vs 31.4 N). It matched the oracle ([run](../runs/2026-12-26_b1_mass_grasp_s8000/)).
 
 **Friction from a tactile slip probe.** The probe lowers the squeeze until the pad force shows slip, and reads μ̂ = F_t/F_n at onset. Pad-force noise is σ 0.1 N; the probe was frozen after tuning and evaluated on seeds 8020–8039 ([run](../runs/2026-12-28_b1_tactile_eval_s8020/)).
 - μ̂ MAE 0.066.
@@ -111,7 +109,7 @@ The task is to place an empty can (15 g) and a full can (350 g) into bins. The t
 
 [Run](../runs/2026-12-30_arm_s3_eval_s9300/).
 
-A can has to be held before it can be weighed. In this simulator, the force a static estimate asks for was not enough to carry the can. The tactile probe lost full cans.
+A can has to be held before it can be weighed, and in this simulator the force a static estimate asks for was not enough to carry it.
 
 **S3b, methods from the literature** (seeds 9500–9599; [run](../runs/2026-12-30_arm_s3_eval3b_s9500/)). Three published methods were re-implemented:
 - M1, per-finger slip detection that steps up the grip (Wong & Zhu, Front. Robot. AI 2026);
@@ -127,14 +125,14 @@ A can has to be held before it can be weighed. In this simulator, the force a st
 
 - **M1 and M2 fail their criteria for the same reason.** The pads' tangential force carries more than the weight: the grasp preload, the palm contact, and the placing contact, which reads as slip.
 - **M3 gives no gain over finite differences.** Its error is systematic, not noise. Both estimators dip by the same 12% mid-lift on a held can, which points to the point-weight-at-the-tool-point model.
-- **A silent bug.** The mass matrix routine returned zeros under MuJoCo 3.3, so every inertia term in S3 and B1 was 0. It was found by a momentum-observer test with a known applied force. It was fixed, and B1 was re-run; this changed the moving mass estimate at varied speed from 37.5 g to 9.0 g.
+- **A silent bug.** The mass matrix routine returned zeros under MuJoCo 3.3, so every inertia term in S3 and B1 was 0. A momentum-observer test with a known applied force found it. It was fixed, and B1 was re-run (Section 3).
 
 ## 5. What this shows, and what it does not
 
-1. **A vision estimate's confidence fails before its accuracy does** (A3). That is the case for a second, contact-based signal.
-2. **Kinesthesia (joint torque) gives mass well**, if the sensor bias is tared and the arm's dynamics are modelled. Unknown joint friction is the limit.
-3. **Cutaneous touch (pad forces) gives friction, but not robustly.** In the integrated task, pad shear mixes weight with preload and other contacts. Two recent controllers fail for that reason. In this task, separating those forces mattered more than the control law.
-4. **Many fixes were simulator fixes:** line contact, creep and multi-point contact. The rolling friction that stands in for the pad patch is a modelling choice, not a measured value.
+1. **Vision's confidence fails before its accuracy** (A3), which is the case for a contact-based signal.
+2. **Kinesthesia (joint torque) gives mass well** once the sensor bias is tared and the arm's dynamics are modelled. The limit is unknown joint friction: a 20% damping error gives 103 g.
+3. **Cutaneous touch (pad forces) gives friction, but not robustly.** In the integrated task, separating weight from the other forces in the pad signal mattered more than the control law.
+4. **Several fixes were simulator fixes** (creep, line contact). The rolling friction standing in for the pad patch is a modelling choice, not a measured value.
 
 **Not done:** lying cans, real hardware, learned policies (Track C), and non-point-mass load models.
 
