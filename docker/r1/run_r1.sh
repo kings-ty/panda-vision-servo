@@ -5,7 +5,7 @@
 set -e
 source /opt/ros/humble/setup.bash
 export PYTHONPATH=/repo:$PYTHONPATH
-mkdir -p /ws/src /out && cp -r /repo/ros/panda_core_ros /ws/src/ && cd /ws
+WS=/tmp/ws; mkdir -p $WS/src /out && cp -r /repo/ros/panda_core_ros $WS/src/ && cd $WS
 colcon build --packages-select panda_core_ros > /out/colcon.log 2>&1
 source install/setup.bash
 cd /repo
