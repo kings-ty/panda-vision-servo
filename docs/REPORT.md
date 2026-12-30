@@ -156,8 +156,8 @@ Stage document: [L1](track-c/L1.md).
 - **It lost to the engineered rule because of the force values it chose.**
     - On empty cans it chose 17–18.5 N "for a safe transport". In this gripper that command peaks above the 20 N limit, and the empty can is crushed: against `early_max_tare`, 84 vs 98 sorted, paired p = 0.001.
     - On full cans it often chose 40 N rather than fully closed, and lost some.
-- **It is usable only if the robot waits.** The median answer took 2.3 s. Without the pause, every full can slipped out before the answer arrived.
-- **Reading:** a general LLM can do the perception part, telling the objects apart from contact, but not the whole job. It does not know the device's force characteristics, for example how a commanded force maps to peak force, and its latency rules out acting in motion. Calibration of the plant and engineered low-level control are still needed.
+- **It is usable only if the robot waits.** The median answer took 2.3 s; without the pause (last row), the full can slipped out before the answer arrived.
+- **Reading:** a general LLM can do the perception part, telling the objects apart from contact, but not the whole job. It does not know the device's force characteristics, for example how a commanded force maps to peak force. Calibration of the plant and engineered low-level control are still needed.
 - **Limits:** one model and one prompt, simulation only. The 2026 controllers are adaptations to this gripper. The cost was 410 calls, $2.55. The runs were interrupted three times by connection errors on the client side, and resumed from the cache.
 
 ## 6. What this shows, and what it does not
@@ -166,7 +166,7 @@ Stage document: [L1](track-c/L1.md).
 2. **Kinesthesia (joint torque) gives mass well** once the sensor bias is tared and the arm's dynamics are modelled. The limit is unknown joint friction: a 20% damping error gives 103 g.
 3. **Cutaneous touch (pad forces) gives friction, but not robustly.** In the integrated task, separating weight from the other forces in the pad signal mattered more than the control law.
 4. **Several fixes were simulator fixes** (creep, line contact). The rolling friction standing in for the pad patch is a modelling choice, not a measured value.
-5. **A general LLM can read contact, but cannot yet replace the engineering** (L1). It needs to know the device's force characteristics, and its latency forces the robot to stop.
+5. **A general LLM can read contact, but cannot yet replace the engineering** (L1).
 
 **Not done:** lying cans, real hardware, learned (RL) policies, a VLA comparison, and non-point-mass load models.
 
