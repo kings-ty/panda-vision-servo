@@ -43,6 +43,9 @@ ROUND2 = ("oracle_dyn", "early_max", "early_shear", "early_fused", "early_tactil
 # palm contact); B = trigger on the upward pad force of a 3-axis pad sensor (robot.tactile3)
 ROUND2B = ("early_max_tare", "early_vec")
 # step 3b (docs/arm/S3b.md): M1 slip_step, M2 admit (admit_base: with baseline subtraction), M3 early_max_mo
+# L1 (docs/track-c/L1.md): attach(robot, ctl, can, task, kp, rec) for strategy "llm", set by
+# scripts/l1_astra.py; None otherwise
+LLM_ATTACH = None
 ROUND3 = ("slip_step", "admit", "admit_base", "admit_up", "early_max_mo")
 EVAL3B_REF = ("fixed_max", "fixed_gentle", "weigh_max_escalate", "early_max_tare")   # re-run, unchanged
 EVAL3B_NEW = ("slip_step", "admit", "admit_base", "early_max_mo")
@@ -373,6 +376,9 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
                 return cache[t]
             robot.tactile3_noise = t3noise
         rec = log.setdefault(i, {})
+        if strategy == "llm":        # L1 (docs/track-c/L1.md): the policy is attached from outside
+            LLM_ATTACH(robot, ctl, can, task, kp, rec)
+            return
         def close_at(f):        # first close, before contact; the empty check follows the target
             t = target_for(can.radius, f, kp)
             # empty: the finger got past halfway from the can's surface to the target
@@ -504,7 +510,8 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
 
 
 def run_crush_episode(scene, seed: int, strategy: str, task: CrushTask, mu: float,
-                      palm_clearance: float | None = None, avoid_neighbours: bool = False) -> dict:
+                      palm_clearance: float | None = None, avoid_neighbours: bool = False,
+                      frame_hook=None, max_t_per_can: float = 60.0) -> dict:
     """One sorting episode under a strategy; outcomes with the crush rule applied.
     palm_clearance (round 2, S3.md): palm height above the can top at the grasp, m; None = A4's."""
     log: dict = {}
@@ -523,7 +530,8 @@ def run_crush_episode(scene, seed: int, strategy: str, task: CrushTask, mu: floa
         ctl.tick_hooks.append(slips[i])
 
     inner = make_setup(strategy, task, scene, seed, mu, log)
-    r = run_episode(scene, seed, grip=STRONG, setup=setup, avoid_neighbours=avoid_neighbours)
+    r = run_episode(scene, seed, grip=STRONG, setup=setup, avoid_neighbours=avoid_neighbours,
+                    frame_hook=frame_hook, max_t_per_can=max_t_per_can)
     for row in r["cans"]:
         i = [c.name for c in scene.cans].index(row["can"])
         f_peak = meters["pad"].f_max[i] if "pad" in meters else 0.0

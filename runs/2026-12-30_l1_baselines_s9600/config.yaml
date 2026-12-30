@@ -1,0 +1,28 @@
+name: l1_baselines_s9600
+git:
+  commit: d3819602699d8af5c2e3572d37a38e503512bc1e
+  dirty: true
+mujoco: 3.3.6
+script: scripts/l1_astra.py baselines
+strategies:
+- early_max_tare
+- weigh_max_escalate
+- fixed_max
+- fixed_gentle
+- slip_step
+- admit
+seeds:
+- 9600
+- 9601
+- 9602
+- 9603
+- 9604
+- 9605
+- 9606
+- 9607
+- 9608
+- 9609
+mus:
+- 0.3
+- 0.7
+f_crush: 20.0
