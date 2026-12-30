@@ -1,0 +1,167 @@
+name: arm_s3_eval_s9300
+git:
+  commit: 7e939b66106280229551d958497ea18e20bb1971
+  dirty: false
+mujoco: 3.3.6
+script: scripts/arm_s3_eval.py eval
+seeds:
+- 9300
+- 9301
+- 9302
+- 9303
+- 9304
+- 9305
+- 9306
+- 9307
+- 9308
+- 9309
+- 9310
+- 9311
+- 9312
+- 9313
+- 9314
+- 9315
+- 9316
+- 9317
+- 9318
+- 9319
+- 9320
+- 9321
+- 9322
+- 9323
+- 9324
+- 9325
+- 9326
+- 9327
+- 9328
+- 9329
+- 9330
+- 9331
+- 9332
+- 9333
+- 9334
+- 9335
+- 9336
+- 9337
+- 9338
+- 9339
+- 9340
+- 9341
+- 9342
+- 9343
+- 9344
+- 9345
+- 9346
+- 9347
+- 9348
+- 9349
+- 9350
+- 9351
+- 9352
+- 9353
+- 9354
+- 9355
+- 9356
+- 9357
+- 9358
+- 9359
+- 9360
+- 9361
+- 9362
+- 9363
+- 9364
+- 9365
+- 9366
+- 9367
+- 9368
+- 9369
+- 9370
+- 9371
+- 9372
+- 9373
+- 9374
+- 9375
+- 9376
+- 9377
+- 9378
+- 9379
+- 9380
+- 9381
+- 9382
+- 9383
+- 9384
+- 9385
+- 9386
+- 9387
+- 9388
+- 9389
+- 9390
+- 9391
+- 9392
+- 9393
+- 9394
+- 9395
+- 9396
+- 9397
+- 9398
+- 9399
+mus:
+- 1.0
+- 0.7
+- 0.5
+- 0.4
+- 0.3
+- 0.2
+strategies:
+- fixed_max
+- fixed_gentle
+- weigh
+- weigh_tactile
+- oracle
+- weigh_max_escalate
+- early_max_tare
+- early_vec
+sensing_candidates:
+- weigh
+- weigh_tactile
+- weigh_max_escalate
+- early_max_tare
+f_crush:
+- 10.0
+- 20.0
+- 30.0
+m_trigger: 0.15
+m_trigger_tare: 0.18
+vec_trigger_N: 2.0
+tactile3_sigma: 0.1
+palm_clearance: 0.003
+avoid_neighbours: true
+gentle_frac: 0.75
+safety: 1.5
+m_crushable: 0.1
+mu_task_min: 0.2
+f_floor: 5.0
+torque_sigma: 0.1
+tactile_sigma: 0.1
+probe:
+  drop_abs_N: 0.2
+  smooth_n: 5
+  w_min_N: 1.0
+  start_mu: 0.15
+  settle_s: 0.2
+  rate_per_W: 2.0
+  regrip_N_s: 300.0
+  lift_frac: 0.3
+mass_cal:
+  scale: 0.9955958638460901
+  offset: -0.0020017966979539283
+score:
+  sorted: 10
+  crushed: -10
+  wrong_bin: -10
+  floor: -5
+  not_moved: 0
+grip: STRONG (docs/arm/S2.md)
+criteria: 'at F_crush 20: best sensing strategy sorted >= 95% per can, empty crushed
+  <= 2%; beats both fixed strategies on score, Wilson CIs of sorted-and-not-crushed
+  not overlapping'
