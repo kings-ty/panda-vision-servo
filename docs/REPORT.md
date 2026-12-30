@@ -127,13 +127,47 @@ A can has to be held before it can be weighed, and in this simulator the force a
 - **M3 gives no gain over finite differences.** Its error is systematic, not noise. Both estimators dip by the same 12% mid-lift on a held can, which points to the point-weight-at-the-tool-point model.
 - **A silent bug.** The mass matrix routine returned zeros under MuJoCo 3.3, so every inertia term in S3 and B1 was 0. A momentum-observer test with a known applied force found it. It was fixed, and B1 was re-run (Section 3).
 
-## 5. What this shows, and what it does not
+## 5. A general LLM as the grip-force policy, with no VLA (L1)
+
+Stage document: [L1](track-c/L1.md).
+
+**Question.** Recent preprints use a general LLM directly as a robot policy. Can one choose a safe grip force from touch and joint torque, with no task training and no VLA?
+- **Model:** gpt-6.3-astra.
+- **Decision:** the robot closes at 15 N, and 1 cm into the lift the LLM gets the sensor readings as text and returns the squeeze for the rest of the carry.
+- **Real time:** while it answers, the robot holds still for the measured latency.
+- **Not given:** which can it is, masses, μ or thresholds.
+- **Why μ 0.2:** a fixed-force sweep on development seeds showed that μ 0.3 needs no sensing (a fixed 20 N sorts everything). At μ 0.2 no fixed force works.
+
+| strategy (μ 0.2, seeds 9600–9699) | empty crushed | full, first attempt |
+|---|---|---|
+| LLM, load + pads | 14 / 100 | 81 / 100 |
+| LLM, pads only | 20 / 100 | 78 / 100 |
+| engineered `early_max_tare` | 0 / 100 | 88 / 100 |
+| adapted 2026 tactile controllers (`slip_step` / `admit`) | 0 / 0 | 74 / 1 |
+| best fixed force (20 N) | 14 / 100 | 6 / 100 |
+| LLM answers, robot not pausing (counterfactual) | 8 / 100 | 0 / 100 |
+
+<a href="media/l1_astra_full.mp4"><img src="media/l1_astra_preview.gif" width="320" alt="L1 video preview"></a>
+
+[Video](media/l1_astra_full.mp4), 77 s. It is made from cached answers, so the replay reproduces the run exactly.
+
+**Findings:**
+- **The LLM told the cans apart every time, also from touch alone.** On full cans it beat a fixed force and the adapted 2026 tactile controllers.
+- **It lost to the engineered rule because of the force values it chose.**
+    - On empty cans it chose 17–18.5 N "for a safe transport". In this gripper that command peaks above the 20 N limit, and the empty can is crushed: against `early_max_tare`, 84 vs 98 sorted, paired p = 0.001.
+    - On full cans it often chose 40 N rather than fully closed, and lost some.
+- **It is usable only if the robot waits.** The median answer took 2.3 s. Without the pause, every full can slipped out before the answer arrived.
+- **Reading:** a general LLM can do the perception part, telling the objects apart from contact, but not the whole job. It does not know the device's force characteristics, for example how a commanded force maps to peak force, and its latency rules out acting in motion. Calibration of the plant and engineered low-level control are still needed.
+- **Limits:** one model and one prompt, simulation only. The 2026 controllers are adaptations to this gripper. The cost was 410 calls, $2.55. The runs were interrupted three times by connection errors on the client side, and resumed from the cache.
+
+## 6. What this shows, and what it does not
 
 1. **Vision's confidence fails before its accuracy** (A3), which is the case for a contact-based signal.
 2. **Kinesthesia (joint torque) gives mass well** once the sensor bias is tared and the arm's dynamics are modelled. The limit is unknown joint friction: a 20% damping error gives 103 g.
 3. **Cutaneous touch (pad forces) gives friction, but not robustly.** In the integrated task, separating weight from the other forces in the pad signal mattered more than the control law.
 4. **Several fixes were simulator fixes** (creep, line contact). The rolling friction standing in for the pad patch is a modelling choice, not a measured value.
+5. **A general LLM can read contact, but cannot yet replace the engineering** (L1). It needs to know the device's force characteristics, and its latency forces the robot to stop.
 
-**Not done:** lying cans, real hardware, learned policies (Track C), and non-point-mass load models.
+**Not done:** lying cans, real hardware, learned (RL) policies, a VLA comparison, and non-point-mass load models.
 
-**Reproduce.** `pytest` runs 143 tests. Each stage document gives the exact command for its runs.
+**Reproduce.** `pytest` runs 153 tests. Each stage document gives the exact command for its runs.
