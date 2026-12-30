@@ -1,6 +1,6 @@
 # ARM-style step 3b — grip control from the literature
 
-**Status:** plan approved 2026-12-30 ("구현을 하라고"); implemented and explored on development seeds 9000–9019; evaluation on 9500–9599 below. Step 3's evaluation ([S3.md](S3.md)) is frozen and is not changed by this step.
+**Status:** plan approved 2026-12-30 ("구현을 하라고"); implemented and explored on development seeds 9000–9019; evaluation run once on 9500–9599: **only M3 passes the task criterion; no new method passes its own second criterion** (below). Step 3's evaluation ([S3.md](S3.md)) is frozen and is not changed by this step.
 
 **Why.** In step 3 the best strategy (`weigh_max_escalate`) passes by dropping a slipping full can and re-grasping at full force. The lift-time torque trigger uses finite-difference joint accelerations. This step tries three published methods on the same task. The user chose them (2026-12-30): two grip controllers and one load estimator. Simulator tuning (noslip, timestep) and vision/language force prediction are out of scope.
 
@@ -105,7 +105,7 @@ Source: the standard generalized-momentum residual (De Luca et al.; Haddadin et 
 - **On development seeds** the empty can's largest lift reading under `early_max_tare` fell from 0.137 kg (step 3, run 13) to 0.052 kg. M_TRIGGER_TARE (0.18 kg) is unchanged.
 
 ## Exploration (development seeds 9000–9019, F_crush 20, setting B; 120 cans of each kind)
-Runs: `runs/2026-12-30_arm_s3_explore_s9000_2` … `_6` (the overrides are in each config's `s3b`). These are tuning numbers, not results.
+Runs: `runs/2026-12-30_arm_s3_explore_s9000`, `_2` … `_6` (the overrides are in each config's `s3b`). These are tuning numbers, not results.
 
 | run | change | empty sorted / crushed | full sorted (first attempt) |
 |---|---|---|---|
@@ -116,7 +116,7 @@ Runs: `runs/2026-12-30_arm_s3_explore_s9000_2` … `_6` (the overrides are in ea
 | _2 | M3 K_O 30 | 1.00 / 0 | 0.96; RMS empty 0.027 vs FD 0.026, full 0.41 vs 0.38 |
 | _2 | ref `early_max_tare` (M fixed) | 0.99 / 0 | 0.99 (0.99) |
 | _2 | ref `weigh_max_escalate` | 0.97 / 0.01 | 0.99 (0.79) |
-| _1 | M1 Δ_th 1.0; M2 k_s 6 (both); M3 K_O 100 | M1 0.94 / 0.05; admit 0.71 / 0.29; base 0.88 / 0.12; M3 1.00 / 0 | M1 0.92; admit 0.92; base 0.91; M3 0.98 |
+| (no suffix) | M1 Δ_th 1.0; M2 k_s 6 (both); M3 K_O 100 | M1 0.94 / 0.05; admit 0.71 / 0.29; base 0.88 / 0.12; M3 1.00 / 0 | M1 0.92; admit 0.92; base 0.91; M3 0.98 |
 | _3 | M1 Δ_th 2.0 | 1.00 / 0 | 0.90 (0.75) |
 | _4 | M1 Δ_th 1.0, δ 2, no detection while placing | 0.99 / 0 | 0.85 (0.83) |
 | _5 | `admit_base` k_s 4.5 | 0.99 / 0 | 0.87 (0.85) |
@@ -138,3 +138,34 @@ Runs: `runs/2026-12-30_arm_s3_explore_s9000_2` … `_6` (the overrides are in ea
 - **M3 `early_max_mo`:** K_O 30 (a gain at which it is an observer, not the finite difference); M_TRIGGER_TARE 0.18 kg.
 - **References re-run unchanged:** fixed_max, fixed_gentle, weigh_max_escalate, early_max_tare (now with the corrected M).
 - **Expectation before the run:** on development seeds no new method reached criterion 1 except M3. M1 and M2 are expected to fail it on full cans at μ ≤ 0.3.
+
+## Evaluation (seeds 9500–9599, run once, 2026-12-30)
+Run: [runs/2026-12-30_arm_s3_eval3b_s9500](../../runs/2026-12-30_arm_s3_eval3b_s9500), code at commit 5df7e44 (frozen before the run). 100 seeds × 6 μ: 600 cans of each kind per cell. No sim instability, no pool reruns; 57 min.
+
+Empty sorted / empty crushed / full sorted (first attempt) / score of 1200:
+
+| strategy | F_crush 10 | F_crush 20 | F_crush 30 |
+|---|---|---|---|
+| fixed_max (ref) | 0 / 1.000 / 1.000 (1.000) / 0 | same | same |
+| fixed_gentle (ref) | 1.000 / 0 / 0.332 (0.330) / 7980 | 1.000 / 0 / 0.775 (0.747) / 10495 | 0.997 / 0 / 0.897 (0.887) / 11055 |
+| weigh_max_escalate (ref, S3 best) | 0.998 / 0 / 0.993 (0.333) / 11925 | 0.993 / 0 / 0.987 (0.792) / 11825 | 0.998 / 0 / 0.960 (0.953) / 11625 |
+| early_max_tare (ref, M now fixed) | 0.995 / 0 / 0.983 (0.828) / 11805 | **0.995 / 0 / 0.988 (0.988) / 11850** | 0.998 / 0 / 0.998 (0.998) / 11970 |
+| **M1 slip_step** | 0.992 / 0 / 0.932 (0.785) / 11310 | 0.987 / 0 / 0.940 (0.940) / 11345 | 0.997 / 0 / 0.968 (0.968) / 11685 |
+| **M2 admit** (paper gains) | 0.980 / 0.017 / 0.908 (0.752) / 10945 | 0.995 / 0 / 0.877 (0.755) / 10850 | 0.997 / 0 / 0.845 (0.770) / 10580 |
+| **M2 admit_base** (k_s 4.5) | 0.893 / 0.102 / 0.863 (0.840) / 9510 | 0.992 / 0 / 0.865 (0.842) / 10715 | 0.998 / 0 / 0.883 (0.877) / 10935 |
+| **M3 early_max_mo** | 0.997 / 0 / 0.988 (0.832) / 11865 | 0.993 / 0 / 0.982 (0.982) / 11775 | 0.995 / 0 / 0.993 (0.993) / 11895 |
+
+**Criteria at F_crush 20:**
+| method | 1. task (≥ 0.95 / ≥ 0.95 / ≤ 0.02) | 2. first attempt ≥ 0.95 | 3. RMS(MO) ≤ RMS(FD), no empty trigger |
+|---|---|---|---|
+| M1 slip_step | **fail**: full 0.940 | **fail**: 0.940 | – |
+| M2 admit | **fail**: full 0.877 | **fail**: 0.755 | – |
+| M2 admit_base | **fail**: full 0.865 | **fail**: 0.842 | – |
+| M3 early_max_mo | **pass**: 0.993 / 0.982 / 0 | – | **fail**: RMS at μ 1.0, empty 0.0280 vs 0.0271 kg, full 0.399 vs 0.365 kg; 0/600 empty triggers |
+
+### Reading (limits included)
+- **M1 holds the full can with about half the force,** but loses some. The mean transport pad force on full cans is 24.4 N, against 45.5 N for the references that close fully. 0.940 of full cans are sorted at F_crush 20, just under the criterion. The losses are in TRANSPORT (35 of 36), mostly at μ ≤ 0.4: a step of 5 N per detection does not catch a can that slides out in one go. No empty can was crushed at any F_crush.
+- **M2 holds the empty can lightest** (6.5 N in transport at F_crush 20; the gentle grip is 15 N). It loses full cans at low μ: 0.63 at μ 0.3. With the tuned k_s 4.5 and baseline subtraction, 10% of empty cans were crushed at F_crush 10. The trade-off found on the development seeds held.
+- **M3 works as a trigger but does not improve the estimate.** The observer passes the task criterion, as the finite-difference trigger does. Its RMS error is slightly worse (lag), and the error is systematic rather than noise. On this simulated sensor (σ 0.10 Nm) the differentiation noise was not the limiting error.
+- **The best result in this step is a reference, after the bug fix.** `early_max_tare`, with the inertia term now in, scores 11850 at F_crush 20 with 0.988 of full cans sorted on the first attempt, and 0.998 at F_crush 30. `weigh_max_escalate` scores 11825, but sorts only 0.792 on the first attempt, because it drops and retries. These two rows were not a criterion of this step: they are reported as they came out, on new seeds.
+- **Scope:** simulation only, idealised 3-axis pad sensor with assumed noise, upright cans, two cans per scene. No claim about real hardware. The published methods were adapted (no fingertip geometry step, rescaled gains, M1's detection stopped while placing); a failure here is a failure of these adaptations in this task, not of the papers.

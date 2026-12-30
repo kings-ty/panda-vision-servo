@@ -1,0 +1,173 @@
+name: arm_s3_eval3b_s9500
+git:
+  commit: 5df7e44b3c8d53822b22640e4eb078d546b6e3a3
+  dirty: false
+mujoco: 3.3.6
+script: scripts/arm_s3_eval.py eval3b
+seeds:
+- 9500
+- 9501
+- 9502
+- 9503
+- 9504
+- 9505
+- 9506
+- 9507
+- 9508
+- 9509
+- 9510
+- 9511
+- 9512
+- 9513
+- 9514
+- 9515
+- 9516
+- 9517
+- 9518
+- 9519
+- 9520
+- 9521
+- 9522
+- 9523
+- 9524
+- 9525
+- 9526
+- 9527
+- 9528
+- 9529
+- 9530
+- 9531
+- 9532
+- 9533
+- 9534
+- 9535
+- 9536
+- 9537
+- 9538
+- 9539
+- 9540
+- 9541
+- 9542
+- 9543
+- 9544
+- 9545
+- 9546
+- 9547
+- 9548
+- 9549
+- 9550
+- 9551
+- 9552
+- 9553
+- 9554
+- 9555
+- 9556
+- 9557
+- 9558
+- 9559
+- 9560
+- 9561
+- 9562
+- 9563
+- 9564
+- 9565
+- 9566
+- 9567
+- 9568
+- 9569
+- 9570
+- 9571
+- 9572
+- 9573
+- 9574
+- 9575
+- 9576
+- 9577
+- 9578
+- 9579
+- 9580
+- 9581
+- 9582
+- 9583
+- 9584
+- 9585
+- 9586
+- 9587
+- 9588
+- 9589
+- 9590
+- 9591
+- 9592
+- 9593
+- 9594
+- 9595
+- 9596
+- 9597
+- 9598
+- 9599
+mus:
+- 1.0
+- 0.7
+- 0.5
+- 0.4
+- 0.3
+- 0.2
+strategies:
+- fixed_max
+- fixed_gentle
+- weigh_max_escalate
+- early_max_tare
+- slip_step
+- admit
+- admit_base
+- early_max_mo
+sensing_candidates:
+- weigh
+- weigh_tactile
+- weigh_max_escalate
+- early_max_tare
+f_crush:
+- 10.0
+- 20.0
+- 30.0
+m_trigger: 0.15
+m_trigger_tare: 0.18
+vec_trigger_N: 2.0
+tactile3_sigma: 0.1
+s3b:
+  SLIP_D_TH: 1.0
+  SLIP_STEP_N: 5.0
+  MO_K: 30.0
+  ADMIT_K_S: 4.5
+  ADMIT_K_I: 3.0
+palm_clearance: 0.003
+avoid_neighbours: true
+gentle_frac: 0.75
+safety: 1.5
+m_crushable: 0.1
+mu_task_min: 0.2
+f_floor: 5.0
+torque_sigma: 0.1
+tactile_sigma: 0.1
+probe:
+  drop_abs_N: 0.2
+  smooth_n: 5
+  w_min_N: 1.0
+  start_mu: 0.15
+  settle_s: 0.2
+  rate_per_W: 2.0
+  regrip_N_s: 300.0
+  lift_frac: 0.3
+mass_cal:
+  scale: 0.9955958638460901
+  offset: -0.0020017966979539283
+score:
+  sorted: 10
+  crushed: -10
+  wrong_bin: -10
+  floor: -5
+  not_moved: 0
+grip: STRONG (docs/arm/S2.md)
+criteria: 'at F_crush 20: best sensing strategy sorted >= 95% per can, empty crushed
+  <= 2%; beats both fixed strategies on score, Wilson CIs of sorted-and-not-crushed
+  not overlapping'
