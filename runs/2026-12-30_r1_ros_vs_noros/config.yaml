@@ -1,0 +1,9 @@
+name: r1_ros_vs_noros
+git:
+  commit: 445fbd44cc5500c3d1ab0d61ae81e3495d0fb307
+  dirty: false
+mujoco: 3.3.6
+script: scripts/r1_compare.py compare
+host: Jetson AGX Xavier, aarch64, container ros:humble + pvs-r1
+ref_rows: 40
+ros_rows: 40

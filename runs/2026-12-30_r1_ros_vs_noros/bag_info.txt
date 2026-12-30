@@ -1,0 +1,14 @@
+
+Files:             bag_0.db3
+Bag size:          3.6 MiB
+Storage id:        sqlite3
+Duration:          21.442545969s
+Start:             Dec 30 2026 18:31:17.398140267 (1798655477.398140267)
+End:               Dec 30 2026 18:31:38.840686236 (1798655498.840686236)
+Messages:          15198
+Topic information: Topic: /joint_states | Type: sensor_msgs/msg/JointState | Count: 4100 | Serialization Format: cdr
+                   Topic: /sim/response | Type: std_msgs/msg/String | Count: 5531 | Serialization Format: cdr
+                   Topic: /sim/request | Type: std_msgs/msg/String | Count: 5531 | Serialization Format: cdr
+                   Topic: /grasp_state | Type: std_msgs/msg/String | Count: 35 | Serialization Format: cdr
+                   Topic: /episode_result | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+

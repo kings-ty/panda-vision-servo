@@ -1,0 +1,62 @@
+{
+  "identical": true,
+  "n_compared": 40,
+  "diffs": [],
+  "ros_summary": {
+    "early_max_tare": {
+      "can_empty": {
+        "sorted": 10,
+        "crushed": 0,
+        "n": 10
+      },
+      "can_full": {
+        "sorted": 10,
+        "crushed": 0,
+        "n": 10
+      }
+    },
+    "fixed_gentle": {
+      "can_empty": {
+        "sorted": 10,
+        "crushed": 0,
+        "n": 10
+      },
+      "can_full": {
+        "sorted": 0,
+        "crushed": 0,
+        "n": 10
+      }
+    }
+  },
+  "ros_calls": 95867,
+  "ros_wall_s": 333.28973541400046,
+  "ref_wall_s": 203.7804800289996,
+  "host": "Jetson AGX Xavier, aarch64, container ros:humble + pvs-r1",
+  "topics": [
+    "/episode_result",
+    "/events/write_split",
+    "/grasp_state",
+    "/joint_states",
+    "/parameter_events",
+    "/rosout",
+    "/sim/request",
+    "/sim/response"
+  ],
+  "bag_info": [
+    "",
+    "Files:             bag_0.db3",
+    "Bag size:          3.6 MiB",
+    "Storage id:        sqlite3",
+    "Duration:          21.442545969s",
+    "Start:             Dec 30 2026 18:31:17.398140267 (1798655477.398140267)",
+    "End:               Dec 30 2026 18:31:38.840686236 (1798655498.840686236)",
+    "Messages:          15198",
+    "Topic information: Topic: /joint_states | Type: sensor_msgs/msg/JointState | Count: 4100 | Serialization Format: cdr",
+    "                   Topic: /sim/response | Type: std_msgs/msg/String | Count: 5531 | Serialization Format: cdr",
+    "                   Topic: /sim/request | Type: std_msgs/msg/String | Count: 5531 | Serialization Format: cdr",
+    "                   Topic: /grasp_state | Type: std_msgs/msg/String | Count: 35 | Serialization Format: cdr",
+    "                   Topic: /episode_result | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr",
+    ""
+  ],
+  "python": "3.10.12"
+}
