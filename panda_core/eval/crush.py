@@ -354,6 +354,21 @@ class SlipMonitor:
             self.rec.update(monitor=why, monitor_state=ctl.state)
 
 
+def install_noise(robot, seed: int):
+    """The S3 sensor noise on a SimRobot, seeded per episode (also used by R1's sim_node)."""
+    robot.torque_noise = TorqueNoise(TORQUE_SIGMA, 0.0, seed=seed)
+    robot.tactile_noise = TactileNoise(TACTILE_SIGMA, seed=seed)
+    rng3 = np.random.default_rng([seed, 0x7A3])
+    cache = {}
+
+    def t3noise(t):
+        if t not in cache:
+            cache.clear()
+            cache[t] = rng3.normal(0.0, TACTILE3_SIGMA, (2, 3))
+        return cache[t]
+    robot.tactile3_noise = t3noise
+
+
 def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float, log: dict):
     """setup(robot, ctl, i) for run_episode; `log[i]` gets what the strategy saw and chose."""
     kp = STRONG.kp
@@ -365,16 +380,7 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
     def setup(robot, ctl, i):
         can = scene.cans[i]
         if robot.torque_noise is None:
-            robot.torque_noise = TorqueNoise(TORQUE_SIGMA, 0.0, seed=seed)
-            robot.tactile_noise = TactileNoise(TACTILE_SIGMA, seed=seed)
-            rng3 = np.random.default_rng([seed, 0x7A3])
-            cache = {}
-            def t3noise(t):
-                if t not in cache:
-                    cache.clear()
-                    cache[t] = rng3.normal(0.0, TACTILE3_SIGMA, (2, 3))
-                return cache[t]
-            robot.tactile3_noise = t3noise
+            install_noise(robot, seed)
         rec = log.setdefault(i, {})
         if strategy == "llm":        # L1 (docs/track-c/L1.md): the policy is attached from outside
             LLM_ATTACH(robot, ctl, can, task, kp, rec)
