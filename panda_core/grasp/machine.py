@@ -79,6 +79,15 @@ class PoseGrasp:
         # follows the lift check, then a REGRIP hold and the lift check again
         self.probe = None
         self.regrip_s = 0.3
+        # ARM step 3: if set, a new after_lift grip is reached in a hold of this length (ramped),
+        # then a settle, before the transport starts; None = ramped along the transport (A4, B1)
+        self.tighten_s = None
+        # ARM step 3 round 2: lift_trigger(ctl) -> grip target or None, asked every LIFT tick; a
+        # target stops the lift, ramps the grip to it in place (tighten_s, else 0.5 s), settles and
+        # lifts again with it. grip_override, if set, replaces the segment's grip until RELEASE.
+        self.lift_trigger = None
+        self.grip_override = None
+        self._triggered = False
         self._probed = False
         self.ik = ArmIK(robot.model)
         self.place_xy = self.ik.fk(self.cfg.place_joints)[0][:2]
@@ -132,6 +141,8 @@ class PoseGrasp:
             q = r.q
         self._grasp_p, self._grasp_R, self._sols = p, R, sols
         self._probed = False
+        self._triggered = False
+        self.grip_override = None
         if self.probe is not None:
             self.probe.reset()
         self._move("TO_ABOVE", sols["above"], c.open, c.v_far)
@@ -167,6 +178,9 @@ class PoseGrasp:
         if self.after_lift is not None:
             grip = float(self.after_lift(self))
             self._event("transport_grip", grip=grip)
+            if self.tighten_s:
+                self._hold("TIGHTEN", grip, self.tighten_s)
+                self._hold("TIGHTEN_SETTLE", grip, c.settle_s)
         self._move("TRANSPORT", sols["above_place"], grip, c.v_far)
         self._move("PLACE", sols["place"], grip, c.v_near)
         if c.place_mode == "contact":
@@ -252,6 +266,8 @@ class PoseGrasp:
         q, g = self._seg.at(self.robot.time - self._t0)
         if self.state == "PROBE":
             g = self.probe.grip(self)
+        if self.grip_override is not None and self.state in ("TRANSPORT", "PLACE", "PLACE_GUARDED"):
+            g = self.grip_override
         self.robot.command(q, g)
         self.robot.tick()
         if self.state == "PLACE_GUARDED":
@@ -270,6 +286,20 @@ class PoseGrasp:
                                                      self.cfg.open, self.cfg.open, self.cfg.t_min))
                 self._seg = Segment(held, held, g, g, 0.0, 0.0)
                 self._t0 = self.robot.time
+        if self.state == "LIFT" and self.lift_trigger is not None and not self._triggered:
+            g_new = self.lift_trigger(self)
+            if g_new is not None:
+                self._triggered = True
+                self._event("lift_trigger", grip=float(g_new), finger_m=self.robot.finger())
+                self.cfg.closed = float(g_new)
+                held = self.robot.q()
+                self._seg, self._t0 = Segment(held, held, g, g, 0.0, 0.0), self.robot.time
+                self._queue = []
+                self._hold("TRIGGER_TIGHTEN", g_new, self.tighten_s or 0.5)
+                self._hold("TRIGGER_SETTLE", g_new, self.cfg.settle_s)
+                self._move("LIFT", self._sols["lift"], g_new, self.cfg.v_near)
+                self._hold("LIFT_SETTLE", g_new, self.cfg.settle_s)
+                self._queue.append(("CHECK_LIFT", None))
         if self.state == "PROBE" and self.probe.done:
             self._event("probe", reason=self.probe.reason, mu_hat=self.probe.mu_hat)
             self._seg, self._t0 = Segment(q, q, g, g, 0.0, 0.0), self.robot.time

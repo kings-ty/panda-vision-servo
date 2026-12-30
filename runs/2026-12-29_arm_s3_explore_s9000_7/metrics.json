@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "fixed_max|20": {
+      "empty_sorted": 0.0,
+      "empty_crushed": 1.0,
+      "full_sorted": 0.9916666666666667,
+      "score": -15,
+      "ok": 119,
+      "n": 240,
+      "ok_ci": [
+        0.43314267661105676,
+        0.5586552774706094
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 20,
+        "0.3": 20,
+        "0.2": 19
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 45.50066353626586,
+      "full_tilted": 3,
+      "empty_triggered": 0,
+      "full_lost_state": {
+        "PLACE@a0": 1
+      }
+    },
+    "oracle|20": {
+      "empty_sorted": 0.95,
+      "empty_crushed": 0.041666666666666664,
+      "full_sorted": 0.775,
+      "score": 1880,
+      "ok": 207,
+      "n": 240,
+      "ok_ci": [
+        0.8131885436096845,
+        0.9003894512853622
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 14,
+        "0.4": 13,
+        "0.3": 12,
+        "0.2": 14
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 12.62084888690384,
+      "full_tilted": 70,
+      "empty_triggered": 0,
+      "full_lost_state": {
+        "none": 24,
+        "PLACE@a0": 3
+      }
+    },
+    "weigh_max_escalate|20": {
+      "empty_sorted": 0.9333333333333333,
+      "empty_crushed": 0.06666666666666667,
+      "full_sorted": 0.9916666666666667,
+      "score": 2225,
+      "ok": 231,
+      "n": 240,
+      "ok_ci": [
+        0.9302790143401098,
+        0.9801480825949496
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 20,
+        "0.3": 19,
+        "0.2": 20
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 45.490605873705036,
+      "full_tilted": 8,
+      "empty_triggered": 0,
+      "full_lost_state": {
+        "none": 1
+      }
+    }
+  },
+  "criteria": null,
+  "wall_s": 94.08437674999004,
+  "pool_reruns": [],
+  "pool_incidents": []
+}

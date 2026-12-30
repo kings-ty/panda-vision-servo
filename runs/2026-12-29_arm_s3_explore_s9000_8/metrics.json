@@ -1,0 +1,202 @@
+{
+  "summary": {
+    "fixed_max|20": {
+      "empty_sorted": 0.0,
+      "empty_crushed": 1.0,
+      "full_sorted": 0.9416666666666667,
+      "score": -105,
+      "ok": 113,
+      "n": 240,
+      "ok_ci": [
+        0.4086395764916525,
+        0.5339461020800103
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 20,
+        "0.3": 19,
+        "0.2": 14
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 45.36051297199655,
+      "full_tilted": 14,
+      "empty_triggered": 0,
+      "full_lost_state": {
+        "TRANSPORT@a0": 7
+      }
+    },
+    "oracle|20": {
+      "empty_sorted": 1.0,
+      "empty_crushed": 0.0,
+      "full_sorted": 0.7333333333333333,
+      "score": 1920,
+      "ok": 208,
+      "n": 240,
+      "ok_ci": [
+        0.8178332153308512,
+        0.9039468254825294
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 13,
+        "0.4": 17,
+        "0.3": 10,
+        "0.2": 8
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 12.542194550983703,
+      "full_tilted": 63,
+      "empty_triggered": 0,
+      "full_lost_state": {
+        "TRANSPORT@a0": 28,
+        "LIFT@a0": 4
+      }
+    },
+    "weigh_max_escalate|20": {
+      "empty_sorted": 0.9916666666666667,
+      "empty_crushed": 0.0,
+      "full_sorted": 0.975,
+      "score": 2340,
+      "ok": 236,
+      "n": 240,
+      "ok_ci": [
+        0.9579371621145085,
+        0.9935001644122201
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 20,
+        "0.3": 18,
+        "0.2": 19
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 45.418229348002875,
+      "full_tilted": 10,
+      "empty_triggered": 0,
+      "full_lost_state": {
+        "LIFT@a0": 3
+      }
+    },
+    "oracle_dyn|20": {
+      "empty_sorted": 1.0,
+      "empty_crushed": 0.0,
+      "full_sorted": 0.725,
+      "score": 1905,
+      "ok": 207,
+      "n": 240,
+      "ok_ci": [
+        0.8131885436096845,
+        0.9003894512853622
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 11,
+        "0.4": 15,
+        "0.3": 10,
+        "0.2": 11
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 14.46679006343819,
+      "full_tilted": 60,
+      "empty_triggered": 0,
+      "full_lost_state": {
+        "TRANSPORT@a0": 24,
+        "LIFT@a0": 8,
+        "LIFT_SETTLE@a0": 1
+      }
+    },
+    "early_max|20": {
+      "empty_sorted": 0.8166666666666667,
+      "empty_crushed": 0.16666666666666666,
+      "full_sorted": 0.95,
+      "score": 1880,
+      "ok": 212,
+      "n": 240,
+      "ok_ci": [
+        0.8365502797014834,
+        0.9180379447852325
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 20,
+        "0.3": 19,
+        "0.2": 15
+      },
+      "unstable": 0,
+      "full_f_transport_mean_N": 45.44607832028259,
+      "full_tilted": 9,
+      "empty_triggered": 20,
+      "full_lost_state": {
+        "TRANSPORT@a0": 6
+      }
+    },
+    "early_shear|20": {
+      "empty_sorted": 0.6666666666666666,
+      "empty_crushed": 0.325,
+      "full_sorted": 0.925,
+      "score": 1470,
+      "ok": 191,
+      "n": 240,
+      "ok_ci": [
+        0.7403636423953006,
+        0.8419816178064039
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 20,
+        "0.3": 19,
+        "0.2": 12
+      },
+      "unstable": 1,
+      "full_f_transport_mean_N": 45.42349353153963,
+      "full_tilted": 13,
+      "empty_triggered": 39,
+      "full_lost_state": {
+        "TRANSPORT@a0": 8,
+        "none": 1
+      }
+    },
+    "early_tactile|20": {
+      "empty_sorted": 0.6666666666666666,
+      "empty_crushed": 0.325,
+      "full_sorted": 0.925,
+      "score": 1470,
+      "ok": 191,
+      "n": 240,
+      "ok_ci": [
+        0.7403636423953006,
+        0.8419816178064039
+      ],
+      "full_sorted_by_mu": {
+        "1.0": 20,
+        "0.7": 20,
+        "0.5": 20,
+        "0.4": 20,
+        "0.3": 19,
+        "0.2": 12
+      },
+      "unstable": 1,
+      "full_f_transport_mean_N": 44.843168753974105,
+      "full_tilted": 13,
+      "empty_triggered": 39,
+      "full_lost_state": {
+        "TRANSPORT@a0": 8,
+        "none": 1
+      }
+    }
+  },
+  "criteria": null,
+  "wall_s": 190.1952041249897,
+  "pool_reruns": [],
+  "pool_incidents": []
+}

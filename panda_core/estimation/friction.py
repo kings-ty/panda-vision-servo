@@ -54,6 +54,8 @@ class SlipProbe:
                                  # contacts chatter once a light object slides; the mean shear hides it)
     regrip_N_s: float = None     # stage 3b: after the probe, raise the squeeze back to f0 at this
                                  # rate instead of one step (the step threw objects out of the hand)
+    f_hold_N: float = None       # ARM step 3: the squeeze commanded before the probe, N; None = the
+                                 # target fully closed, f0 = kp * finger (B1)
 
     def __post_init__(self):
         self.reset()
@@ -81,7 +83,7 @@ class SlipProbe:
         fn, ft = float(tac[:, 0].sum()), float(tac[:, 1].sum())
         if self.t0 is None:
             self.t0 = t
-            self.f0 = self.kp * finger                 # squeeze with the target fully closed
+            self.f0 = self.kp * finger if self.f_hold_N is None else self.f_hold_N   # B1: target fully closed
             if self.w_min_N > 0 and self.weight_N is not None:
                 w = self.weight_N()
                 if w is None or w < self.w_min_N:      # too light to resolve against the noise
