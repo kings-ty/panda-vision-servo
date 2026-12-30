@@ -98,3 +98,21 @@ def test_moving_regression_reduces_to_static_when_still(scene):
 def test_tare_hold_off_by_default():
     from panda_core.grasp import GraspConfig
     assert GraspConfig().tare_s == 0.0
+
+
+def test_mass_matrix_matches_the_simulator(scene):
+    # regression (ARM step 3b, 2026-12-30): mass_matrix returned zeros under MuJoCo 3.3 (mj_crb
+    # no longer fills qM), so every inertia compensation was 0
+    import mujoco
+    import numpy as np
+
+    from panda_core.control.ik import ArmIK
+    from panda_core.estimation import mass_matrix
+    m, d = scene.model, scene.data
+    ik = ArmIK(m)
+    q = d.qpos[ik.qadr].copy()
+    mujoco.mj_forward(m, d)
+    full = np.zeros((m.nv, m.nv))
+    mujoco.mj_fullM(m, full, d.qM)
+    assert np.abs(mass_matrix(ik, q) - full[np.ix_(ik.dof, ik.dof)]).max() < 1e-3
+    assert np.all(np.diag(mass_matrix(ik, q)) > 0.1)

@@ -18,9 +18,10 @@ import numpy as np
 
 from ..control import plan_segment
 from ..estimation import MassProbe, TorqueNoise
-from ..estimation.mass import mass_matrix, tcp_weight_regressor
+from ..estimation.mass import MomentumObserver, mass_matrix, tcp_weight_regressor
 from ..sim.robot import CONTROL_DT
 from ..estimation.friction import SlipProbe, TactileNoise
+from .grip_ctrl import AdmitGrip, SlipStep
 from .sort import STRONG, run_episode
 
 G = 9.81
@@ -41,6 +42,12 @@ ROUND2 = ("oracle_dyn", "early_max", "early_shear", "early_fused", "early_tactil
 # round 2b (S3.md): A = torque trigger tared in the empty-hand TARE hold above the can (before any
 # palm contact); B = trigger on the upward pad force of a 3-axis pad sensor (robot.tactile3)
 ROUND2B = ("early_max_tare", "early_vec")
+# step 3b (docs/arm/S3b.md): M1 slip_step, M2 admit (admit_base: with baseline subtraction), M3 early_max_mo
+ROUND3 = ("slip_step", "admit", "admit_base", "admit_up", "early_max_mo")
+SLIP_D_TH = 0.5             # N: M1 slip threshold, change of a pad's tangential magnitude per 20 ms
+SLIP_STEP_N = 5.0           # N: M1 grip force step per detection
+MO_K = 30.0                 # 1/s: M3 observer gain
+MO_RMS_SKIP_S = 0.1         # s: M3 criterion, RMS over LIFT after its first 0.1 s
 TARE_HOLD_S = 0.5           # s: A's empty-hand hold above the can (B1's TARE)
 VEC_TRIGGER_N = 2.0         # N: B: rise of the summed upward pad force over its SETTLE tare.
 # With palm contact the palm keeps pushing on the held can, so the pads carry weight + palm push:
@@ -185,15 +192,32 @@ class LiftLoad:
     LIFT, the load on the hand from the torque change, and the largest pad shear/normal ratio.
     `trigger(ctl)` is a PoseGrasp.lift_trigger: fully closed (0.0) once the load passes M_TRIGGER."""
 
-    def __init__(self, rec: dict, on_trigger=None, mode: str = "torque", tare_state: str = "SETTLE"):
-        # mode: "torque", "shear", "fused", "vec"; tare_state: where the torque tare is taken
+    def __init__(self, rec: dict, on_trigger=None, mode: str = "torque", tare_state: str = "SETTLE",
+                 log_mass: float | None = None):
+        # mode: "torque", "shear", "fused", "vec", "mo" (step 3b: momentum observer, tare in TARE);
+        # tare_state: where the torque tare is taken. log_mass: the true can mass, used only to log
+        # the load-estimate error (S3b.md criterion 3), never by the controller
         self.rec, self.on_trigger, self.mode, self.tare_state = rec, on_trigger, mode, tare_state
+        self.log_mass, self.obs = log_mass, None
         self.reset()
 
     def reset(self):
         self.tare, self.loads, self.ratios, self.mu_lb, self.m_peak, self.sh_peak = [], [], [], None, 0.0, 0.0
         self.qs, self.shears, self.shear_tare = [], [], []
         self.ups, self.up_tare, self.up_peak = [], [], 0.0
+        self.loads_mo, self.series, self.t_lift0, self.obs_on = [], [], None, False
+
+    def _obs_step(self, ctl):
+        r = ctl.robot
+        if self.obs is None:
+            self.obs = MomentumObserver(ctl.ik, MO_K, CONTROL_DT)
+        if not self.obs_on:
+            if not self.tare:
+                return
+            self.obs.reset(r.q(), np.mean(self.tare, 0))
+            self.obs_on = True
+            return
+        self.obs.update(r.q(), r.external_torque())
 
     def __call__(self, ctl):
         r = ctl.robot
@@ -203,6 +227,8 @@ class LiftLoad:
             return
         if ctl.state == self.tare_state and r.time - ctl._t0 >= ctl._seg.duration - TARE_S:
             self.tare.append(r.external_torque())
+        if self.mode == "mo" and ctl.state in ("DESCEND", "CLOSE", "SETTLE"):
+            self._obs_step(ctl)
         if ctl.state == "SETTLE" and r.time - ctl._t0 >= ctl.cfg.settle_s - TARE_S:
             self.shear_tare.append(float(r.tactile()[:, 1].sum()))
             if self.mode == "vec":
@@ -235,8 +261,30 @@ class LiftLoad:
         self.loads.append(float(reg @ dtau / (reg @ reg)))
         return float(np.mean(self.loads[-TRIGGER_N:])) if len(self.loads) >= TRIGGER_N else None
 
+    def load_mo(self, ctl) -> float | None:
+        self._obs_step(ctl)                           # in LIFT the observer steps here, on this tick's q
+        if not self.obs_on:
+            return None
+        reg = tcp_weight_regressor(ctl.ik, ctl.robot.q())
+        self.loads_mo.append(float(reg @ self.obs.r / (reg @ reg)))
+        return float(np.mean(self.loads_mo[-TRIGGER_N:])) if len(self.loads_mo) >= TRIGGER_N else None
+
+    def rms(self) -> dict:
+        """Load-estimate RMS error against the true mass over LIFT (after MO_RMS_SKIP_S), both ways."""
+        s = [(fd, mo) for t, fd, mo in self.series if t >= MO_RMS_SKIP_S and fd is not None and mo is not None]
+        if not s or self.log_mass is None:
+            return dict(rms_fd=None, rms_mo=None, rms_n=len(s))
+        a = np.array(s) - self.log_mass
+        return dict(rms_fd=float(np.sqrt(np.mean(a[:, 0] ** 2))), rms_mo=float(np.sqrt(np.mean(a[:, 1] ** 2))),
+                    rms_n=len(s))
+
     def trigger(self, ctl):
         m = self.load(ctl)
+        if self.mode == "mo":
+            if self.t_lift0 is None:
+                self.t_lift0 = ctl._t0
+            m_fd, m = m, self.load_mo(ctl)
+            self.series.append((ctl.robot.time - self.t_lift0, m_fd, m))
         if m is not None:
             self.m_peak = max(self.m_peak, m)
         sh = float(np.mean(self.shears[-TRIGGER_N:]) - np.mean(self.shear_tare)) \
@@ -343,6 +391,22 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
                 ctl.after_lift = after_lift_oracle
                 ctl.tighten_s = TIGHTEN_S
             return
+        if strategy in ("slip_step", "admit", "admit_base", "admit_up"):
+            # step 3b: close gently, then a feedback grip controller from the lift (M1) or from
+            # contact (M2) to the end of placing; a retry after a lost can closes fully, as early*
+            ctl.cfg.closed = close_at(task.f_gentle)
+            rec.update(f_first=task.f_gentle)
+            if strategy == "slip_step":
+                ctl.grip_controller = SlipStep(rec, task.f_gentle, kp, SLIP_D_TH, SLIP_STEP_N)
+            else:
+                ctl.grip_controller = AdmitGrip(rec, kp, baseline=strategy == "admit_base",
+                                                ratchet=strategy == "admit_up")
+            def escalate3(c):
+                if c.attempt > 0 and not rec.get("escalated"):
+                    c.cfg.closed, c.cfg.empty_finger = 0.0, 0.010
+                    rec["escalated"] = True
+            ctl.tick_hooks.append(escalate3)
+            return
         # weigh, weigh_tactile: close gently, weigh in the lift hold, then choose
         ctl.cfg.closed = close_at(task.f_gentle)
         mprobe = MassProbe(**MASS_CAL)
@@ -351,9 +415,11 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
         lift = None
         if strategy.startswith("early"):
             mode = {"early_max": "torque", "early_max_tare": "torque", "early_shear": "shear",
-                    "early_vec": "vec"}.get(strategy, "fused")
-            lift = LiftLoad(rec, mode=mode, tare_state="TARE" if strategy == "early_max_tare" else "SETTLE")
-            if strategy == "early_max_tare":
+                    "early_vec": "vec", "early_max_mo": "mo"}.get(strategy, "fused")
+            tared = strategy in ("early_max_tare", "early_max_mo")
+            lift = LiftLoad(rec, mode=mode, tare_state="TARE" if tared else "SETTLE",
+                            log_mass=can.mass if strategy == "early_max_mo" else None)
+            if tared:
                 ctl.cfg.tare_s = TARE_HOLD_S
             ctl.tick_hooks.append(lift)
             ctl.lift_trigger = lift.trigger
@@ -383,6 +449,8 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
             if lift is not None:
                 rec.update(m_lift_peak=lift.m_peak, shear_lift_peak=lift.sh_peak, up_lift_peak=lift.up_peak,
                            mu_lb=lift.mu_lb)
+                if lift.mode == "mo" and c.attempt == 0:
+                    rec.update(lift.rms())
             crushable = m_hat is not None and m_hat < M_CRUSHABLE and not rec.get("triggered")
             if strategy == "early_tactile" and m_hat is not None and not crushable:
                 a = transport_a_max(c)

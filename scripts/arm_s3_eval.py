@@ -60,7 +60,7 @@ def main():
     ap.add_argument("--f-crush", default=None, help="explore only: comma-separated F_crush subset")
     a = ap.parse_args()
     from panda_core.eval import crush
-    strategies = list(crush.STRATEGIES) + list(crush.CANDIDATES + crush.ROUND2 + crush.ROUND2B if a.cmd == "explore" else crush.EVAL_EXTRA + crush.EVAL_REPORT_ONLY)
+    strategies = list(crush.STRATEGIES) + list(crush.CANDIDATES + crush.ROUND2 + crush.ROUND2B + crush.ROUND3 if a.cmd == "explore" else crush.EVAL_EXTRA + crush.EVAL_REPORT_ONLY)
     if a.cmd == "eval":            # the approved setup; explore flags do not apply
         a.avoid, a.clearance = crush.EVAL_AVOID, crush.EVAL_CLEARANCE
     if a.only:
@@ -115,6 +115,12 @@ def main():
                 full_f_transport_mean_N=_mean([r.get("ev_f_transport_mean_N") for r in f]),
                 full_tilted=sum(float(r.get("ev_tilt_max_deg") or 0) > crush.TILT_DEG for r in f),
                 empty_triggered=sum(bool(r.get("triggered")) for r in e),
+                empty_m_peak_max=max([float(r["m_lift_peak"]) for r in e if r.get("m_lift_peak") not in (None, "")], default=None),
+                full_m_peak_min=min([float(r["m_lift_peak"]) for r in f if r.get("m_lift_peak") not in (None, "")], default=None),
+                full_first=sum(r["outcome_s3"] == "sorted" and int(r["attempts"]) == 1 for r in f) / len(f),
+                empty_f_transport_mean_N=_mean([r.get("ev_f_transport_mean_N") for r in e]),
+                rms_fd_mu1={c: _mean([r.get("rms_fd") for r in rs if r["can"] == c and r["mu"] == 1.0]) for c in ("can_empty", "can_full")},
+                rms_mo_mu1={c: _mean([r.get("rms_mo") for r in rs if r["can"] == c and r["mu"] == 1.0]) for c in ("can_empty", "can_full")},
                 full_lost_state=_count([r.get("ev_lost_state", "") for r in f if r["outcome_s3"] != "sorted"]))
     crit = None
     if a.cmd == "eval":
@@ -133,7 +139,8 @@ def main():
     for k, v in summary.items():
         print(f"  {k:22s} E {v['empty_sorted']:.2f} crushed {v['empty_crushed']:.2f} | F {v['full_sorted']:.2f} "
               f"{v['full_sorted_by_mu']} | score {v['score']} ok {v['ok']}/{v['n']} unst {v['unstable']} "
-              f"tiltF {v['full_tilted']} Ftr {v['full_f_transport_mean_N'] or 0:.1f} trigE {v['empty_triggered']} lost {v['full_lost_state']}")
+              f"tiltF {v['full_tilted']} Ftr {v['full_f_transport_mean_N'] or 0:.1f} trigE {v['empty_triggered']} lost {v['full_lost_state']} "
+              f"first {v['full_first']:.2f} FtrE {v['empty_f_transport_mean_N'] or 0:.1f} rmsFD {v['rms_fd_mu1']} rmsMO {v['rms_mo_mu1']} mE {v['empty_m_peak_max']} mF {v['full_m_peak_min']}")
     if crit:
         print("criteria", crit)
 
