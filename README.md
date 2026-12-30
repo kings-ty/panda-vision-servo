@@ -9,7 +9,15 @@ evaluation harness. The original servo is kept as the baseline.
 **Simulation only.** Every number below comes from a committed run in `runs/`. No sim-to-real
 claim is made.
 
+**Full write-up:** [technical report](docs/REPORT.md) ([PDF](docs/REPORT.pdf)): vision, then touch and joint torque, then an LLM as the grip policy.
+
 ## Demo
+
+**LLM as the grip-force policy (L1).** gpt-6.3-astra decides how hard to squeeze two cans that look identical. On the crush-limit task at μ 0.2 it told them apart every time, but crushed 14 of 100 empty cans; the engineered rule crushed none ([L1](docs/track-c/L1.md)).
+
+<a href="docs/media/l1_astra_full.mp4"><img src="docs/media/l1_astra_preview.gif" width="320" alt="L1 preview"></a>
+
+**A4: pose-based grasp against the original servo.**
 
 [![A4 demo](docs/media/a4_demo_preview.gif)](docs/media/a4_demo.mp4)
 

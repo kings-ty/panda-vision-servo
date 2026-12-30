@@ -1,0 +1,238 @@
+{
+  "summary": {
+    "early_max_tare": {
+      "n_empty": 20,
+      "n_full": 20,
+      "empty_sorted": 20,
+      "empty_crushed": 0,
+      "full_sorted": 20,
+      "full_first": 20,
+      "empty_sorted_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "full_sorted_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "full_first_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "score": 400,
+      "by_mu": {
+        "0.3": {
+          "empty": 10,
+          "full": 10
+        },
+        "0.7": {
+          "empty": 10,
+          "full": 10
+        }
+      },
+      "outcomes": {
+        "sorted": 40,
+        "crushed": 0,
+        "floor": 0,
+        "not_moved": 0,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 20.61000000000179
+    },
+    "weigh_max_escalate": {
+      "n_empty": 20,
+      "n_full": 20,
+      "empty_sorted": 20,
+      "empty_crushed": 0,
+      "full_sorted": 20,
+      "full_first": 18,
+      "empty_sorted_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "full_sorted_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "full_first_ci": [
+        0.6989617935882066,
+        0.9721341060158468
+      ],
+      "score": 400,
+      "by_mu": {
+        "0.3": {
+          "empty": 10,
+          "full": 10
+        },
+        "0.7": {
+          "empty": 10,
+          "full": 10
+        }
+      },
+      "outcomes": {
+        "sorted": 40,
+        "crushed": 0,
+        "floor": 0,
+        "not_moved": 0,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 19.420000000000044
+    },
+    "fixed_max": {
+      "n_empty": 20,
+      "n_full": 20,
+      "empty_sorted": 0,
+      "empty_crushed": 20,
+      "full_sorted": 20,
+      "full_first": 20,
+      "empty_sorted_ci": [
+        -1.3877787807814457e-17,
+        0.16113012549493322
+      ],
+      "full_sorted_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "full_first_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "score": 0,
+      "by_mu": {
+        "0.3": {
+          "empty": 0,
+          "full": 10
+        },
+        "0.7": {
+          "empty": 0,
+          "full": 10
+        }
+      },
+      "outcomes": {
+        "sorted": 20,
+        "crushed": 20,
+        "floor": 0,
+        "not_moved": 0,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 18.490000000000784
+    },
+    "fixed_gentle": {
+      "n_empty": 20,
+      "n_full": 20,
+      "empty_sorted": 20,
+      "empty_crushed": 0,
+      "full_sorted": 18,
+      "full_first": 16,
+      "empty_sorted_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "full_sorted_ci": [
+        0.6989617935882066,
+        0.9721341060158468
+      ],
+      "full_first_ci": [
+        0.5839782779742401,
+        0.9193436467288
+      ],
+      "score": 370,
+      "by_mu": {
+        "0.3": {
+          "empty": 10,
+          "full": 8
+        },
+        "0.7": {
+          "empty": 10,
+          "full": 10
+        }
+      },
+      "outcomes": {
+        "sorted": 38,
+        "crushed": 0,
+        "floor": 2,
+        "not_moved": 0,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 18.425000000000722
+    },
+    "slip_step": {
+      "n_empty": 20,
+      "n_full": 20,
+      "empty_sorted": 20,
+      "empty_crushed": 0,
+      "full_sorted": 20,
+      "full_first": 20,
+      "empty_sorted_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "full_sorted_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "full_first_ci": [
+        0.8388698745050667,
+        1.0
+      ],
+      "score": 400,
+      "by_mu": {
+        "0.3": {
+          "empty": 10,
+          "full": 10
+        },
+        "0.7": {
+          "empty": 10,
+          "full": 10
+        }
+      },
+      "outcomes": {
+        "sorted": 40,
+        "crushed": 0,
+        "floor": 0,
+        "not_moved": 0,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 18.31000000000054
+    },
+    "admit": {
+      "n_empty": 20,
+      "n_full": 20,
+      "empty_sorted": 19,
+      "empty_crushed": 0,
+      "full_sorted": 15,
+      "full_first": 15,
+      "empty_sorted_ci": [
+        0.7638641064874331,
+        0.9911187805671268
+      ],
+      "full_sorted_ci": [
+        0.5312949900419365,
+        0.888139947210597
+      ],
+      "full_first_ci": [
+        0.5312949900419365,
+        0.888139947210597
+      ],
+      "score": 310,
+      "by_mu": {
+        "0.3": {
+          "empty": 9,
+          "full": 5
+        },
+        "0.7": {
+          "empty": 10,
+          "full": 10
+        }
+      },
+      "outcomes": {
+        "sorted": 34,
+        "crushed": 0,
+        "floor": 6,
+        "not_moved": 0,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 18.490000000001324
+    }
+  }
+}

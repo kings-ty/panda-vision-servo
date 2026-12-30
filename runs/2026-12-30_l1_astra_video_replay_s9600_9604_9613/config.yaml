@@ -1,0 +1,32 @@
+name: l1_astra_replay
+git:
+  commit: 52ffbcb1074244cf2816d0ced2464c9d0b718640
+  dirty: true
+mujoco: 3.3.6
+script: scripts/l1_astra.py l1_astra_replay
+episodes:
+- - 9600
+  - 0.2
+- - 9604
+  - 0.2
+- - 9613
+  - 0.2
+f_crush: 20.0
+model: gpt-6.3-astra
+effort: low
+max_output_tokens: 2000
+prices_usd_per_M:
+- 8.0
+- 0.4
+- 40.0
+cost_cap_usd: 5.0
+ramp_s: 0.5
+lift_pause_m: 0.01
+max_t_per_can: 240.0
+clearance: 0.003
+avoid: true
+obs: full
+moving: false
+f_close: 15.0
+client: cache only
+replay_of: /private/tmp/claude-501/s/545648251432/scratchpad/vref

@@ -1,0 +1,284 @@
+{
+  "summary": {
+    "early_max_tare": {
+      "n_empty": 100,
+      "n_full": 100,
+      "empty_sorted": 98,
+      "empty_crushed": 0,
+      "full_sorted": 88,
+      "full_first": 88,
+      "empty_sorted_ci": [
+        0.9299868370580063,
+        0.9944981477650318
+      ],
+      "full_sorted_ci": [
+        0.8018773199709163,
+        0.9300066263473222
+      ],
+      "full_first_ci": [
+        0.8018773199709163,
+        0.9300066263473222
+      ],
+      "score": 1790,
+      "by_mu": {
+        "0.2": {
+          "empty": 98,
+          "full": 88
+        }
+      },
+      "outcomes": {
+        "sorted": 186,
+        "crushed": 0,
+        "floor": 14,
+        "not_moved": 0,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 19.880000000001314
+    },
+    "weigh": {
+      "n_empty": 100,
+      "n_full": 100,
+      "empty_sorted": 100,
+      "empty_crushed": 0,
+      "full_sorted": 0,
+      "full_first": 0,
+      "empty_sorted_ci": [
+        0.9630051925239981,
+        0.9999999999999999
+      ],
+      "full_sorted_ci": [
+        0.0,
+        0.03699480747600191
+      ],
+      "full_first_ci": [
+        0.0,
+        0.03699480747600191
+      ],
+      "score": 1000,
+      "by_mu": {
+        "0.2": {
+          "empty": 100,
+          "full": 0
+        }
+      },
+      "outcomes": {
+        "sorted": 100,
+        "crushed": 0,
+        "floor": 0,
+        "not_moved": 100,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 20.015000000001184
+    },
+    "weigh_max_escalate": {
+      "n_empty": 100,
+      "n_full": 100,
+      "empty_sorted": 98,
+      "empty_crushed": 0,
+      "full_sorted": 98,
+      "full_first": 0,
+      "empty_sorted_ci": [
+        0.9299868370580063,
+        0.9944981477650318
+      ],
+      "full_sorted_ci": [
+        0.9299868370580063,
+        0.9944981477650318
+      ],
+      "full_first_ci": [
+        0.0,
+        0.03699480747600191
+      ],
+      "score": 1935,
+      "by_mu": {
+        "0.2": {
+          "empty": 98,
+          "full": 98
+        }
+      },
+      "outcomes": {
+        "sorted": 196,
+        "crushed": 0,
+        "floor": 3,
+        "not_moved": 0,
+        "wrong_bin": 1
+      },
+      "sim_time_per_can_s": 23.51000000000325
+    },
+    "fixed_20": {
+      "n_empty": 100,
+      "n_full": 100,
+      "empty_sorted": 86,
+      "empty_crushed": 14,
+      "full_sorted": 8,
+      "full_first": 6,
+      "empty_sorted_ci": [
+        0.7786263961619276,
+        0.914737342455351
+      ],
+      "full_sorted_ci": [
+        0.04109296948581091,
+        0.14998266879403072
+      ],
+      "full_first_ci": [
+        0.02778574526665662,
+        0.12476968531222507
+      ],
+      "score": 415,
+      "by_mu": {
+        "0.2": {
+          "empty": 86,
+          "full": 8
+        }
+      },
+      "outcomes": {
+        "sorted": 94,
+        "crushed": 14,
+        "floor": 77,
+        "not_moved": 15,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 18.475000000000232
+    },
+    "fixed_gentle": {
+      "n_empty": 100,
+      "n_full": 100,
+      "empty_sorted": 100,
+      "empty_crushed": 0,
+      "full_sorted": 0,
+      "full_first": 0,
+      "empty_sorted_ci": [
+        0.9630051925239981,
+        0.9999999999999999
+      ],
+      "full_sorted_ci": [
+        0.0,
+        0.03699480747600191
+      ],
+      "full_first_ci": [
+        0.0,
+        0.03699480747600191
+      ],
+      "score": 1000,
+      "by_mu": {
+        "0.2": {
+          "empty": 100,
+          "full": 0
+        }
+      },
+      "outcomes": {
+        "sorted": 100,
+        "crushed": 0,
+        "floor": 0,
+        "not_moved": 100,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 19.53000000000082
+    },
+    "fixed_max": {
+      "n_empty": 100,
+      "n_full": 100,
+      "empty_sorted": 0,
+      "empty_crushed": 100,
+      "full_sorted": 100,
+      "full_first": 100,
+      "empty_sorted_ci": [
+        0.0,
+        0.03699480747600191
+      ],
+      "full_sorted_ci": [
+        0.9630051925239981,
+        0.9999999999999999
+      ],
+      "full_first_ci": [
+        0.9630051925239981,
+        0.9999999999999999
+      ],
+      "score": 0,
+      "by_mu": {
+        "0.2": {
+          "empty": 0,
+          "full": 100
+        }
+      },
+      "outcomes": {
+        "sorted": 100,
+        "crushed": 100,
+        "floor": 0,
+        "not_moved": 0,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 18.430000000001186
+    },
+    "slip_step": {
+      "n_empty": 100,
+      "n_full": 100,
+      "empty_sorted": 99,
+      "empty_crushed": 0,
+      "full_sorted": 75,
+      "full_first": 74,
+      "empty_sorted_ci": [
+        0.9455124752390653,
+        0.9982326134344526
+      ],
+      "full_sorted_ci": [
+        0.6569535362992417,
+        0.8245490599627573
+      ],
+      "full_first_ci": [
+        0.6462882736813838,
+        0.8159542187301354
+      ],
+      "score": 1610,
+      "by_mu": {
+        "0.2": {
+          "empty": 99,
+          "full": 75
+        }
+      },
+      "outcomes": {
+        "sorted": 174,
+        "crushed": 0,
+        "floor": 26,
+        "not_moved": 0,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 18.205000000000528
+    },
+    "admit": {
+      "n_empty": 100,
+      "n_full": 100,
+      "empty_sorted": 100,
+      "empty_crushed": 0,
+      "full_sorted": 65,
+      "full_first": 1,
+      "empty_sorted_ci": [
+        0.9630051925239981,
+        0.9999999999999999
+      ],
+      "full_sorted_ci": [
+        0.5525426042919797,
+        0.7363589534652197
+      ],
+      "full_first_ci": [
+        0.0017673865655472645,
+        0.0544875247609346
+      ],
+      "score": 1495,
+      "by_mu": {
+        "0.2": {
+          "empty": 100,
+          "full": 65
+        }
+      },
+      "outcomes": {
+        "sorted": 165,
+        "crushed": 0,
+        "floor": 31,
+        "not_moved": 4,
+        "wrong_bin": 0
+      },
+      "sim_time_per_can_s": 18.565000000000214
+    }
+  }
+}

@@ -1,0 +1,27 @@
+name: l1_astra_pilot
+git:
+  commit: c8ea2069b1b264b240558f175ae507fc550d837c
+  dirty: false
+mujoco: 3.3.6
+script: scripts/l1_astra.py l1_astra_pilot
+episodes:
+- - 9600
+  - 0.2
+f_crush: 20.0
+model: gpt-6.3-astra
+effort: low
+max_output_tokens: 2000
+prices_usd_per_M:
+- 8.0
+- 0.4
+- 40.0
+cost_cap_usd: 5.0
+ramp_s: 0.5
+lift_pause_m: 0.01
+max_t_per_can: 240.0
+clearance: 0.003
+avoid: true
+obs: full
+moving: false
+f_close: 15.0
+client: live, cached
