@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>panda_core_ros</name>
+  <version>0.1.0</version>
+  <description>R1 (docs/ros/R1.md): panda_core's crush-limit can sort as two lockstep ROS 2 nodes.</description>
+  <maintainer email="58061933+kings-ty@users.noreply.github.com">kings-ty</maintainer>
+  <license>MIT</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
