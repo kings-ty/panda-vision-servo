@@ -147,7 +147,7 @@ Stage document: [L1](track-c/L1.md).
 | best fixed force (20 N) | 14 / 100 | 6 / 100 |
 | LLM answers, robot not pausing (counterfactual) | 8 / 100 | 0 / 100 |
 
-<a href="media/l1_astra_full.mp4"><img src="media/l1_astra_preview.gif" width="320" alt="L1 video preview"></a>
+<a href="media/l1_astra_full.mp4"><img src="media/l1_astra_preview.gif" width="240" alt="L1 video preview"></a>
 
 [Video](media/l1_astra_full.mp4), 77 s. It is made from cached answers, so the replay reproduces the run exactly.
 
@@ -160,13 +160,30 @@ Stage document: [L1](track-c/L1.md).
 - **Reading:** a general LLM can do the perception part, telling the objects apart from contact, but not the whole job. It does not know the device's force characteristics, for example how a commanded force maps to peak force. Calibration of the plant and engineered low-level control are still needed.
 - **Limits:** one model and one prompt, simulation only. The 2026 controllers are adaptations to this gripper. The cost was 410 calls, $2.55. The runs were interrupted three times by connection errors on the client side, and resumed from the cache.
 
-## 6. What this shows, and what it does not
+## 6. Running it over ROS 2 (R1)
+
+Stage document: [R1](ros/R1.md); [run](../runs/2026-12-30_r1_ros_vs_noros/).
+
+**Why it was not ROS at first:** the Mac has no ROS 2, and the original three-node servo did not reproduce over ROS: it agreed with its replay on only 6 of 10 seeded scenes ([A4](track-a/A4.md)).
+
+**What was built:** the can sort runs as two ROS 2 nodes.
+- `sim_node` owns MuJoCo, the sensor noise and the evaluation meters.
+- `sorter_node` runs the unchanged grasp machine and strategies, reading sensors and sending commands as messages.
+- **Lockstep:** the simulation steps only when a command arrives, so message timing cannot change a result.
+
+**Result**, on a Jetson AGX Xavier in a ROS 2 Humble container:
+- On 40 cans (μ 0.2, seeds 9600–9609, `early_max_tare` and `fixed_gentle`), the ROS run is **identical** to the run without ROS. Outcome, attempts, peak pad force and time agree on every can.
+- A rosbag of one episode holds 15,198 messages. **The cost:** about 4,800 round trips per episode; 333 s against 204 s without ROS, on the same Jetson.
+- **Limits:** this is still the simulation over ROS, not a real robot, and it is not real time. The LLM strategy was not run over ROS.
+
+## 7. What this shows, and what it does not
 
 1. **Vision's confidence fails before its accuracy** (A3), which is the case for a contact-based signal.
 2. **Kinesthesia (joint torque) gives mass well** once the sensor bias is tared and the arm's dynamics are modelled. The limit is unknown joint friction: a 20% damping error gives 103 g.
 3. **Cutaneous touch (pad forces) gives friction, but not robustly.** In the integrated task, separating weight from the other forces in the pad signal mattered more than the control law.
 4. **Several fixes were simulator fixes** (creep, line contact). The rolling friction standing in for the pad patch is a modelling choice, not a measured value.
 5. **A general LLM can read contact, but cannot yet replace the engineering** (L1).
+6. **The pipeline runs over ROS 2 with identical results** (R1), once the simulator steps in lockstep with the controller.
 
 **Not done:** lying cans, real hardware, learned (RL) policies, a VLA comparison, and non-point-mass load models.
 
