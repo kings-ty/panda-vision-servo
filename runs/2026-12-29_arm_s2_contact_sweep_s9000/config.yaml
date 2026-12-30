@@ -1,0 +1,79 @@
+name: arm_s2_contact_sweep_s9000
+git:
+  commit: 417fb65e80b797f15888148df25aa57c1e2c4c9c
+  dirty: true
+mujoco: 3.3.6
+script: scripts/arm_s2_contact_sweep.py
+seeds:
+- 9000
+- 9001
+- 9002
+- 9003
+- 9004
+- 9005
+- 9006
+- 9007
+- 9008
+- 9009
+- 9010
+- 9011
+- 9012
+- 9013
+- 9014
+- 9015
+- 9016
+- 9017
+- 9018
+- 9019
+mus:
+- 0.3
+- 0.2
+variants:
+  plain:
+    grip: {}
+    eq_solref: null
+  impratio10:
+    grip:
+      impratio: 10.0
+    eq_solref: null
+  iter50:
+    grip:
+      iterations: 50
+    eq_solref: null
+  eq_solref_0.02:
+    grip: {}
+    eq_solref: 0.02
+  condim4:
+    grip:
+      can_condim: 4
+    eq_solref: null
+  condim6:
+    grip:
+      can_condim: 6
+    eq_solref: null
+  condim6_iter50:
+    grip:
+      can_condim: 6
+      iterations: 50
+    eq_solref: null
+  multiccd:
+    grip:
+      multiccd: true
+    eq_solref: null
+  multiccd_iter50:
+    grip:
+      multiccd: true
+      iterations: 50
+    eq_solref: null
+  multiccd_condim6:
+    grip:
+      multiccd: true
+      can_condim: 6
+    eq_solref: null
+  multiccd_condim6_iter50:
+    grip:
+      multiccd: true
+      can_condim: 6
+      iterations: 50
+    eq_solref: null
+fixed: kp 1400, elliptic, noslip 5, pose_gt, both cans upright
