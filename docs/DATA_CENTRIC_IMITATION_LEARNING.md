@@ -1,6 +1,6 @@
 # L2 — Data-centric imitation learning under a limited training budget (plan)
 
-**Status:** plan approved 2026-12-31; pilot (20 demonstrations, F0 and F2, training seed 42) implemented and run on 2026-12-31. Results are in [Pilot results](#pilot-results-2026-12-31). The 200-episode run, F1 and F3 have not been run; they wait for review.
+**Status:** plan approved 2026-12-31; pilot (20 demonstrations, F0 and F2, training seed 42) implemented and run on 2026-12-31. Results are in [Pilot results](#pilot-results-2026-12-31). The 200-episode run, F1 and F3 have not been run; they wait for review. Closed-loop diagnosis of the pilot checkpoints (no training): [L2_DIAGNOSIS.md](L2_DIAGNOSIS.md).
 - Requested: the user's prompt "Franka — Data-Centric Imitation Learning & Dynamic Sampling".
 - **Not yet read: the reference sampler.** `franka_transfer/` (`README.md`, `adapter.py`, `samplers.py`, commit e65eb8e) is on the KCL HPC only.
   - The commit is not on GitHub (`gh api …/commits/e65eb8e` → 422).

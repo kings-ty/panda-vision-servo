@@ -1,0 +1,8 @@
+{
+  "wall_s": 1784.5924789905548,
+  "n_rollouts": 4300,
+  "gate_R3_equals_pilot": {
+    "compared": 2000,
+    "mismatched": 0
+  }
+}

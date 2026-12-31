@@ -392,7 +392,10 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
             ctl.cfg.empty_finger = max(ctl.cfg.empty_finger, t + 0.5 * (can.radius - t))
             return t
         if strategy in EXTERNAL_ATTACH:   # L2 (docs/DATA_CENTRIC_IMITATION_LEARNING.md): learned policies
-            EXTERNAL_ATTACH[strategy](robot, ctl, can, task, kp, rec, close_at)
+            ext = EXTERNAL_ATTACH[strategy]
+            if getattr(ext, "base", None):    # L2-D: wire a built-in strategy first; the agent replaces parts
+                make_setup(ext.base, task, scene, seed, mu_true, log)(robot, ctl, i)
+            ext(robot, ctl, can, task, kp, rec, close_at)
             return
         if strategy == "fixed_max":
             rec.update(f_first=f_max_cmd)

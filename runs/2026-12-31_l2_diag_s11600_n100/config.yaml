@@ -1,0 +1,66 @@
+name: l2_diag_s11600_n100
+git:
+  commit: ec534c4d218120e873794120b8d6f585a7ce440b
+  dirty: true
+mujoco: 3.3.6
+seeds:
+- 11600
+- 11699
+mu: 0.2
+conditions:
+  R0:
+    base: early_max_tare
+    grip: expert
+    trig: expert
+  R1:
+    base: early_max_tare
+    grip: bc
+    trig: expert
+  R2:
+    base: early_max_tare
+    grip: expert
+    trig: bc_expert
+  R3:
+    base: null
+    grip: bc
+    trig: bc_agent
+  R3x:
+    base: early_max_tare
+    grip: bc
+    trig: bc_expert
+  R4:
+    base: fixed_gentle
+    grip: expert
+    trig: none
+  R5:
+    base: fixed_max
+    grip: expert
+    trig: none
+agents:
+- F0:1
+- F0:2
+- F0:3
+- F0:5
+- F0:10
+- F2:1
+- F2:2
+- F2:3
+- F2:5
+- F2:10
+policies:
+  F0:1: runs/2026-12-31_l2_train_F0_s42/policy_e1.npz
+  F0:2: runs/2026-12-31_l2_train_F0_s42/policy_e2.npz
+  F0:3: runs/2026-12-31_l2_train_F0_s42/policy_e3.npz
+  F0:5: runs/2026-12-31_l2_train_F0_s42/policy_e5.npz
+  F0:10: runs/2026-12-31_l2_train_F0_s42/policy_e10.npz
+  F2:1: runs/2026-12-31_l2_train_F2_s42/policy_e1.npz
+  F2:2: runs/2026-12-31_l2_train_F2_s42/policy_e2.npz
+  F2:3: runs/2026-12-31_l2_train_F2_s42/policy_e3.npz
+  F2:5: runs/2026-12-31_l2_train_F2_s42/policy_e5.npz
+  F2:10: runs/2026-12-31_l2_train_F2_s42/policy_e10.npz
+threshold: 0.5
+expert_load_threshold_kg: 0.18
+pilot_eval: runs/2026-12-31_l2_eval_s11600_n100
+test_split_used: false
+new_training: false
+note: checkpoints, threshold, model and data unchanged; diagnosis only
