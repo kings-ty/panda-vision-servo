@@ -46,6 +46,7 @@ ROUND2B = ("early_max_tare", "early_vec")
 # L1 (docs/track-c/L1.md): attach(robot, ctl, can, task, kp, rec) for strategy "llm", set by
 # scripts/l1_astra.py; None otherwise
 LLM_ATTACH = None
+EXTERNAL_ATTACH: dict = {}   # strategy name -> f(robot, ctl, can, task, kp, rec, close_at)
 ROUND3 = ("slip_step", "admit", "admit_base", "admit_up", "early_max_mo")
 EVAL3B_REF = ("fixed_max", "fixed_gentle", "weigh_max_escalate", "early_max_tare")   # re-run, unchanged
 EVAL3B_NEW = ("slip_step", "admit", "admit_base", "early_max_mo")
@@ -390,6 +391,9 @@ def make_setup(strategy: str, task: CrushTask, scene, seed: int, mu_true: float,
             # empty: the finger got past halfway from the can's surface to the target
             ctl.cfg.empty_finger = max(ctl.cfg.empty_finger, t + 0.5 * (can.radius - t))
             return t
+        if strategy in EXTERNAL_ATTACH:   # L2 (docs/DATA_CENTRIC_IMITATION_LEARNING.md): learned policies
+            EXTERNAL_ATTACH[strategy](robot, ctl, can, task, kp, rec, close_at)
+            return
         if strategy == "fixed_max":
             rec.update(f_first=f_max_cmd)
             return

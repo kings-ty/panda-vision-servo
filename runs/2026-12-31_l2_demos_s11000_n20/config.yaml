@@ -1,0 +1,12 @@
+name: l2_demos_s11000_n20
+git:
+  commit: 601f7062cc91bd5c385b621f47b9efc42623c7a0
+  dirty: true
+mujoco: 3.3.6
+expert: early_max_tare
+mu: 0.2
+seeds:
+- 11000
+- 11019
+obs: q7 finger1 tau_ext7 tactile3x6, read before each command
+action: finger target (m) and lift-trigger label

@@ -1,0 +1,63 @@
+name: l2_train_F0_s42
+git:
+  commit: 601f7062cc91bd5c385b621f47b9efc42623c7a0
+  dirty: true
+mujoco: 3.3.6
+demo_run: runs/2026-12-31_l2_demos_s11000_n20
+strategy: F0
+seed: 42
+epochs: 10
+H: 10
+batch: 256
+lr: 0.001
+model: MLP 210-256-256-2, ReLU
+loss: Huber(grip, normalised) + BCE(trigger)
+sampler:
+  source: franka_transfer @ 5b82215 (unchanged)
+  temperature: 0.5
+  exploration: 0.2
+  ema_decay: 0.9
+  max_probability_ratio: 20
+  f2_exponent: 1
+  tags: expert phase one-hot, mask = row
+train_seeds:
+- 11001
+- 11002
+- 11004
+- 11005
+- 11006
+- 11007
+- 11008
+- 11009
+- 11011
+- 11012
+- 11014
+- 11015
+- 11016
+- 11017
+val_seeds:
+- 11000
+- 11018
+- 11019
+train_windows: 57735
+manifest_sha256: 9d4f6cb9748f4ae3b943d51849cf389ab4222818a1f10eecf423c5dc90e3c7e6
+phase_vocab:
+- CLOSE
+- DESCEND
+- LIFT
+- LIFT_SETTLE
+- OBSERVE_SETTLE
+- PLACE
+- PLACE_GUARDED
+- RELEASE
+- RETREAT
+- SETTLE
+- TARE
+- TIGHTEN
+- TIGHTEN_SETTLE
+- TO_ABOVE
+- TO_PREGRASP
+- TRANSPORT
+- TRIGGER_SETTLE
+- TRIGGER_TIGHTEN
+torch: 2.5.1

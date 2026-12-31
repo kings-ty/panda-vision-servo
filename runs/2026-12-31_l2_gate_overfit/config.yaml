@@ -1,0 +1,47 @@
+name: l2_gate_overfit
+git:
+  commit: 601f7062cc91bd5c385b621f47b9efc42623c7a0
+  dirty: true
+mujoco: 3.3.6
+demo_run: runs/2026-12-31_l2_demos_s11000_n20
+strategy: F0
+seed: 42
+epochs: 150
+H: 10
+batch: 256
+lr: 0.001
+model: MLP 210-256-256-2, ReLU
+loss: Huber(grip, normalised) + BCE(trigger)
+sampler:
+  source: franka_transfer @ 5b82215 (unchanged)
+  temperature: 0.5
+  exploration: 0.2
+  ema_decay: 0.9
+  max_probability_ratio: 20
+  f2_exponent: 1
+  tags: expert phase one-hot, mask = row
+train_seeds: &id001
+- 11001
+val_seeds: *id001
+train_windows: 4212
+manifest_sha256: da6440ec6763dcf65e61fd8d3102c32637a645dd5dcbc67f5e2d15c3b6c0c02a
+phase_vocab:
+- CLOSE
+- DESCEND
+- LIFT
+- LIFT_SETTLE
+- OBSERVE_SETTLE
+- PLACE
+- PLACE_GUARDED
+- RELEASE
+- RETREAT
+- SETTLE
+- TARE
+- TIGHTEN
+- TIGHTEN_SETTLE
+- TO_ABOVE
+- TO_PREGRASP
+- TRANSPORT
+- TRIGGER_SETTLE
+- TRIGGER_TIGHTEN
+torch: 2.5.1

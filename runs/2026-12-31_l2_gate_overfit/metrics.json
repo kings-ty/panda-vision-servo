@@ -1,0 +1,147 @@
+{
+  "seed": 11001,
+  "optimizer_steps": 2550,
+  "train_fit": {
+    "loss": 8.498586976202205e-05,
+    "grip_mae_mm": 0.15748155117034912,
+    "trig_acc": 1.0,
+    "by_phase": {
+      "CLOSE": {
+        "n": 200,
+        "loss": 7.523238309659064e-05,
+        "grip_mae_mm": 0.16190318763256073,
+        "trig_acc": 1.0
+      },
+      "DESCEND": {
+        "n": 394,
+        "loss": 8.169525972334668e-05,
+        "grip_mae_mm": 0.18098972737789154,
+        "trig_acc": 1.0
+      },
+      "LIFT": {
+        "n": 622,
+        "loss": 6.281249079620466e-05,
+        "grip_mae_mm": 0.13025005161762238,
+        "trig_acc": 1.0
+      },
+      "LIFT_SETTLE": {
+        "n": 100,
+        "loss": 4.452302528079599e-05,
+        "grip_mae_mm": 0.10868753492832184,
+        "trig_acc": 1.0
+      },
+      "OBSERVE_SETTLE": {
+        "n": 100,
+        "loss": 0.00010797694994835183,
+        "grip_mae_mm": 0.19253790378570557,
+        "trig_acc": 1.0
+      },
+      "PLACE": {
+        "n": 434,
+        "loss": 3.4637239878065884e-05,
+        "grip_mae_mm": 0.10942879319190979,
+        "trig_acc": 1.0
+      },
+      "PLACE_GUARDED": {
+        "n": 677,
+        "loss": 4.8357582272728905e-05,
+        "grip_mae_mm": 0.12338630855083466,
+        "trig_acc": 1.0
+      },
+      "RELEASE": {
+        "n": 200,
+        "loss": 0.00013864341599401087,
+        "grip_mae_mm": 0.2216241955757141,
+        "trig_acc": 1.0
+      },
+      "RETREAT": {
+        "n": 385,
+        "loss": 0.00011662341421470046,
+        "grip_mae_mm": 0.17371580004692078,
+        "trig_acc": 1.0
+      },
+      "SETTLE": {
+        "n": 100,
+        "loss": 9.239223436452448e-05,
+        "grip_mae_mm": 0.18934708833694458,
+        "trig_acc": 1.0
+      },
+      "TARE": {
+        "n": 100,
+        "loss": 9.242332453140989e-05,
+        "grip_mae_mm": 0.18001769483089447,
+        "trig_acc": 1.0
+      },
+      "TIGHTEN": {
+        "n": 100,
+        "loss": 0.0001074328538379632,
+        "grip_mae_mm": 0.16839484870433807,
+        "trig_acc": 1.0
+      },
+      "TIGHTEN_SETTLE": {
+        "n": 100,
+        "loss": 4.77475841762498e-05,
+        "grip_mae_mm": 0.1066262498497963,
+        "trig_acc": 1.0
+      },
+      "TO_ABOVE": {
+        "n": 128,
+        "loss": 0.0002175775880459696,
+        "grip_mae_mm": 0.3050466775894165,
+        "trig_acc": 1.0
+      },
+      "TO_PREGRASP": {
+        "n": 219,
+        "loss": 0.00013681926066055894,
+        "grip_mae_mm": 0.21983276307582855,
+        "trig_acc": 1.0
+      },
+      "TRANSPORT": {
+        "n": 253,
+        "loss": 0.00011979378905380145,
+        "grip_mae_mm": 0.16600917279720306,
+        "trig_acc": 1.0
+      },
+      "TRIGGER_SETTLE": {
+        "n": 50,
+        "loss": 3.522167753544636e-05,
+        "grip_mae_mm": 0.08003692328929901,
+        "trig_acc": 1.0
+      },
+      "TRIGGER_TIGHTEN": {
+        "n": 50,
+        "loss": 0.000242509733652696,
+        "grip_mae_mm": 0.17247003316879272,
+        "trig_acc": 1.0
+      }
+    }
+  },
+  "rollout": [
+    {
+      "seed": 11001,
+      "can": "can_empty",
+      "outcome_s3": "sorted",
+      "crushed": false,
+      "attempts": 1,
+      "f_pad_max_N": 16.663015136515256,
+      "time_s": 19.84999999999996,
+      "final_state": "DONE",
+      "t_lift0": 7.519999999999862,
+      "t_trigger": null,
+      "agent": "/Users/k/k25032974_sensing/pvs-a4/runs/2026-12-31_l2_gate_overfit/policy_e150.npz"
+    },
+    {
+      "seed": 11001,
+      "can": "can_full",
+      "outcome_s3": "sorted",
+      "crushed": false,
+      "attempts": 1,
+      "f_pad_max_N": 68.06099449277441,
+      "time_s": 22.780000000004442,
+      "final_state": "DONE",
+      "t_lift0": 28.74999999999856,
+      "t_trigger": 29.0799999999985,
+      "agent": "/Users/k/k25032974_sensing/pvs-a4/runs/2026-12-31_l2_gate_overfit/policy_e150.npz"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+name: l2_eval_s11600_n100
+git:
+  commit: 601f7062cc91bd5c385b621f47b9efc42623c7a0
+  dirty: true
+mujoco: 3.3.6
+train_runs:
+- runs/2026-12-31_l2_train_F0_s42
+- runs/2026-12-31_l2_train_F2_s42
+epochs:
+- 1
+- 2
+- 3
+- 5
+- 10
+seeds:
+- 11600
+- 11699
+mu: 0.2

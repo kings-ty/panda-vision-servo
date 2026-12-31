@@ -21,11 +21,13 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest"]
 video = ["pillow"]                  # scripts/progress_video.py: cv2 cannot draw Korean text
+learning = ["torch==2.5.1"]          # L2: behaviour cloning training (CPU is enough)
 
 [tool.setuptools]
 # panda_vision_servo is mapped so panda_core can wrap detect_red without moving it.
 packages = ["panda_core", "panda_core.sim", "panda_core.perception", "panda_core.eval",
-            "panda_core.control", "panda_core.grasp", "panda_core.estimation", "panda_vision_servo"]
+            "panda_core.control", "panda_core.grasp", "panda_core.estimation", "panda_core.learning",
+            "panda_core.learning.oi", "panda_vision_servo"]
 
 [tool.setuptools.package-dir]
 panda_vision_servo = "src/panda_vision_servo/panda_vision_servo"

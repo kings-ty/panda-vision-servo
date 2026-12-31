@@ -1,6 +1,6 @@
 # L2 — Data-centric imitation learning under a limited training budget (plan)
 
-**Status:** plan, 2026-12-31. Nothing is implemented. No demonstrations are collected beyond the free audit below, and no training has been run.
+**Status:** plan approved 2026-12-31; pilot (20 demonstrations, F0 and F2, training seed 42) implemented and run on 2026-12-31. Results are in [Pilot results](#pilot-results-2026-12-31). The 200-episode run, F1 and F3 have not been run; they wait for review.
 - Requested: the user's prompt "Franka — Data-Centric Imitation Learning & Dynamic Sampling".
 - **Not yet read: the reference sampler.** `franka_transfer/` (`README.md`, `adapter.py`, `samplers.py`, commit e65eb8e) is on the KCL HPC only.
   - The commit is not on GitHub (`gh api …/commits/e65eb8e` → 422).
@@ -88,23 +88,20 @@ Behaviour-cloning all 8 action dimensions means cloning IK-planned joint segment
 - **Expert first:** success and failure distribution on the demonstration seeds, and recorded-action replay must reproduce the expert's result exactly (check 2).
 
 ## 4. Samplers (one trainer, one sampler object)
-N training windows. Every condition draws the same number of windows per epoch, B · U (batch size times updates), with replacement.
+The samplers are not re-implemented. `panda_core/learning/oi/{samplers.py, adapter.py}` are byte copies of `franka_transfer` at dcml commit 5b82215, checked by SHA-256 in `tests/test_l2_bc.py`. Parameters, read from that code and frozen before the first run:
+- N training windows; every condition draws N windows per epoch with replacement (F0, F2), batch 256.
 - **F0, uniform:** p_i = 1/N.
-- **F2, phase-aware, static:** p_i ∝ f(phase_i)^−β, from the train split's phase frequencies f. The exponent β (planned 0.5) and any cap are **taken from `samplers.py` when it is read**, and frozen before the first run.
-- **F1, loss-aware (designed, not run first):**
-  - one uniform warm-up epoch;
-  - ℓ̄_i ← 0.9 ℓ̄_i + 0.1 ℓ_i (detached per-window loss);
-  - q_i ∝ ℓ̄_i^(1/T) with T = 0.5;
-  - p_i = 0.8 q_i + 0.2/N;
-  - cap p_i ≤ 20/N and renormalise.
-- **F3:** the F2 weight times the F1 weight, with the same mixing and cap.
+- **F2, phase-aware, static:** inverse frequency with exponent 1, so each phase k with n_k windows gets mass 1/(K·n_k) per window. Then 20% uniform mixing, then a cap p_i ≤ 20/N (by bisection) and renormalisation. Tags: the expert phase one-hot; the observation mask equals the row.
+- **F1, loss-aware (designed, not run):** one uniform warm-up epoch; EMA decay 0.9 on the detached per-window loss; difficulty EMA^(1/T), T = 0.5 (so EMA²); unseen windows get the median EMA; same mixing and cap.
+- **F3 (not run):** F2 times F1, same mixing and cap.
 - No inverse-probability loss weighting.
-- **Logged per epoch:** effective sample size 1/Σp², unique windows and episodes drawn, the share of draws per phase, and the maximum repeat count of a window.
+- **Logged per epoch:** ESS 1/Σp², unique windows and episodes drawn, maximum repeat, draw share and probability mass per phase, and the SHA-256 of the drawn indices.
 
 ## 5. Policy and training
-- **Model:** an MLP, input H × 18 (q 7, finger 1, tau_ext 7 minus the tare reading, tactile3 as normal and vertical per pad), 2 hidden layers of 256 units, ReLU, output the grip target.
-  - Inputs and target are normalised with train statistics.
-  - Huber loss. The arm is not learned in L2-G.
+- **Model (as implemented):** an MLP, input H × 21 = 210 (q 7, finger 1, tau_ext 7, tactile3 6; the same noisy readings the expert sees, no tare subtraction), 2 hidden layers of 256 units, ReLU, 2 outputs: the grip target and a lift-trigger logit.
+  - The trigger output is needed because the expert's "close fully, pause the arm" decision starts a cosine grip ramp, so its first steps are invisible in the grip value. In the rollout, the trigger fires the expert's own pause (TRIGGER_TIGHTEN, TRIGGER_SETTLE) when p > 0.5 in LIFT; the decision is the policy's.
+  - Inputs and grip target are normalised with train statistics.
+  - Loss: Huber on the normalised grip plus BCE on the trigger. The arm is not learned in L2-G.
 - **Training:** Adam, lr 1e-3, batch 256.
   - Same initial weights per training seed across F0 and F2.
   - Epoch = N draws. `optimizer.step()` is counted.
@@ -149,20 +146,77 @@ Before the pilot:
 
 **Stop rule:** if F0 and F2 both sort under 10% of full cans at epoch 10 in the pilot, no sampling comparison is run, and the cause is reported. The candidate causes: partial observability of the trigger moment, timing of the grip step, and covariate shift after a wrong grip.
 
-## 8. Proposed source changes (after approval)
-- `panda_core/learning/`: `demonstrations.py` (a recorder hook on `PoseGrasp.tick_hooks`), `dataset.py` (split, windows, manifest), `samplers.py` (F0–F3), `policy.py` (MLP and the grip-controller adapter), `trainer.py`.
-- `scripts/l2_bc.py`: subcommands `collect`, `train`, `eval`.
-- `tests/test_l2_*.py`: split isolation, sampler probabilities, determinism and resume, loss masking.
-- **Not changed:** the rule-based controllers and S-stage code (the policy plugs in through the existing `grip_controller` hook).
+## 8. Source changes (as implemented)
+- `panda_core/learning/demo.py`: recorder (frame hook), expert episodes, `GripAgent` (policy in the expert's machine), `ReplayAct`, rollout.
+- `panda_core/learning/bc.py`: split, windows and manifest, normalisation, MLP, trainer with checkpoint and resume, numpy policy export.
+- `panda_core/learning/oi/`: the reference samplers, unchanged (see §4).
+- `panda_core/eval/crush.py`: one hook, `EXTERNAL_ATTACH`, so a learned agent can use the existing setup; no strategy changed.
+- `scripts/l2_bc.py` (`collect`, `replay`, `overfit`, `train`, `eval`, `analyse`), `scripts/l2_plot.py`, `tests/test_l2_bc.py`.
+- **Not changed:** the rule-based controllers, panda.xml, the ROS nodes and demo.launch.py.
 
 ## 9. Execution, once approved
 ```
-python scripts/l2_bc.py collect --seeds 11000:20          # pilot
-python scripts/l2_bc.py train --sampler F0 --seed 42 --epochs 10
-python scripts/l2_bc.py train --sampler F2 --seed 42 --epochs 10
-python scripts/l2_bc.py eval RUN --epochs 1,2,3,5,10 --seeds 11600:100
+python scripts/l2_bc.py collect --start 11000 --n 20                 # pilot demonstrations
+python scripts/l2_bc.py replay  DEMO_RUN --n 20                      # gate: replay = expert
+python scripts/l2_bc.py overfit DEMO_RUN --epochs 150                # gate: one episode
+python scripts/l2_bc.py train   DEMO_RUN --sampler F0 --seed 42 --epochs 10
+python scripts/l2_bc.py train   DEMO_RUN --sampler F2 --seed 42 --epochs 10
+python scripts/l2_bc.py eval    F0_RUN F2_RUN --epochs 1,2,3,5,10    # seeds 11600-11699
+python scripts/l2_plot.py       EVAL_RUN F0_RUN F2_RUN
 ```
 Each step writes `runs/<date>_l2_*` with its config, commit and manifest hash.
+
+## Pilot results (2026-12-31)
+All numbers below are read from these runs:
+- demonstrations: [`runs/2026-12-31_l2_demos_s11000_n20/`](../runs/2026-12-31_l2_demos_s11000_n20/)
+- gates: [`runs/2026-12-31_l2_gate_replay/`](../runs/2026-12-31_l2_gate_replay/), [`runs/2026-12-31_l2_gate_overfit/`](../runs/2026-12-31_l2_gate_overfit/)
+- training: [`runs/2026-12-31_l2_train_F0_s42/`](../runs/2026-12-31_l2_train_F0_s42/), [`runs/2026-12-31_l2_train_F2_s42/`](../runs/2026-12-31_l2_train_F2_s42/)
+- closed loop: [`runs/2026-12-31_l2_eval_s11600_n100/`](../runs/2026-12-31_l2_eval_s11600_n100/) (1,100 episodes, 7-process pool, 7 min)
+
+**Data.** 20 expert episodes, seeds 11000–11019; train 14 / val 3 / test 3 episodes; 57,735 / 12,501 / 12,140 windows. In the train split TRIGGER_TIGHTEN and TRIGGER_SETTLE are 1.21% each; the trigger label is 1 on 34.9% of windows (it stays set after the trigger).
+
+**Gates.**
+| gate | result |
+|---|---|
+| replay of recorded expert actions, 20 episodes | identical outcomes, attempts, peak force and time; 0 observation mismatches of 82,376 |
+| overfit one episode (seed 11001, 150 epochs, 2,550 steps) | loss 8.5e-5, grip MAE 0.16 mm, trigger accuracy 1.0; rollout sorts both cans, trigger at 29.08 s vs expert 29.09 s |
+| unit tests (`tests/test_l2_bc.py`) | 10 pass: sampler hash, F2 formula and cap, F0 uniform with replacement, F1 warm-up then EMA², split disjoint, windows inside a can, resume, same initial weights, numpy = torch, replay = expert |
+
+**Training (epoch 10, both 2,260 optimizer steps).**
+| | F0 | F2 |
+|---|---|---|
+| ESS / N | 1.000 | 0.677 |
+| unique windows drawn / N | 0.633 | 0.570 |
+| max repeat of a window | 8 | 11 |
+| draw share TRIGGER_TIGHTEN + TRIGGER_SETTLE | 2.5% | 9.5% |
+| draw share LIFT | 15.1% | 7.4% |
+| val trigger accuracy, all / LIFT / TRIGGER_TIGHTEN | 0.9994 / 1.000 / 0.953 | 0.9995 / 0.999 / 0.967 |
+| val grip MAE, LIFT / TRIGGER_TIGHTEN | 0.14 / 0.75 mm | 0.25 / 0.41 mm |
+
+**Closed loop, seeds 11600–11699, μ 0.2 (100 full and 100 empty cans per row).**
+| agent : epoch | full sorted | empty sorted | empty crushed | dropped (both) | trigger on empty | onset \|err\| median (n) |
+|---|---|---|---|---|---|---|
+| expert | 85 | 100 | 0 | 15 | 0 | — |
+| F0 : 1 | 92 | 38 | 50 | 6 | 39 | 0.03 s (97) |
+| F0 : 2 | 23 | 0 | 100 | 1 | 54 | 0.35 s (18) |
+| F0 : 3 | 49 | 16 | 5 | 13 | 4 | 0.23 s (65) |
+| F0 : 5 | 86 | 3 | 24 | 16 | 19 | 0.07 s (99) |
+| F0 : 10 | 94 | 19 | 75 | 6 | 73 | 0.055 s (100) |
+| F2 : 1 | 85 | 1 | 39 | 10 | 40 | 0.09 s (94) |
+| F2 : 2 | 92 | 0 | 96 | 8 | 94 | 0.04 s (100) |
+| F2 : 3 | 37 | 0 | 1 | 10 | 1 | 0.06 s (46) |
+| F2 : 5 | 29 | 0 | 98 | 9 | 49 | 0.25 s (37) |
+| F2 : 10 | 19 | 0 | 100 | 7 | 65 | 0.33 s (21) |
+
+Onset error: (policy trigger − first-attempt lift start) − (the same for the expert), full cans where both have a first-attempt lift. Paired McNemar on full-can success, F0 vs F2: epoch 1 p = 0.12, 2 p = 4e-18 (F2 better), 3 p = 0.16, 5 p = 4e-13 (F0 better), 10 p = 1e-20 (F0 better). Learning curves: [`learning_curves.svg`](../runs/2026-12-31_l2_eval_s11600_n100/learning_curves.svg) (`scripts/l2_plot.py`).
+
+**Reading.**
+- The stop rule (both under 10% full at epoch 10) is not met: F0 sorts 94, F2 19.
+- **The pilot does not show a working grip policy.** No checkpoint sorts empty cans the way the expert does (best 38 / 100, expert 100). Most empty-can failures are crushes, and the policy fires the trigger on empty cans in up to 94 of 100. The high full-can numbers come with this over-triggering, so they are not evidence of load detection.
+- Offline and closed-loop results disagree. Validation trigger accuracy is ≥ 0.999 from epoch 2 on, yet closed-loop behaviour swings between checkpoints (F0 full: 92, 23, 49, 86, 94).
+- F0 vs F2 differences are large and significant per checkpoint, but they change sign between epochs, with one training seed. They are not a sampling result.
+- Not yet measured, so only candidate causes: one false positive among the hundreds of LIFT decisions is enough to crush an empty can; the policy's own grip changes the tactile and torque readings it then sees (covariate shift); the per-step 0.5 threshold has no hysteresis, unlike the expert's rule.
+- Not run in this pilot: the `fixed_gentle` and `fixed_max` reference rows, training seeds 123 and 2026, the test split.
 
 ## Limits
 - Simulation only.

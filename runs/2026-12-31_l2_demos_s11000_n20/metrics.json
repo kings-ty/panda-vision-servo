@@ -1,0 +1,74 @@
+{
+  "expert": {
+    "n_empty": 20,
+    "n_full": 20,
+    "empty_sorted": 18,
+    "empty_crushed": 1,
+    "empty_floor": 1,
+    "full_sorted": 19,
+    "full_floor": 1,
+    "full_first": 19,
+    "full_triggered": 20,
+    "empty_triggered": 0
+  },
+  "split": {
+    "train": [
+      11001,
+      11002,
+      11004,
+      11005,
+      11006,
+      11007,
+      11008,
+      11009,
+      11011,
+      11012,
+      11014,
+      11015,
+      11016,
+      11017
+    ],
+    "val": [
+      11000,
+      11018,
+      11019
+    ],
+    "test": [
+      11003,
+      11010,
+      11013
+    ]
+  },
+  "wall_s": 17.844688042008784,
+  "windows": {
+    "train": 57735,
+    "val": 12501,
+    "test": 12140
+  },
+  "manifest_sha256": {
+    "train": "9d4f6cb9748f4ae3b943d51849cf389ab4222818a1f10eecf423c5dc90e3c7e6",
+    "val": "2ce5475bf46010ce1280f6ad1c02aba44cd7388e48b062542afc28183aac75a6",
+    "test": "8a190cbf4cfc9c597308614e44f7abf5f5d6a8c8195483d55f3669bf2bc6458e"
+  },
+  "train_phase_share": {
+    "LIFT": 0.15096561877543951,
+    "PLACE_GUARDED": 0.1477266822551312,
+    "PLACE": 0.10523945613579284,
+    "DESCEND": 0.0955399670910193,
+    "RETREAT": 0.08920065817961376,
+    "TRANSPORT": 0.06072572962674288,
+    "TO_PREGRASP": 0.0531047025201351,
+    "CLOSE": 0.048497445223867675,
+    "RELEASE": 0.048497445223867675,
+    "TO_ABOVE": 0.03076123668485321,
+    "LIFT_SETTLE": 0.024248722611933837,
+    "OBSERVE_SETTLE": 0.024248722611933837,
+    "SETTLE": 0.024248722611933837,
+    "TARE": 0.024248722611933837,
+    "TIGHTEN": 0.024248722611933837,
+    "TIGHTEN_SETTLE": 0.024248722611933837,
+    "TRIGGER_SETTLE": 0.012124361305966919,
+    "TRIGGER_TIGHTEN": 0.012124361305966919
+  },
+  "train_trigger_label_share": 0.34862735867500305
+}
