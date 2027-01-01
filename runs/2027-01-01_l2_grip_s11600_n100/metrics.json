@@ -1,0 +1,23 @@
+{
+  "wall_s": 2591.2617259025574,
+  "n_rollouts": 7300,
+  "gates": {
+    "R0": [
+      200,
+      0
+    ],
+    "HO:start:expert": [
+      2000,
+      0
+    ],
+    "HO:start:bc": [
+      2000,
+      0
+    ],
+    "pre_handover_obs_equal": [
+      6000,
+      0
+    ]
+  },
+  "gates_format": "[compared, mismatched]; pre_handover_obs_equal was written as [equal, total] = [6000, 6000] by the run and relabelled on 2027-01-01 (same data)"
+}

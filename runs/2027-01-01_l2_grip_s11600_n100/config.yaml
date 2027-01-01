@@ -1,0 +1,67 @@
+name: l2_grip_s11600_n100
+git:
+  commit: 9a75334c91103f1be1b1081ed4078c1b80586301
+  dirty: true
+mujoco: 3.3.6
+seeds:
+- 11600
+- 11699
+agents:
+- F0:1
+- F0:2
+- F0:3
+- F0:5
+- F0:10
+- F2:1
+- F2:2
+- F2:3
+- F2:5
+- F2:10
+handovers:
+- DESCEND
+- CLOSE
+- SETTLE
+- LIFT_SETTLE
+deltas_mm:
+- -4.0
+- -2.0
+- -1.0
+- -0.5
+- -0.25
+- -0.1
+- 0.1
+- 0.25
+- 0.5
+- 1.0
+- 2.0
+- 4.0
+spec_deltas_mm:
+- -1.0
+- -0.5
+- -0.25
+- -0.1
+- 0.1
+- 0.25
+- 0.5
+- 1.0
+policies:
+  F0:1: runs/2026-12-31_l2_train_F0_s42/policy_e1.npz
+  F0:2: runs/2026-12-31_l2_train_F0_s42/policy_e2.npz
+  F0:3: runs/2026-12-31_l2_train_F0_s42/policy_e3.npz
+  F0:5: runs/2026-12-31_l2_train_F0_s42/policy_e5.npz
+  F0:10: runs/2026-12-31_l2_train_F0_s42/policy_e10.npz
+  F2:1: runs/2026-12-31_l2_train_F2_s42/policy_e1.npz
+  F2:2: runs/2026-12-31_l2_train_F2_s42/policy_e2.npz
+  F2:3: runs/2026-12-31_l2_train_F2_s42/policy_e3.npz
+  F2:5: runs/2026-12-31_l2_train_F2_s42/policy_e5.npz
+  F2:10: runs/2026-12-31_l2_train_F2_s42/policy_e10.npz
+demo_run: runs/2026-12-31_l2_demos_s11000_n20
+l2d_run: runs/2026-12-31_l2_diag_s11600_n100
+test_split_used: false
+new_training: false
+thresholds:
+  tol_mm: 0.5
+  force_diff_N: 1.0
+  obs_div_std: 1.0
+  p_div: 0.1
+note: checkpoints, threshold, model and data unchanged; diagnosis only

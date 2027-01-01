@@ -164,7 +164,7 @@ Observed facts first, then what they suggest. Nothing below is shown to be a cau
 
 **What this does not show.**
 - Only one training seed, 20 demonstrations, one task, and simulation only.
-- The grip head's first error is located (phase, time), not explained.
+- The grip head's first error is located (phase, time), not explained here. The follow-up [L2_GRIP_FAILURE_ANALYSIS.md](L2_GRIP_FAILURE_ANALYSIS.md) (L2-D2) explains it as closed-loop drift: the policy copies its own finger reading.
 - The 0.5 threshold and the absence of hysteresis were held fixed by design, so their effect is not measured.
 
 ## 6. Reproduce

@@ -1,0 +1,13 @@
+can,phase,k_median,t_median_s
+can_empty,DESCEND,210.0,2.1
+can_empty,CLOSE,407.0,4.07
+can_empty,SETTLE,507.0,5.07
+can_empty,LIFT,557.0,5.57
+can_empty,LIFT_SETTLE,853.0,8.53
+can_empty,TRANSPORT,1003.0,10.03
+can_full,DESCEND,332.5,3.325
+can_full,CLOSE,529.5,5.295
+can_full,SETTLE,629.5,6.295
+can_full,LIFT,679.5,6.795
+can_full,LIFT_SETTLE,1106.5,11.065
+can_full,TRANSPORT,1256.5,12.565

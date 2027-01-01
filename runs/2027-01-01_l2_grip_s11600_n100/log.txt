@@ -1,0 +1,100 @@
+[00:30:45] run dir /Users/k/k25032974_sensing/pvs-a4/runs/2027-01-01_l2_grip_s11600_n100
+[00:31:15] progress: 72/100 (R0 - 11671, 2.3 s), elapsed 30 s, eta 12 s
+[00:31:24] progress: 100/100 (R0 - 11699, 1.9 s), elapsed 39 s, eta 0 s
+[00:31:24] stage 1 (R0 log) done in 39 s
+[00:31:24] stage 2: 7200 rollouts
+[00:31:55] progress: 78/7200 (HO:start:expert F0:1 11677, 2.2 s), elapsed 31 s, eta 2805 s
+[00:32:25] progress: 173/7200 (HO:start:expert F0:2 11672, 2.5 s), elapsed 61 s, eta 2485 s
+[00:32:56] progress: 269/7200 (HO:start:expert F0:3 11668, 2.5 s), elapsed 91 s, eta 2352 s
+[00:33:26] progress: 363/7200 (HO:start:expert F0:5 11662, 2.2 s), elapsed 122 s, eta 2289 s
+[00:33:56] progress: 439/7200 (HO:start:expert F0:10 11637, 3.4 s), elapsed 152 s, eta 2335 s
+[00:34:26] progress: 519/7200 (HO:start:expert F2:1 11618, 2.6 s), elapsed 182 s, eta 2338 s
+[00:34:56] progress: 612/7200 (HO:start:expert F2:2 11611, 2.5 s), elapsed 212 s, eta 2279 s
+[00:35:26] progress: 694/7200 (HO:start:expert F2:2 11693, 2.7 s), elapsed 242 s, eta 2268 s
+[00:35:56] progress: 800/7200 (HO:start:expert F2:3 11699, 1.8 s), elapsed 272 s, eta 2177 s
+[00:36:26] progress: 896/7200 (HO:start:expert F2:5 11695, 2.3 s), elapsed 302 s, eta 2126 s
+[00:36:57] progress: 978/7200 (HO:start:expert F2:10 11676, 2.7 s), elapsed 332 s, eta 2114 s
+[00:37:27] progress: 1064/7200 (HO:start:bc F0:1 11663, 2.6 s), elapsed 362 s, eta 2090 s
+[00:37:57] progress: 1156/7200 (HO:start:bc F0:2 11653, 2.5 s), elapsed 392 s, eta 2052 s
+[00:38:27] progress: 1251/7200 (HO:start:bc F0:3 11650, 2.2 s), elapsed 423 s, eta 2011 s
+[00:38:57] progress: 1347/7200 (HO:start:bc F0:5 11645, 2.4 s), elapsed 453 s, eta 1968 s
+[00:39:27] progress: 1430/7200 (HO:start:bc F0:10 11629, 3.0 s), elapsed 483 s, eta 1949 s
+[00:39:58] progress: 1512/7200 (HO:start:bc F2:1 11611, 2.5 s), elapsed 513 s, eta 1931 s
+[00:40:28] progress: 1606/7200 (HO:start:bc F2:2 11605, 2.5 s), elapsed 543 s, eta 1893 s
+[00:40:58] progress: 1685/7200 (HO:start:bc F2:2 11684, 2.6 s), elapsed 574 s, eta 1877 s
+[00:41:28] progress: 1792/7200 (HO:start:bc F2:3 11691, 2.1 s), elapsed 604 s, eta 1822 s
+[00:41:58] progress: 1887/7200 (HO:start:bc F2:5 11686, 2.6 s), elapsed 634 s, eta 1785 s
+[00:42:28] progress: 1970/7200 (HO:start:bc F2:10 11670, 2.9 s), elapsed 664 s, eta 1763 s
+[00:42:59] progress: 2055/7200 (HO:DESCEND:bc F0:1 11654, 2.5 s), elapsed 694 s, eta 1739 s
+[00:43:29] progress: 2142/7200 (HO:DESCEND:bc F0:2 11641, 2.7 s), elapsed 725 s, eta 1711 s
+[00:43:59] progress: 2230/7200 (HO:DESCEND:bc F0:3 11630, 2.0 s), elapsed 755 s, eta 1683 s
+[00:44:30] progress: 2328/7200 (HO:DESCEND:bc F0:5 11627, 2.3 s), elapsed 785 s, eta 1643 s
+[00:45:00] progress: 2415/7200 (HO:DESCEND:bc F0:10 11614, 2.7 s), elapsed 816 s, eta 1616 s
+[00:45:31] progress: 2493/7200 (HO:DESCEND:bc F0:10 11694, 2.1 s), elapsed 847 s, eta 1599 s
+[00:46:01] progress: 2587/7200 (HO:DESCEND:bc F2:1 11686, 2.5 s), elapsed 877 s, eta 1563 s
+[00:46:31] progress: 2670/7200 (HO:DESCEND:bc F2:2 11669, 2.8 s), elapsed 907 s, eta 1539 s
+[00:47:02] progress: 2769/7200 (HO:DESCEND:bc F2:3 11668, 2.0 s), elapsed 938 s, eta 1500 s
+[00:47:32] progress: 2863/7200 (HO:DESCEND:bc F2:5 11660, 2.5 s), elapsed 968 s, eta 1466 s
+[00:48:02] progress: 2945/7200 (HO:DESCEND:bc F2:10 11645, 2.5 s), elapsed 998 s, eta 1441 s
+[00:48:32] progress: 3025/7200 (HO:CLOSE:bc F0:1 11624, 2.6 s), elapsed 1028 s, eta 1418 s
+[00:49:03] progress: 3108/7200 (HO:CLOSE:bc F0:2 11610, 2.8 s), elapsed 1058 s, eta 1393 s
+[00:49:33] progress: 3179/7200 (HO:CLOSE:bc F0:2 11678, 3.1 s), elapsed 1089 s, eta 1377 s
+[00:50:04] progress: 3271/7200 (HO:CLOSE:bc F0:3 11670, 2.4 s), elapsed 1120 s, eta 1345 s
+[00:50:35] progress: 3366/7200 (HO:CLOSE:bc F0:5 11665, 2.8 s), elapsed 1150 s, eta 1310 s
+[00:51:05] progress: 3451/7200 (HO:CLOSE:bc F0:10 11651, 2.5 s), elapsed 1181 s, eta 1283 s
+[00:51:36] progress: 3538/7200 (HO:CLOSE:bc F2:1 11637, 2.4 s), elapsed 1211 s, eta 1254 s
+[00:52:06] progress: 3627/7200 (HO:CLOSE:bc F2:2 11627, 2.6 s), elapsed 1241 s, eta 1223 s
+[00:52:36] progress: 3710/7200 (HO:CLOSE:bc F2:3 11609, 2.1 s), elapsed 1272 s, eta 1196 s
+[00:53:06] progress: 3814/7200 (HO:CLOSE:bc F2:5 11612, 3.0 s), elapsed 1302 s, eta 1156 s
+[00:53:36] progress: 3896/7200 (HO:CLOSE:bc F2:5 11695, 2.7 s), elapsed 1332 s, eta 1130 s
+[00:54:06] progress: 3970/7200 (HO:CLOSE:bc F2:10 11669, 2.9 s), elapsed 1362 s, eta 1108 s
+[00:54:36] progress: 4050/7200 (HO:SETTLE:bc F0:1 11649, 2.4 s), elapsed 1392 s, eta 1083 s
+[00:55:08] progress: 4131/7200 (HO:SETTLE:bc F0:2 11630, 2.9 s), elapsed 1424 s, eta 1058 s
+[00:55:38] progress: 4208/7200 (HO:SETTLE:bc F0:3 11607, 2.0 s), elapsed 1454 s, eta 1034 s
+[00:56:08] progress: 4300/7200 (HO:SETTLE:bc F0:3 11699, 2.3 s), elapsed 1484 s, eta 1001 s
+[00:56:39] progress: 4391/7200 (HO:SETTLE:bc F0:5 11689, 2.8 s), elapsed 1514 s, eta 969 s
+[00:57:09] progress: 4471/7200 (HO:SETTLE:bc F0:10 11670, 2.8 s), elapsed 1545 s, eta 943 s
+[00:57:40] progress: 4560/7200 (HO:SETTLE:bc F2:1 11659, 2.3 s), elapsed 1575 s, eta 912 s
+[00:58:10] progress: 4643/7200 (HO:SETTLE:bc F2:2 11643, 2.7 s), elapsed 1606 s, eta 884 s
+[00:58:40] progress: 4728/7200 (HO:SETTLE:bc F2:3 11627, 2.2 s), elapsed 1636 s, eta 855 s
+[00:59:10] progress: 4819/7200 (HO:SETTLE:bc F2:5 11618, 2.6 s), elapsed 1666 s, eta 823 s
+[00:59:40] progress: 4901/7200 (HO:SETTLE:bc F2:10 11600, 2.7 s), elapsed 1696 s, eta 796 s
+[01:00:11] progress: 4984/7200 (HO:SETTLE:bc F2:10 11683, 2.5 s), elapsed 1727 s, eta 768 s
+[01:00:41] progress: 5066/7200 (HO:LIFT_SETTLE:bc F0:1 11665, 2.6 s), elapsed 1757 s, eta 740 s
+[01:01:11] progress: 5145/7200 (HO:LIFT_SETTLE:bc F0:2 11645, 2.7 s), elapsed 1787 s, eta 714 s
+[01:01:41] progress: 5227/7200 (HO:LIFT_SETTLE:bc F0:3 11625, 2.4 s), elapsed 1817 s, eta 686 s
+[01:02:12] progress: 5319/7200 (HO:LIFT_SETTLE:bc F0:5 11618, 2.4 s), elapsed 1847 s, eta 653 s
+[01:02:42] progress: 5408/7200 (HO:LIFT_SETTLE:bc F0:10 11607, 2.6 s), elapsed 1878 s, eta 622 s
+[01:03:13] progress: 5486/7200 (HO:LIFT_SETTLE:bc F0:10 11685, 2.7 s), elapsed 1909 s, eta 596 s
+[01:03:44] progress: 5578/7200 (HO:LIFT_SETTLE:bc F2:1 11677, 2.3 s), elapsed 1939 s, eta 564 s
+[01:04:14] progress: 5666/7200 (HO:LIFT_SETTLE:bc F2:2 11665, 2.6 s), elapsed 1969 s, eta 533 s
+[01:04:44] progress: 5758/7200 (HO:LIFT_SETTLE:bc F2:3 11659, 2.2 s), elapsed 2000 s, eta 501 s
+[01:05:15] progress: 5850/7200 (HO:LIFT_SETTLE:bc F2:5 11649, 2.5 s), elapsed 2031 s, eta 469 s
+[01:05:46] progress: 5936/7200 (HO:LIFT_SETTLE:bc F2:10 11635, 2.7 s), elapsed 2062 s, eta 439 s
+[01:06:16] progress: 6021/7200 (D:-4.00 - 11620, 2.3 s), elapsed 2092 s, eta 410 s
+[01:06:46] progress: 6108/7200 (D:-2.00 - 11607, 2.5 s), elapsed 2122 s, eta 379 s
+[01:07:17] progress: 6199/7200 (D:-2.00 - 11698, 2.4 s), elapsed 2152 s, eta 348 s
+[01:07:47] progress: 6288/7200 (D:-1.00 - 11687, 2.4 s), elapsed 2183 s, eta 317 s
+[01:08:17] progress: 6372/7200 (D:-0.50 - 11671, 2.5 s), elapsed 2213 s, eta 288 s
+[01:08:47] progress: 6457/7200 (D:-0.25 - 11656, 2.5 s), elapsed 2243 s, eta 258 s
+[01:09:17] progress: 6543/7200 (D:-0.10 - 11642, 2.5 s), elapsed 2273 s, eta 228 s
+[01:09:47] progress: 6632/7200 (D:+0.10 - 11631, 2.3 s), elapsed 2303 s, eta 197 s
+[01:10:18] progress: 6718/7200 (D:+0.25 - 11617, 2.4 s), elapsed 2333 s, eta 167 s
+[01:10:48] progress: 6804/7200 (D:+0.50 - 11603, 2.4 s), elapsed 2364 s, eta 138 s
+[01:11:18] progress: 6892/7200 (D:+0.50 - 11691, 2.3 s), elapsed 2394 s, eta 107 s
+[01:11:48] progress: 6977/7200 (D:+1.00 - 11676, 2.6 s), elapsed 2424 s, eta 77 s
+[01:12:18] progress: 7067/7200 (D:+2.00 - 11666, 2.4 s), elapsed 2454 s, eta 46 s
+[01:12:49] progress: 7155/7200 (D:+4.00 - 11656, 1.9 s), elapsed 2484 s, eta 16 s
+[01:13:04] progress: 7200/7200 (D:+4.00 - 11699, 2.3 s), elapsed 2499 s, eta 0 s
+[01:13:04] rollouts done in 2539 s; analysing
+[01:13:05] demonstrations: train [11001, 11002, 11004, 11005, 11006, 11007, 11008, 11009, 11011, 11012, 11014, 11015, 11016, 11017], val [11000, 11018, 11019] (test [11003, 11010, 11013] not loaded)
+[01:13:05] gates (compared, mismatched): {'R0': [200, 0], 'HO:start:expert': [2000, 0], 'HO:start:bc': [2000, 0], 'pre_handover_obs_equal': [6000, 6000]}
+[01:13:14] open/closed-loop errors written
+[01:13:53] NN: {'close_frac_gt1': 0.07693640016627408, 'close_frac_gt5': 0.007239850353332409, 'conflict_gt1_dfinger_p50_mm': 0.3585963845252991, 'all_dfinger_p50_mm': 0.0004713510861620307, 'conflict_gt1_dfinger_lt05_frac': 0.5317220543806647, 'n': 57735, 'median_dist': 0.3211107850074768}
+[01:13:56] done: /Users/k/k25032974_sensing/pvs-a4/runs/2027-01-01_l2_grip_s11600_n100
+[01:16:29] re-analysing saved results
+[01:16:29] demonstrations: train [11001, 11002, 11004, 11005, 11006, 11007, 11008, 11009, 11011, 11012, 11014, 11015, 11016, 11017], val [11000, 11018, 11019] (test [11003, 11010, 11013] not loaded)
+[01:16:29] gates (compared, mismatched): {'R0': [200, 0], 'HO:start:expert': [2000, 0], 'HO:start:bc': [2000, 0], 'pre_handover_obs_equal': [6000, 0]}
+[01:16:37] open/closed-loop errors written
+[01:17:11] NN: {'close_frac_gt1': 0.07693640016627408, 'close_frac_gt5': 0.007239850353332409, 'conflict_gt1_dfinger_p50_mm': 0.3585963845252991, 'all_dfinger_p50_mm': 0.0004713510861620307, 'conflict_gt1_dfinger_lt05_frac': 0.5317220543806647, 'n': 57735, 'median_dist': 0.3211107850074768}
+[01:17:14] done; gates {'R0': [200, 0], 'HO:start:expert': [2000, 0], 'HO:start:bc': [2000, 0], 'pre_handover_obs_equal': [6000, 0]}
