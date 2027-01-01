@@ -27,14 +27,16 @@ M_CRUSHABLE = crush.M_CRUSHABLE
 F_CRUSH = crush.F_CRUSH_CRITERION
 
 
-def collect(seed: int, pol):
-    """One DAgger rollout: BC grip, expert trigger. Returns (rows, episode dict for bc.save_episode, info)."""
+def collect(seed: int, pol, handover="start", delta=0.0):
+    """One DAgger rollout: BC grip, expert trigger. Returns (rows, episode dict for bc.save_episode, info).
+    L2-G (DART) passes pol=None, handover=None and a noise schedule as delta: the expert's grip plus noise,
+    labelled and truncated the same way."""
     trig = {}
 
     def post(scene, ctl, i, agent):
         trig.setdefault(i, []).append(bool(ctl._triggered))
 
-    rows, cans = gd.run(seed, pol, handover="start", trig="expert", post_hook=post)
+    rows, cans = gd.run(seed, pol, handover=handover, trig="expert", delta=delta, post_hook=post)
     out, info = [], []
     outcome = {r["can"]: r["outcome_s3"] for r in rows}
     for i, c in enumerate(cans):

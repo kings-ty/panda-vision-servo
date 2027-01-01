@@ -173,7 +173,7 @@ class Trainer:
 
     def run_epoch(self):
         w = self.train_w
-        idx = self.sampler.draw(len(w))
+        idx = self.sampler.draw(getattr(self, "draw_n", None) or len(w))   # L2-G: fixed draws per epoch
         self.model.train()
         tot = 0.0
         for b in range(0, len(idx), self.batch):

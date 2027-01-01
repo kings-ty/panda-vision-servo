@@ -6,7 +6,8 @@ One agent, always on the early_max_tare base (the expert's script, configuration
             the rest of the can. The policy's trigger has the expert trigger's side effects (as
             L2-D's R3x). trig="expert" keeps the expert trigger throughout (L2-D's R1 when
             handover="start").
-  delta     the expert's grip plus a constant offset (m), clipped to [0, OPEN]; the expert trigger.
+  delta     the expert's grip plus a constant offset (m), or a schedule delta(ctl, k) -> m (L2-G),
+            clipped to [0, OPEN]; the expert trigger.
 At every step but the episode's first the 21-value observation is read at the start of the step (as
 every L2 and L2-D condition), the policy is evaluated on its window whether it acts or not, and the
 expert's planned grip for that tick (`g_planned`, what the expert would command in this controller
@@ -82,6 +83,8 @@ class GripProbeAgent:
             L["plan"][k] = float(g)
             L["bc_on"][k] = st["bc"]
             if self.handover is None:
+                if callable(self.delta):                # L2-G: a schedule delta(ctl, k) -> m
+                    return float(np.clip(g + self.delta(c, k), 0.0, OPEN))
                 return float(np.clip(g + self.delta, 0.0, OPEN)) if self.delta else None
             return float(np.clip(a[0], 0.0, OPEN)) if st["bc"] else None
         ctl.grip_controller = grip
