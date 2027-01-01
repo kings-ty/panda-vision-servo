@@ -1,0 +1,94 @@
+name: arm_s5_eval_s9700
+git:
+  commit: ea64dfa8fe4c41182f2b1cc8fe7880450ca20bc5
+  dirty: true
+mujoco: 3.3.6
+script: scripts/arm_s5_eval.py eval
+seeds:
+- 9700
+- 100
+mus:
+- 0.3
+- 1.0
+objects:
+- name: can_empty
+  kind: can
+  shape: cylinder
+  mass: 0.015
+  radius: 0.033
+  half_x: 0.0
+  height: 0.115
+- name: can_full
+  kind: can
+  shape: cylinder
+  mass: 0.35
+  radius: 0.033
+  half_x: 0.0
+  height: 0.115
+- name: bottle_a
+  kind: bottle
+  shape: cylinder
+  mass: 0.025
+  radius: 0.03
+  half_x: 0.0
+  height: 0.2
+- name: bottle_b
+  kind: bottle
+  shape: cylinder
+  mass: 0.025
+  radius: 0.03
+  half_x: 0.0
+  height: 0.2
+- name: carton_a
+  kind: carton
+  shape: box
+  mass: 0.03
+  radius: 0.02
+  half_x: 0.03
+  height: 0.1
+- name: carton_b
+  kind: carton
+  shape: box
+  mass: 0.03
+  radius: 0.02
+  half_x: 0.03
+  height: 0.1
+- name: cube_a
+  kind: cube
+  shape: box
+  mass: 0.1
+  radius: 0.025
+  half_x: 0.025
+  height: 0.05
+- name: cube_b
+  kind: cube
+  shape: box
+  mass: 0.1
+  radius: 0.025
+  half_x: 0.025
+  height: 0.05
+rule:
+  can: bin_green
+  bottle: bin_blue
+  carton: bin_blue
+  cube: null
+area:
+- - 0.57
+  - 0.0
+- - 0.15
+  - 0.13
+min_gap: 0.03
+grip_by_kind:
+  can: early_max_tare
+  bottle: fixed_gentle
+  carton: fixed_gentle
+clear_fingers_m: 0.06
+clear_carried_m: 0.03
+release_clear_m: 0.02
+f_crush: 20.0
+palm_clearance: 0.003
+grip: STRONG (docs/arm/S2.md)
+pose: GT
+class: GT label
+criteria: 'per mu: picked sorted >= 90%, wrong bin <= 2%, cubes stayed >= 95%, empty
+  can crushed <= 2%, no instability'

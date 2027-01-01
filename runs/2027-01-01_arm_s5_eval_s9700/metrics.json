@@ -1,0 +1,187 @@
+{
+  "by_mu": {
+    "0.3": {
+      "sorted": {
+        "k": 579,
+        "n": 600,
+        "rate": 0.965,
+        "ci95": [
+          0.9470875767846414,
+          0.9769958252201227
+        ]
+      },
+      "wrong_bin": {
+        "k": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.006361933328210577
+        ]
+      },
+      "cubes_stayed": {
+        "k": 200,
+        "n": 200,
+        "rate": 1.0,
+        "ci95": [
+          0.9811539940816791,
+          1.0
+        ]
+      },
+      "empty_crushed": {
+        "k": 5,
+        "n": 100,
+        "rate": 0.05,
+        "ci95": [
+          0.02154336145631356,
+          0.11175196527208817
+        ]
+      },
+      "unstable": 0,
+      "by_kind": {
+        "can": {
+          "k": 186,
+          "n": 200,
+          "rate": 0.93,
+          "ci95": [
+            0.8859442178331628,
+            0.9578482170770813
+          ]
+        },
+        "bottle": {
+          "k": 198,
+          "n": 200,
+          "rate": 0.99,
+          "ci95": [
+            0.9642775148038205,
+            0.9972533993962251
+          ]
+        },
+        "carton": {
+          "k": 195,
+          "n": 200,
+          "rate": 0.975,
+          "ci95": [
+            0.9428208558483829,
+            0.9892754385292123
+          ]
+        }
+      },
+      "outcomes": {
+        "bottle:floor": 2,
+        "bottle:sorted": 198,
+        "can:crushed": 5,
+        "can:floor": 7,
+        "can:not_moved": 2,
+        "can:sorted": 186,
+        "carton:floor": 5,
+        "carton:sorted": 195,
+        "cube:stayed": 200
+      },
+      "floor_kind": {
+        "can:dropped": 11,
+        "bottle:dropped": 2,
+        "carton:displaced": 3,
+        "carton:dropped": 2
+      },
+      "episodes_all_sorted": 86,
+      "episodes": 100,
+      "pass": {
+        "sorted": true,
+        "wrong_bin": true,
+        "cubes_stayed": true,
+        "empty_crushed": false,
+        "no_instability": true
+      }
+    },
+    "1.0": {
+      "sorted": {
+        "k": 599,
+        "n": 600,
+        "rate": 0.9983333333333333,
+        "ci95": [
+          0.9906202004134312,
+          0.9997057393694524
+        ]
+      },
+      "wrong_bin": {
+        "k": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.006361933328210577
+        ]
+      },
+      "cubes_stayed": {
+        "k": 200,
+        "n": 200,
+        "rate": 1.0,
+        "ci95": [
+          0.9811539940816791,
+          1.0
+        ]
+      },
+      "empty_crushed": {
+        "k": 1,
+        "n": 100,
+        "rate": 0.01,
+        "ci95": [
+          0.0017673865655472645,
+          0.0544875247609346
+        ]
+      },
+      "unstable": 0,
+      "by_kind": {
+        "can": {
+          "k": 199,
+          "n": 200,
+          "rate": 0.995,
+          "ci95": [
+            0.9722256001302286,
+            0.999116854010634
+          ]
+        },
+        "bottle": {
+          "k": 200,
+          "n": 200,
+          "rate": 1.0,
+          "ci95": [
+            0.9811539940816791,
+            1.0
+          ]
+        },
+        "carton": {
+          "k": 200,
+          "n": 200,
+          "rate": 1.0,
+          "ci95": [
+            0.9811539940816791,
+            1.0
+          ]
+        }
+      },
+      "outcomes": {
+        "bottle:sorted": 200,
+        "can:crushed": 1,
+        "can:sorted": 199,
+        "carton:sorted": 200,
+        "cube:stayed": 200
+      },
+      "floor_kind": {},
+      "episodes_all_sorted": 99,
+      "episodes": 100,
+      "pass": {
+        "sorted": true,
+        "wrong_bin": true,
+        "cubes_stayed": true,
+        "empty_crushed": true,
+        "no_instability": true
+      }
+    }
+  },
+  "all_pass": false,
+  "wall_s": 384.49437504203524,
+  "pool_reruns": [],
+  "pool_incidents": []
+}
