@@ -102,7 +102,8 @@ GRIP_BY_KIND = {"can": "early_max_tare", "bottle": "fixed_gentle", "carton": "fi
 
 def run_mixed_episode(scene: SortScene, seed: int, mu: float = 1.0, grip_by_kind: dict | None = None,
                       task: crush.CrushTask = crush.CrushTask(), max_t_per_obj: float = 60.0,
-                      frame_hook=None) -> dict:
+                      frame_hook=None, order_fn=None) -> dict:
+    """order_fn(scene, order) -> order: optional change of the pick order (diagnosis only)."""
     m = scene.model
     kp0, cone0, en0 = float(m.actuator_gainprm[variants.GRIPPER_ACTUATOR, 0]), m.opt.cone, m.opt.enableflags
     cd0 = [int(m.geom_condim[g]) for g in scene.can_geoms]
@@ -128,6 +129,8 @@ def run_mixed_episode(scene: SortScene, seed: int, mu: float = 1.0, grip_by_kind
         setups = {st: crush.make_setup(st, task, scene, seed, mu, log) for st in set(gbk.values())}
         start = [scene.can_pose(i)[:2, 3].copy() for i in range(len(scene.cans))]
         order = pick_order(scene)
+        if order_fn is not None:
+            order = list(order_fn(scene, order))
         slots = {b.name: 0 for b in scene.bins}
         t0, w0 = robot.time, time.perf_counter()
         rows = {}

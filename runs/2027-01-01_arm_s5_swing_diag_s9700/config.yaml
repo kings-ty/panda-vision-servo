@@ -1,0 +1,18 @@
+name: arm_s5_swing_diag_s9700
+git:
+  commit: c55ce29185a6e05fa09643cc338ece865779a49a
+  dirty: true
+mujoco: 3.3.6
+script: scripts/arm_s5_swing_diag.py
+mu: 0.3
+seeds:
+- 9700
+- 100
+orders:
+- s5b
+- swapped
+swing_deg: 90.0
+onset_deg: 10.0
+pre_s: 0.1
+note: diagnosis of S5b (runs/2027-01-01_arm_s5_eval_s9700); same code and settings,
+  nothing tuned
