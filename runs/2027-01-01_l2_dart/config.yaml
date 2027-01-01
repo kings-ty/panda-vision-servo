@@ -1,0 +1,99 @@
+name: l2_dart
+git:
+  commit: c6d43425e9a5add96704ed07c878d9246baf93af
+  dirty: false
+mujoco: 3.3.6
+plan: docs/L2_DART_PLAN.md
+demo_run: runs/2026-12-31_l2_demos_s11000_n20
+clean_models: runs/2027-01-01_l2_obs
+split:
+  train:
+  - 11001
+  - 11002
+  - 11004
+  - 11005
+  - 11006
+  - 11007
+  - 11008
+  - 11009
+  - 11011
+  - 11012
+  - 11014
+  - 11015
+  - 11016
+  - 11017
+  val:
+  - 11000
+  - 11018
+  - 11019
+  test:
+  - 11003
+  - 11010
+  - 11013
+labels:
+  A0: clean A
+  C0: clean C
+  AD: DART A
+  CD: DART C
+train_seeds:
+- 42
+- 123
+- 2026
+epochs: 10
+draws_per_epoch: 57735
+checkpoints:
+- 3
+- 5
+- 10
+dev_seeds:
+- 11600
+- 11699
+final_seeds:
+- 11800
+- 100
+modes:
+- R1
+- R3x
+sampler: F0
+lr: 0.001
+batch: 256
+seeds:
+  train:
+  - 11001
+  - 11002
+  - 11004
+  - 11005
+  - 11006
+  - 11007
+  - 11008
+  - 11009
+  - 11011
+  - 11012
+  - 11014
+  - 11015
+  - 11016
+  - 11017
+  val:
+  - 11000
+  - 11018
+  - 11019
+  test:
+  - 11003
+  - 11010
+  - 11013
+  dev:
+  - 11600
+  - 11699
+  final:
+  - 11800
+  - 11899
+noise:
+  seg_s: 0.2
+  sigmas_tried_in_order_mm:
+  - 3
+  - 2
+  - 1
+  rule: '>= 80% of cans not truncated'
+e_norm:
+- 0.9136757850646973
+- 0.7859703302383423

@@ -1,0 +1,102 @@
+[23:12:10] run dir /Users/k/k25032974_sensing/pvs-l2f/runs/2027-01-01_l2_dart
+[23:12:16] collect sigma 3 mm: 7/14, 5 s
+[23:12:18] collect sigma 3 mm: 14/14, 7 s
+[23:12:18] sigma 3 mm: 0.54 of cans not truncated, {'none': 15, 'crush': 13, 'retry': 0, 'floor': 0}
+[23:12:22] collect sigma 2 mm: 7/14, 4 s
+[23:12:24] collect sigma 2 mm: 14/14, 7 s
+[23:12:24] sigma 2 mm: 0.82 of cans not truncated, {'none': 23, 'crush': 2, 'retry': 0, 'floor': 3}
+[23:12:25] sigma 2 mm; DART train windows 50906 (clean 57735)
+[23:12:30] seed 42: AD val MAE e10 0.323 mm, CD val MAE e10 0.380 mm
+[23:12:35] seed 123: AD val MAE e10 0.283 mm, CD val MAE e10 0.282 mm
+[23:12:39] seed 2026: AD val MAE e10 0.316 mm, CD val MAE e10 0.339 mm
+[23:13:02] progress: 60/60 (C0_s2026 e10 R1 11609), elapsed 23 s, eta 0 s
+[23:13:03] reuse check: 60 rollouts, 0 differ from L2-F
+[23:13:03] dev evaluation R1: ['AD', 'CD']
+[23:13:33] progress: 78/1800 (AD_s42 e3 R1 11677), elapsed 30 s, eta 667 s
+[23:14:03] progress: 173/1800 (AD_s123 e3 R1 11674), elapsed 60 s, eta 567 s
+[23:14:33] progress: 255/1800 (AD_s2026 e3 R1 11654), elapsed 90 s, eta 548 s
+[23:15:03] progress: 334/1800 (CD_s42 e3 R1 11633), elapsed 121 s, eta 529 s
+[23:15:33] progress: 412/1800 (CD_s123 e3 R1 11611), elapsed 151 s, eta 507 s
+[23:16:03] progress: 498/1800 (CD_s123 e3 R1 11698), elapsed 181 s, eta 472 s
+[23:16:33] progress: 568/1800 (CD_s2026 e3 R1 11667), elapsed 211 s, eta 457 s
+[23:17:03] progress: 652/1800 (AD_s42 e5 R1 11651), elapsed 241 s, eta 424 s
+[23:17:34] progress: 745/1800 (AD_s123 e5 R1 11644), elapsed 271 s, eta 384 s
+[23:18:04] progress: 843/1800 (AD_s2026 e5 R1 11642), elapsed 301 s, eta 342 s
+[23:18:35] progress: 929/1800 (CD_s42 e5 R1 11628), elapsed 332 s, eta 311 s
+[23:19:05] progress: 985/1800 (CD_s42 e5 R1 11684), elapsed 362 s, eta 300 s
+[23:19:35] progress: 1051/1800 (CD_s123 e5 R1 11650), elapsed 393 s, eta 280 s
+[23:20:05] progress: 1114/1800 (CD_s2026 e5 R1 11614), elapsed 423 s, eta 260 s
+[23:20:36] progress: 1181/1800 (CD_s2026 e5 R1 11681), elapsed 453 s, eta 237 s
+[23:21:06] progress: 1264/1800 (AD_s42 e10 R1 11663), elapsed 483 s, eta 205 s
+[23:21:36] progress: 1345/1800 (AD_s123 e10 R1 11643), elapsed 513 s, eta 174 s
+[23:22:06] progress: 1426/1800 (AD_s2026 e10 R1 11626), elapsed 544 s, eta 143 s
+[23:22:37] progress: 1508/1800 (CD_s42 e10 R1 11607), elapsed 574 s, eta 111 s
+[23:23:07] progress: 1578/1800 (CD_s42 e10 R1 11677), elapsed 604 s, eta 85 s
+[23:23:38] progress: 1647/1800 (CD_s123 e10 R1 11646), elapsed 635 s, eta 59 s
+[23:24:08] progress: 1711/1800 (CD_s2026 e10 R1 11610), elapsed 665 s, eta 35 s
+[23:24:38] progress: 1782/1800 (CD_s2026 e10 R1 11681), elapsed 695 s, eta 7 s
+[23:24:46] progress: 1800/1800 (CD_s2026 e10 R1 11699), elapsed 703 s, eta 0 s
+[23:24:46] dev evaluation R3x: ['AD', 'CD']
+[23:25:17] progress: 71/1800 (AD_s42 e3 R3x 11671), elapsed 31 s, eta 749 s
+[23:25:47] progress: 159/1800 (AD_s123 e3 R3x 11658), elapsed 61 s, eta 628 s
+[23:26:17] progress: 233/1800 (AD_s2026 e3 R3x 11632), elapsed 91 s, eta 612 s
+[23:26:47] progress: 297/1800 (AD_s2026 e3 R3x 11696), elapsed 121 s, eta 613 s
+[23:27:18] progress: 366/1800 (CD_s42 e3 R3x 11665), elapsed 152 s, eta 594 s
+[23:27:48] progress: 442/1800 (CD_s123 e3 R3x 11640), elapsed 182 s, eta 559 s
+[23:28:19] progress: 522/1800 (CD_s2026 e3 R3x 11622), elapsed 213 s, eta 521 s
+[23:28:49] progress: 590/1800 (CD_s2026 e3 R3x 11689), elapsed 243 s, eta 498 s
+[23:29:20] progress: 670/1800 (AD_s42 e5 R3x 11669), elapsed 274 s, eta 462 s
+[23:29:50] progress: 750/1800 (AD_s123 e5 R3x 11650), elapsed 304 s, eta 426 s
+[23:30:21] progress: 852/1800 (AD_s2026 e5 R3x 11651), elapsed 335 s, eta 372 s
+[23:30:51] progress: 934/1800 (CD_s42 e5 R3x 11633), elapsed 365 s, eta 338 s
+[23:31:21] progress: 995/1800 (CD_s42 e5 R3x 11694), elapsed 395 s, eta 320 s
+[23:31:51] progress: 1068/1800 (CD_s123 e5 R3x 11667), elapsed 425 s, eta 292 s
+[23:32:21] progress: 1137/1800 (CD_s2026 e5 R3x 11636), elapsed 456 s, eta 266 s
+[23:32:52] progress: 1212/1800 (AD_s42 e10 R3x 11611), elapsed 486 s, eta 236 s
+[23:33:22] progress: 1314/1800 (AD_s123 e10 R3x 11613), elapsed 516 s, eta 191 s
+[23:33:52] progress: 1395/1800 (AD_s123 e10 R3x 11695), elapsed 546 s, eta 159 s
+[23:34:23] progress: 1481/1800 (AD_s2026 e10 R3x 11680), elapsed 577 s, eta 124 s
+[23:34:53] progress: 1553/1800 (CD_s42 e10 R3x 11652), elapsed 607 s, eta 97 s
+[23:35:24] progress: 1619/1800 (CD_s123 e10 R3x 11619), elapsed 638 s, eta 71 s
+[23:35:54] progress: 1694/1800 (CD_s123 e10 R3x 11693), elapsed 668 s, eta 42 s
+[23:36:24] progress: 1768/1800 (CD_s2026 e10 R3x 11667), elapsed 698 s, eta 13 s
+[23:36:36] progress: 1800/1800 (CD_s2026 e10 R3x 11699), elapsed 710 s, eta 0 s
+[23:36:46] audit states: 7/30, 6 s
+[23:36:49] audit states: 14/30, 8 s
+[23:36:52] audit states: 21/30, 12 s
+[23:36:54] audit states: 28/30, 14 s
+[23:36:55] audit states: 30/30, 15 s
+[23:37:08] audit: tau 7.63; coverage beyond tau (all): clean_train 0.156, dart_train 0.163
+[23:37:08] done: /Users/k/k25032974_sensing/pvs-l2f/runs/2027-01-01_l2_dart
+[23:37:50] progress: 68/2400 (A0_s42 e10 R1 11867), elapsed 30 s, eta 1044 s
+[23:38:20] progress: 152/2400 (A0_s123 e10 R1 11851), elapsed 61 s, eta 895 s
+[23:38:50] progress: 235/2400 (A0_s2026 e10 R1 11837), elapsed 91 s, eta 837 s
+[23:39:21] progress: 320/2400 (C0_s42 e10 R1 11820), elapsed 122 s, eta 792 s
+[23:39:51] progress: 401/2400 (C0_s123 e10 R1 11801), elapsed 152 s, eta 757 s
+[23:40:21] progress: 470/2400 (C0_s123 e10 R1 11869), elapsed 182 s, eta 747 s
+[23:40:51] progress: 549/2400 (C0_s2026 e10 R1 11847), elapsed 212 s, eta 715 s
+[23:41:22] progress: 643/2400 (AD_s42 e10 R1 11842), elapsed 242 s, eta 662 s
+[23:41:52] progress: 728/2400 (AD_s123 e10 R1 11828), elapsed 272 s, eta 626 s
+[23:42:23] progress: 817/2400 (AD_s2026 e10 R1 11817), elapsed 304 s, eta 588 s
+[23:42:53] progress: 903/2400 (CD_s42 e10 R1 11802), elapsed 334 s, eta 553 s
+[23:43:23] progress: 977/2400 (CD_s42 e10 R1 11876), elapsed 364 s, eta 530 s
+[23:43:53] progress: 1042/2400 (CD_s123 e10 R1 11841), elapsed 394 s, eta 513 s
+[23:44:24] progress: 1109/2400 (CD_s2026 e10 R1 11808), elapsed 424 s, eta 494 s
+[23:44:54] progress: 1186/2400 (CD_s2026 e10 R1 11885), elapsed 455 s, eta 465 s
+[23:45:25] progress: 1262/2400 (A0_s42 e10 R3x 11861), elapsed 486 s, eta 438 s
+[23:45:55] progress: 1347/2400 (A0_s123 e10 R3x 11847), elapsed 516 s, eta 403 s
+[23:46:26] progress: 1441/2400 (A0_s2026 e10 R3x 11840), elapsed 546 s, eta 363 s
+[23:46:56] progress: 1535/2400 (C0_s42 e10 R3x 11834), elapsed 577 s, eta 325 s
+[23:47:27] progress: 1617/2400 (C0_s123 e10 R3x 11817), elapsed 607 s, eta 294 s
+[23:47:57] progress: 1682/2400 (C0_s123 e10 R3x 11881), elapsed 637 s, eta 272 s
+[23:48:27] progress: 1764/2400 (C0_s2026 e10 R3x 11863), elapsed 667 s, eta 241 s
+[23:48:57] progress: 1862/2400 (AD_s42 e10 R3x 11861), elapsed 698 s, eta 202 s
+[23:49:27] progress: 1953/2400 (AD_s123 e10 R3x 11853), elapsed 728 s, eta 167 s
+[23:49:58] progress: 2044/2400 (AD_s2026 e10 R3x 11846), elapsed 758 s, eta 132 s
+[23:50:28] progress: 2128/2400 (CD_s42 e10 R3x 11827), elapsed 788 s, eta 101 s
+[23:50:58] progress: 2198/2400 (CD_s42 e10 R3x 11897), elapsed 819 s, eta 75 s
+[23:51:28] progress: 2265/2400 (CD_s123 e10 R3x 11864), elapsed 849 s, eta 51 s
+[23:51:58] progress: 2332/2400 (CD_s2026 e10 R3x 11832), elapsed 879 s, eta 26 s
+[23:52:28] progress: 2392/2400 (CD_s2026 e10 R3x 11891), elapsed 909 s, eta 3 s
+[23:52:32] progress: 2400/2400 (CD_s2026 e10 R3x 11898), elapsed 913 s, eta 0 s
+[23:52:33] final done

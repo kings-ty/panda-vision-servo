@@ -1,6 +1,6 @@
 # L2-G — data audit and noise-injected demonstrations (DART) for the grip head (plan and criteria)
 
-**Status:** written and committed on 2027-01-01 **before** any code for this step and before any result. The user approved the whole sequence ("해봐 다"), so implementation follows directly. The criteria below are frozen by this commit. Branch `track-c/l2-dart`. Simulation only, no real robot, no sim-to-real claim.
+**Status:** written and committed on 2027-01-01 **before** any code for this step and before any result. Run on 2027-01-01. Results: [L2_DART.md](L2_DART.md) (criterion 2 met on development and final seeds; criterion 1 not met). The user approved the whole sequence ("해봐 다"), so implementation follows directly. The criteria below are frozen by this commit. Branch `track-c/l2-dart`. Simulation only, no real robot, no sim-to-real claim.
 
 ## Why this step
 The L2 line so far changed the **model side** or the **sampling** of one fixed data set:
