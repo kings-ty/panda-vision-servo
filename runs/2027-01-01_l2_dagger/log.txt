@@ -1,0 +1,75 @@
+[09:51:13] run dir /Users/k/k25032974_sensing/pvs-a4/runs/2027-01-01_l2_dagger
+[09:51:13] expert demo pool: 60 episodes
+[09:51:38] progress: 60/60 (expert  13059, 2.0 s), elapsed 25 s, eta 0 s
+[09:51:38] demo pool windows: 244423
+[09:51:46] round 0 trained; evaluating
+[09:52:16] progress: 85/1800 (eval bc_r0_s42 11684, 2.2 s), elapsed 30 s, eta 610 s
+[09:52:46] progress: 177/1800 (eval bc_r0_s42 11676, 2.3 s), elapsed 60 s, eta 553 s
+[09:53:16] progress: 266/1800 (eval bc_r0_s42 11665, 2.6 s), elapsed 91 s, eta 522 s
+[09:53:47] progress: 348/1800 (eval bc_r0_s42 11649, 2.7 s), elapsed 121 s, eta 505 s
+[09:54:17] progress: 430/1800 (eval bc_r0_s42 11629, 3.0 s), elapsed 152 s, eta 483 s
+[09:54:48] progress: 506/1800 (eval bc_r0_s42 11605, 2.7 s), elapsed 182 s, eta 466 s
+[09:55:18] progress: 578/1800 (eval bc_r0_s42 11678, 2.2 s), elapsed 213 s, eta 449 s
+[09:55:48] progress: 657/1800 (eval bc_r0_s123 11657, 2.3 s), elapsed 243 s, eta 422 s
+[09:56:19] progress: 736/1800 (eval bc_r0_s123 11635, 2.3 s), elapsed 273 s, eta 395 s
+[09:56:49] progress: 815/1800 (eval bc_r0_s123 11615, 2.0 s), elapsed 303 s, eta 366 s
+[09:57:19] progress: 908/1800 (eval bc_r0_s123 11608, 2.3 s), elapsed 333 s, eta 327 s
+[09:57:49] progress: 989/1800 (eval bc_r0_s123 11689, 2.7 s), elapsed 363 s, eta 298 s
+[09:58:20] progress: 1068/1800 (eval bc_r0_s123 11667, 2.6 s), elapsed 394 s, eta 270 s
+[09:58:50] progress: 1157/1800 (eval bc_r0_s123 11656, 2.5 s), elapsed 424 s, eta 236 s
+[09:59:20] progress: 1249/1800 (eval bc_r0_s2026 11648, 2.7 s), elapsed 455 s, eta 201 s
+[09:59:51] progress: 1341/1800 (eval bc_r0_s2026 11640, 2.0 s), elapsed 485 s, eta 166 s
+[10:00:21] progress: 1437/1800 (eval bc_r0_s2026 11638, 1.9 s), elapsed 515 s, eta 130 s
+[10:00:51] progress: 1541/1800 (eval bc_r0_s2026 11640, 1.8 s), elapsed 545 s, eta 92 s
+[10:01:21] progress: 1638/1800 (eval bc_r0_s2026 11636, 2.8 s), elapsed 575 s, eta 57 s
+[10:01:52] progress: 1731/1800 (eval bc_r0_s2026 11631, 2.2 s), elapsed 607 s, eta 24 s
+[10:02:15] progress: 1800/1800 (eval bc_r0_s2026 11699, 2.0 s), elapsed 630 s, eta 0 s
+[10:02:15] round 1: collecting with the round 0 policies
+[10:02:35] progress: 42/42 (collect bc_r0_s2026 12111, 3.0 s), elapsed 19 s, eta 0 s
+[10:03:00] round 1 trained (71981 windows for seed 2026); evaluating
+[10:03:31] progress: 92/3600 (eval dagger_r1_s42 11691, 1.7 s), elapsed 30 s, eta 1153 s
+[10:04:01] progress: 201/3600 (eval dagger_r1_s42 11602, 1.8 s), elapsed 61 s, eta 1026 s
+[10:04:31] progress: 294/3600 (eval dagger_r1_s42 11692, 2.6 s), elapsed 91 s, eta 1022 s
+[10:05:02] progress: 383/3600 (eval dagger_r1_s42 11682, 2.5 s), elapsed 122 s, eta 1022 s
+[10:05:32] progress: 474/3600 (eval dagger_r1_s42 11673, 2.5 s), elapsed 152 s, eta 1003 s
+[10:06:03] progress: 553/3600 (eval dagger_r1_s42 11652, 2.8 s), elapsed 182 s, eta 1005 s
+[10:06:33] progress: 652/3600 (eval demo_r1_s42 11652, 1.8 s), elapsed 213 s, eta 961 s
+[10:07:03] progress: 758/3600 (eval demo_r1_s42 11657, 1.9 s), elapsed 243 s, eta 910 s
+[10:07:33] progress: 842/3600 (eval demo_r1_s42 11641, 2.8 s), elapsed 273 s, eta 894 s
+[10:08:04] progress: 914/3600 (eval demo_r1_s42 11612, 3.4 s), elapsed 303 s, eta 891 s
+[10:08:34] progress: 985/3600 (eval demo_r1_s42 11683, 3.6 s), elapsed 334 s, eta 886 s
+[10:09:04] progress: 1076/3600 (eval demo_r1_s42 11675, 2.5 s), elapsed 364 s, eta 853 s
+[10:09:34] progress: 1157/3600 (eval demo_r1_s42 11657, 2.0 s), elapsed 394 s, eta 831 s
+[10:10:04] progress: 1237/3600 (eval dagger_r1_s123 11636, 2.4 s), elapsed 424 s, eta 809 s
+[10:10:34] progress: 1321/3600 (eval dagger_r1_s123 11620, 2.6 s), elapsed 454 s, eta 783 s
+[10:11:04] progress: 1395/3600 (eval dagger_r1_s123 11693, 3.4 s), elapsed 484 s, eta 765 s
+[10:11:35] progress: 1478/3600 (eval dagger_r1_s123 11677, 2.3 s), elapsed 514 s, eta 738 s
+[10:12:05] progress: 1564/3600 (eval dagger_r1_s123 11663, 3.0 s), elapsed 545 s, eta 709 s
+[10:12:35] progress: 1644/3600 (eval dagger_r1_s123 11644, 2.4 s), elapsed 575 s, eta 684 s
+[10:13:05] progress: 1729/3600 (eval dagger_r1_s123 11628, 2.4 s), elapsed 605 s, eta 655 s
+[10:13:37] progress: 1814/3600 (eval demo_r1_s123 11613, 3.3 s), elapsed 636 s, eta 626 s
+[10:14:08] progress: 1888/3600 (eval demo_r1_s123 11689, 2.6 s), elapsed 667 s, eta 605 s
+[10:14:38] progress: 1964/3600 (eval demo_r1_s123 11663, 2.4 s), elapsed 697 s, eta 581 s
+[10:15:08] progress: 2044/3600 (eval demo_r1_s123 11643, 2.4 s), elapsed 727 s, eta 554 s
+[10:15:39] progress: 2131/3600 (eval demo_r1_s123 11630, 2.3 s), elapsed 758 s, eta 523 s
+[10:16:09] progress: 2219/3600 (eval demo_r1_s123 11618, 2.9 s), elapsed 788 s, eta 491 s
+[10:16:39] progress: 2305/3600 (eval demo_r1_s123 11604, 2.4 s), elapsed 819 s, eta 460 s
+[10:17:09] progress: 2390/3600 (eval demo_r1_s123 11689, 2.4 s), elapsed 849 s, eta 430 s
+[10:17:40] progress: 2501/3600 (eval dagger_r1_s2026 11600, 1.9 s), elapsed 879 s, eta 386 s
+[10:18:10] progress: 2604/3600 (eval dagger_r1_s2026 11603, 3.0 s), elapsed 910 s, eta 348 s
+[10:18:40] progress: 2673/3600 (eval dagger_r1_s2026 11672, 2.7 s), elapsed 940 s, eta 326 s
+[10:19:11] progress: 2738/3600 (eval dagger_r1_s2026 11638, 2.7 s), elapsed 970 s, eta 305 s
+[10:19:41] progress: 2807/3600 (eval dagger_r1_s2026 11606, 3.1 s), elapsed 1000 s, eta 283 s
+[10:20:11] progress: 2888/3600 (eval dagger_r1_s2026 11687, 2.6 s), elapsed 1031 s, eta 254 s
+[10:20:41] progress: 2962/3600 (eval dagger_r1_s2026 11661, 2.4 s), elapsed 1061 s, eta 228 s
+[10:21:11] progress: 3028/3600 (eval demo_r1_s2026 11626, 3.4 s), elapsed 1091 s, eta 206 s
+[10:21:41] progress: 3115/3600 (eval demo_r1_s2026 11613, 2.7 s), elapsed 1121 s, eta 174 s
+[10:22:11] progress: 3196/3600 (eval demo_r1_s2026 11695, 2.6 s), elapsed 1151 s, eta 145 s
+[10:22:42] progress: 3279/3600 (eval demo_r1_s2026 11678, 2.9 s), elapsed 1181 s, eta 116 s
+[10:23:12] progress: 3364/3600 (eval demo_r1_s2026 11664, 2.2 s), elapsed 1212 s, eta 85 s
+[10:23:43] progress: 3441/3600 (eval demo_r1_s2026 11640, 3.5 s), elapsed 1242 s, eta 57 s
+[10:24:13] progress: 3515/3600 (eval demo_r1_s2026 11615, 2.3 s), elapsed 1273 s, eta 31 s
+[10:24:43] progress: 3594/3600 (eval demo_r1_s2026 11694, 2.6 s), elapsed 1303 s, eta 2 s
+[10:24:45] progress: 3600/3600 (eval demo_r1_s2026 11699, 2.2 s), elapsed 1304 s, eta 0 s
+[10:24:45] stop rule after round 1: {'round0_mae_mm': [np.float32(3.7621014), np.float32(15.5796995), np.float32(3.8091033)], 'round1_mae_mm': [np.float32(11.565258), np.float32(3.2919836), np.float32(5.7883105)], 'median0': 3.80910325050354, 'median1': 5.788310527801514, 'stop': True}
+[10:25:31] run crashed writing stop_rule.json (float32 not JSON serialisable) after the stop decision; models.csv, loop_gain.csv, stop_rule.json and metrics.json written by 'l2_dagger.py finish' from the saved files (no rollouts rerun); evals_dev.pkl not written (eval_dev.csv has the rows)

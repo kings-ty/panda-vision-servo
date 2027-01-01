@@ -1,0 +1,92 @@
+{
+ "model": "dagger_r1_s2026",
+ "seed": 2026,
+ "windows": 71981,
+ "steps": 2820,
+ "init_sha256": "f8099adbca4839d8f3dd4fba9353b1b5d513edc4d3d4b98d526f4d5b2302fbca",
+ "norm_sha256": "9d4f2fa816449a08f5e232c8a27f53af2349eb098e7d8a393701cc6390f76790",
+ "manifest_sha256": "cc39a802191d34a40a638174be258daf12a2ebdb9ada19ea9c49d062a9157ab7",
+ "torch": "2.5.1",
+ "epochs": [
+  {
+   "epoch": 1,
+   "steps": 282,
+   "train_loss": 0.04776271575596397,
+   "val_loss": 0.01204818207770586,
+   "val_grip_mae_mm": 0.6457685828208923,
+   "val_trig_acc": 0.9972002239820814
+  },
+  {
+   "epoch": 2,
+   "steps": 564,
+   "train_loss": 0.005471237261352806,
+   "val_loss": 0.018259068951010704,
+   "val_grip_mae_mm": 0.5180863738059998,
+   "val_trig_acc": 0.9952803775697944
+  },
+  {
+   "epoch": 3,
+   "steps": 846,
+   "train_loss": 0.004495643697942547,
+   "val_loss": 0.018040429800748825,
+   "val_grip_mae_mm": 0.6995296478271484,
+   "val_trig_acc": 0.9947204223662107
+  },
+  {
+   "epoch": 4,
+   "steps": 1128,
+   "train_loss": 0.0027799650255539154,
+   "val_loss": 0.015776311978697777,
+   "val_grip_mae_mm": 0.42104795575141907,
+   "val_trig_acc": 0.9958403327733781
+  },
+  {
+   "epoch": 5,
+   "steps": 1410,
+   "train_loss": 0.0022801232137039528,
+   "val_loss": 0.01460904348641634,
+   "val_grip_mae_mm": 0.5011438131332397,
+   "val_trig_acc": 0.9963202943764499
+  },
+  {
+   "epoch": 6,
+   "steps": 1692,
+   "train_loss": 0.0019627808780276054,
+   "val_loss": 0.012879774905741215,
+   "val_grip_mae_mm": 0.5123265385627747,
+   "val_trig_acc": 0.9967202623790097
+  },
+  {
+   "epoch": 7,
+   "steps": 1974,
+   "train_loss": 0.0018471691262829497,
+   "val_loss": 0.012504315935075283,
+   "val_grip_mae_mm": 0.6104208827018738,
+   "val_trig_acc": 0.9969602431805455
+  },
+  {
+   "epoch": 8,
+   "steps": 2256,
+   "train_loss": 0.00266110494475925,
+   "val_loss": 0.017396491020917892,
+   "val_grip_mae_mm": 0.5075482726097107,
+   "val_trig_acc": 0.99592032637389
+  },
+  {
+   "epoch": 9,
+   "steps": 2538,
+   "train_loss": 0.0017167510705471767,
+   "val_loss": 0.015017379075288773,
+   "val_grip_mae_mm": 0.7435141801834106,
+   "val_trig_acc": 0.9964002879769619
+  },
+  {
+   "epoch": 10,
+   "steps": 2820,
+   "train_loss": 0.0013886996686230716,
+   "val_loss": 0.01715107634663582,
+   "val_grip_mae_mm": 0.39415085315704346,
+   "val_trig_acc": 0.9960003199744021
+  }
+ ]
+}

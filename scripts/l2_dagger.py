@@ -371,17 +371,14 @@ def cmd_run(a):
         if r == 1:
             stop = stop_rule(summ)
             log(f"stop rule after round 1: {stop}")
-            (run / "stop_rule.json").write_text(json.dumps(stop, indent=1))
+            (run / "stop_rule.json").write_text(json.dumps(stop, indent=1, default=float))
             if stop["stop"]:
                 log("stopping after round 1 (plan section 5)")
                 break
     import pickle
     with open(run / "evals_dev.pkl", "wb") as f:
         pickle.dump(evals, f)
-    write_rows(run, [{k: v for k, v in m.items() if k != "epochs"} for m in metas], "models.csv")
-    loop_gain(run, [m["model"] for m in metas])
-    write_metrics(run, dict(models=len(metas), eval_rollouts=sum(len(x["rows"]) > 0 for x in evals),
-                            labels=labels, dev_seeds=[dev[0], dev[-1]]))
+    finish(run, labels)
     log(f"done: {run}")
 
 
@@ -390,7 +387,7 @@ def stop_rule(summ):
     to round 1 (median over the training seeds)."""
     g = lambda arm, r: [s["r1_grip_mae_mm"] for s in summ if s["arm"] == arm and s["round"] == r and s["epoch"] == EPOCHS
                         and s["mode"] == "R1"]
-    r0, r1 = g("bc", 0), g("dagger", 1)
+    r0, r1 = [float(x) for x in g("bc", 0)], [float(x) for x in g("dagger", 1)]
     m0, m1 = float(np.median(r0)), float(np.median(r1))
     return dict(round0_mae_mm=r0, round1_mae_mm=r1, median0=m0, median1=m1, stop=not (m1 < m0))
 
@@ -414,6 +411,29 @@ def cmd_final(a):
     log("final done")
 
 
+def finish(run, labels=None, evals_n=None):
+    """Outputs written after the rollouts: models.csv, loop gain, stop rule (if not written), metrics.
+    Reads only saved files (models/*/meta.json, summary_dev.csv, labels.csv)."""
+    metas = [json.load(open(p)) for p in sorted((run / "models").glob("*/meta.json"))]
+    write_rows(run, [{k: v for k, v in m.items() if k != "epochs"} for m in metas], "models.csv")
+    loop_gain(run, [m["model"] for m in metas])
+    summ = []
+    for r in csv.DictReader(open(run / "summary_dev.csv")):
+        r.update(round=int(r["round"]), epoch=int(r["epoch"]),
+                 r1_grip_mae_mm=float(r["r1_grip_mae_mm"]) if r["r1_grip_mae_mm"] else None)
+        summ.append(r)
+    if not (run / "stop_rule.json").exists() and any(s["arm"] == "dagger" for s in summ):
+        (run / "stop_rule.json").write_text(json.dumps(stop_rule(summ), indent=1, default=float))
+    labels = labels or list(csv.DictReader(open(run / "labels.csv")))
+    write_metrics(run, dict(models=len(metas), labels=labels, stop_rule=json.load(open(run / "stop_rule.json")),
+                            rounds_run=max(s["round"] for s in summ)))
+
+
+def cmd_finish(a):
+    finish(Path(a.run))
+    print("finished", a.run)
+
+
 def cmd_analyse(a):
     import pickle
     run = Path(a.run)
@@ -430,8 +450,9 @@ def main():
     p = sub.add_parser("run"); p.add_argument("--n", type=int, default=None, help="dev seeds (default 100)")
     p = sub.add_parser("final"); p.add_argument("run")
     p = sub.add_parser("analyse"); p.add_argument("run")
+    p = sub.add_parser("finish"); p.add_argument("run")
     a = ap.parse_args()
-    dict(run=cmd_run, final=cmd_final, analyse=cmd_analyse)[a.cmd](a)
+    dict(run=cmd_run, final=cmd_final, analyse=cmd_analyse, finish=cmd_finish)[a.cmd](a)
 
 
 if __name__ == "__main__":

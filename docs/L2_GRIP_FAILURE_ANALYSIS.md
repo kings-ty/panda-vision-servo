@@ -11,7 +11,7 @@ All numbers below come from [`runs/2027-01-01_l2_grip_s11600_n100/`](../runs/202
 - **The gripper is not over-sensitive.** The expert grip with a constant offset of ±0.1 to ±1.0 mm sorts 98–100% of empty cans with no crush. Outcomes change only at −4 mm (32% crushed) and +4 mm (98% not lifted). R1 crushes come from over-grips above 10 mm.
 - **Handing over late does not save the empty can.** Expert until the can is lifted (LIFT_SETTLE), then BC: empty-can success averages 0.30 over the 10 checkpoints (range 0.00–0.69) vs 1.00 for R0. So the hold and transport phases drift as well, not only the close.
 - **Hypotheses:** H4 (covariate shift with a copycat feedback loop) supported. H2, H5 and H7 contradicted. H3 mostly contradicted. H6 contradicted at the spec's offset scale. H1 inconclusive (it needs retraining).
-- **Recommendation: DAgger first.** The expert can be queried in any BC state (`g_planned`), and the failure appears only in closed loop.
+- **Recommendation: DAgger first.** The expert can be queried in any BC state (`g_planned`), and the failure appears only in closed loop. Tested in [L2_DAGGER.md](L2_DAGGER.md) (L2-E): negative. DAgger cut the finger-copy but did not make the grip work.
 
 ## 1. Implementation audit (read from the source)
 | item | what the code does | where |

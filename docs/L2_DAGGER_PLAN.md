@@ -1,6 +1,6 @@
 # L2-E — DAgger for the grip head (plan, for approval)
 
-**Status:** plan only. Nothing here is implemented or run. Implementation starts after approval, on branch `track-c/l2-dagger`. Simulation only, no real robot, no sim-to-real claim.
+**Status:** approved and run on 2027-01-01. The stop rule (§5) ended the run after round 1. Results: [L2_DAGGER.md](L2_DAGGER.md). Branch `track-c/l2-dagger`. Simulation only, no real robot, no sim-to-real claim.
 
 **Why this step.** L2-D2 ([L2_GRIP_FAILURE_ANALYSIS.md](L2_GRIP_FAILURE_ANALYSIS.md)) found the following:
 - On expert states, the BC grip error is 0.2–0.5 mm. When BC controls the gripper, it grows to 3–10 mm.

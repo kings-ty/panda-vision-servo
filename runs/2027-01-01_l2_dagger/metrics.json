@@ -1,0 +1,48 @@
+{
+  "models": 9,
+  "labels": [
+    {
+      "round": "1",
+      "train_seed": "42",
+      "base_windows": "57735",
+      "added_windows": "37873",
+      "total": "95608",
+      "steps": "3740",
+      "new_this_round": "37873"
+    },
+    {
+      "round": "1",
+      "train_seed": "123",
+      "base_windows": "57735",
+      "added_windows": "48963",
+      "total": "106698",
+      "steps": "4170",
+      "new_this_round": "48963"
+    },
+    {
+      "round": "1",
+      "train_seed": "2026",
+      "base_windows": "57735",
+      "added_windows": "14246",
+      "total": "71981",
+      "steps": "2820",
+      "new_this_round": "14246"
+    }
+  ],
+  "stop_rule": {
+    "round0_mae_mm": [
+      3.7621014,
+      15.5796995,
+      3.8091033
+    ],
+    "round1_mae_mm": [
+      11.565258,
+      3.2919836,
+      5.7883105
+    ],
+    "median0": 3.8091033,
+    "median1": 5.7883105,
+    "stop": true
+  },
+  "rounds_run": 1
+}

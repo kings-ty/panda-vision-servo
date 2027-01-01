@@ -1,0 +1,78 @@
+name: l2_dagger
+git:
+  commit: d0aae7fd10e7fc8fd0fed10eb7320f4f5fa739d3
+  dirty: true
+mujoco: 3.3.6
+plan: docs/L2_DAGGER_PLAN.md
+demo_run: runs/2026-12-31_l2_demos_s11000_n20
+split:
+  train:
+  - 11001
+  - 11002
+  - 11004
+  - 11005
+  - 11006
+  - 11007
+  - 11008
+  - 11009
+  - 11011
+  - 11012
+  - 11014
+  - 11015
+  - 11016
+  - 11017
+  val:
+  - 11000
+  - 11018
+  - 11019
+  test:
+  - 11003
+  - 11010
+  - 11013
+train_seeds:
+- 42
+- 123
+- 2026
+rounds: 3
+episodes_per_round: 14
+epochs: 10
+checkpoints:
+- 3
+- 5
+- 10
+collect_policy_epoch: 10
+dev_seeds:
+- 11600
+- 11699
+final_seeds:
+- 11800
+- 100
+demo_pool:
+- 13000
+- 60
+modes:
+- R3x
+- R1
+sampler: F0
+lr: 0.001
+batch: 256
+beta: 0
+collection: BC grip, expert trigger and arm; labels g_planned + expert trigger label
+truncation: 'empty: pad > 20 N; retry (attempt > 0); floor: after the last pad contact'
+norm: fitted once on the base train windows, frozen
+seeds:
+  base:
+  - 11000
+  - 11019
+  dev:
+  - 11600
+  - 11699
+  final:
+  - 11800
+  - 11899
+  collect:
+  - 12100
+  - 12313
+  demo:
+  - 13000
+  - 13059
