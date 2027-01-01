@@ -1,0 +1,113 @@
+name: l2_obs
+git:
+  commit: d3701194bb68212c438e8442b5f32803f1bb58bd
+  dirty: false
+mujoco: 3.3.6
+plan: docs/L2_OBS_PLAN.md
+demo_run: runs/2026-12-31_l2_demos_s11000_n20
+split:
+  train:
+  - 11001
+  - 11002
+  - 11004
+  - 11005
+  - 11006
+  - 11007
+  - 11008
+  - 11009
+  - 11011
+  - 11012
+  - 11014
+  - 11015
+  - 11016
+  - 11017
+  val:
+  - 11000
+  - 11018
+  - 11019
+  test:
+  - 11003
+  - 11010
+  - 11013
+conds:
+- A
+- B
+- C
+inputs:
+  A: 210
+  B: 229
+  C: 230
+phases:
+- CLOSE
+- DESCEND
+- LIFT
+- LIFT_SETTLE
+- OBSERVE_SETTLE
+- PLACE
+- PLACE_GUARDED
+- RELEASE
+- RETREAT
+- SETTLE
+- TARE
+- TIGHTEN
+- TIGHTEN_SETTLE
+- TO_ABOVE
+- TO_PREGRASP
+- TRANSPORT
+- TRIGGER_SETTLE
+- TRIGGER_TIGHTEN
+- other
+train_seeds:
+- 42
+- 123
+- 2026
+epochs: 10
+checkpoints:
+- 3
+- 5
+- 10
+dev_seeds:
+- 11600
+- 11699
+final_seeds:
+- 11800
+- 100
+modes:
+- R1
+- R3x
+sampler: F0
+lr: 0.001
+batch: 256
+norm: 'window: frozen L2 train fit; time in phase: train mean/std; one-hot unscaled'
+a_model: L2-E round 0 (runs/2027-01-01_l2_dagger/models/bc_r0_s*), retrained here
+  and checked identical
+seeds:
+  train:
+  - 11001
+  - 11002
+  - 11004
+  - 11005
+  - 11006
+  - 11007
+  - 11008
+  - 11009
+  - 11011
+  - 11012
+  - 11014
+  - 11015
+  - 11016
+  - 11017
+  val:
+  - 11000
+  - 11018
+  - 11019
+  test:
+  - 11003
+  - 11010
+  - 11013
+  dev:
+  - 11600
+  - 11699
+  final:
+  - 11800
+  - 11899

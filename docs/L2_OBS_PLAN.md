@@ -1,6 +1,6 @@
 # L2-F — does the policy lack phase and time? (plan and criteria, draft)
 
-**Status:** draft for approval (2027-01-01). Nothing below is implemented or run.
+**Status:** approved and run on 2027-01-01. Results: [L2_OBS.md](L2_OBS.md) (negative; final seeds not run, see there).
 
 ## Question
 L2-E ([L2_DAGGER.md](L2_DAGGER.md)) ended with an untested hypothesis. The expert's grip target follows a *time script*: when a ramp starts and how far it has run. The policy's observation (joints, finger, τ_ext, pad force over 0.1 s) does not show that. In the demonstrations the finger was the only cue that tracked the script. When DAgger removed that shortcut, the policy could no longer tell which target to follow.

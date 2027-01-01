@@ -1,0 +1,86 @@
+[17:18:43] run dir /Users/k/k25032974_sensing/pvs-l2f/runs/2027-01-01_l2_obs; train windows 57735, val 12501
+[17:18:51] seed 42: trained A/B/C; A vs L2-E {3: 'identical', 5: 'identical', 10: 'identical'}; batches identical across A/B/C; val grip MAE e10 A 0.277 mm, B 0.262 mm, C 0.277 mm
+[17:18:59] seed 123: trained A/B/C; A vs L2-E {3: 'identical', 5: 'identical', 10: 'identical'}; batches identical across A/B/C; val grip MAE e10 A 0.327 mm, B 0.219 mm, C 0.198 mm
+[17:19:07] seed 2026: trained A/B/C; A vs L2-E {3: 'identical', 5: 'identical', 10: 'identical'}; batches identical across A/B/C; val grip MAE e10 A 0.402 mm, B 0.257 mm, C 0.393 mm
+[17:19:07] dev evaluation R1: 2700 rollouts
+[17:19:37] progress: 79/2700 (A_s42 e3 R1 11679), elapsed 30 s, eta 1005 s
+[17:20:07] progress: 155/2700 (A_s123 e3 R1 11654), elapsed 60 s, eta 992 s
+[17:20:38] progress: 220/2700 (A_s2026 e3 R1 11621), elapsed 92 s, eta 1034 s
+[17:21:09] progress: 269/2700 (A_s2026 e3 R1 11668), elapsed 122 s, eta 1101 s
+[17:21:39] progress: 321/2700 (B_s42 e3 R1 11622), elapsed 152 s, eta 1126 s
+[17:22:09] progress: 363/2700 (B_s42 e3 R1 11662), elapsed 182 s, eta 1173 s
+[17:22:40] progress: 410/2700 (B_s123 e3 R1 11608), elapsed 213 s, eta 1191 s
+[17:23:11] progress: 451/2700 (B_s123 e3 R1 11650), elapsed 244 s, eta 1216 s
+[17:23:42] progress: 491/2700 (B_s123 e3 R1 11690), elapsed 275 s, eta 1238 s
+[17:24:13] progress: 540/2700 (B_s2026 e3 R1 11641), elapsed 306 s, eta 1225 s
+[17:24:43] progress: 592/2700 (B_s2026 e3 R1 11691), elapsed 336 s, eta 1197 s
+[17:25:14] progress: 637/2700 (C_s42 e3 R1 11636), elapsed 368 s, eta 1191 s
+[17:25:46] progress: 683/2700 (C_s42 e3 R1 11682), elapsed 399 s, eta 1179 s
+[17:26:16] progress: 733/2700 (C_s123 e3 R1 11634), elapsed 429 s, eta 1152 s
+[17:26:47] progress: 785/2700 (C_s123 e3 R1 11684), elapsed 460 s, eta 1122 s
+[17:27:18] progress: 828/2700 (C_s2026 e3 R1 11628), elapsed 491 s, eta 1111 s
+[17:27:49] progress: 872/2700 (C_s2026 e3 R1 11672), elapsed 522 s, eta 1095 s
+[17:28:19] progress: 915/2700 (A_s42 e5 R1 11616), elapsed 553 s, eta 1078 s
+[17:28:50] progress: 958/2700 (A_s42 e5 R1 11657), elapsed 583 s, eta 1060 s
+[17:29:21] progress: 1009/2700 (A_s123 e5 R1 11607), elapsed 614 s, eta 1029 s
+[17:29:52] progress: 1062/2700 (A_s123 e5 R1 11661), elapsed 645 s, eta 995 s
+[17:30:23] progress: 1112/2700 (A_s2026 e5 R1 11611), elapsed 676 s, eta 965 s
+[17:30:53] progress: 1169/2700 (A_s2026 e5 R1 11670), elapsed 707 s, eta 925 s
+[17:31:23] progress: 1223/2700 (B_s42 e5 R1 11621), elapsed 737 s, eta 890 s
+[17:31:54] progress: 1274/2700 (B_s42 e5 R1 11673), elapsed 767 s, eta 859 s
+[17:32:25] progress: 1324/2700 (B_s123 e5 R1 11623), elapsed 798 s, eta 830 s
+[17:32:55] progress: 1364/2700 (B_s123 e5 R1 11663), elapsed 828 s, eta 811 s
+[17:33:25] progress: 1403/2700 (B_s2026 e5 R1 11603), elapsed 858 s, eta 794 s
+[17:33:56] progress: 1448/2700 (B_s2026 e5 R1 11647), elapsed 890 s, eta 769 s
+[17:34:27] progress: 1521/2700 (C_s42 e5 R1 11620), elapsed 920 s, eta 713 s
+[17:34:57] progress: 1609/2700 (C_s123 e5 R1 11608), elapsed 950 s, eta 644 s
+[17:35:28] progress: 1687/2700 (C_s123 e5 R1 11689), elapsed 981 s, eta 589 s
+[17:35:58] progress: 1760/2700 (C_s2026 e5 R1 11659), elapsed 1012 s, eta 540 s
+[17:36:29] progress: 1828/2700 (A_s42 e10 R1 11628), elapsed 1043 s, eta 497 s
+[17:37:01] progress: 1899/2700 (A_s42 e10 R1 11698), elapsed 1074 s, eta 453 s
+[17:37:31] progress: 1981/2700 (A_s123 e10 R1 11680), elapsed 1104 s, eta 401 s
+[17:38:02] progress: 2058/2700 (A_s2026 e10 R1 11658), elapsed 1135 s, eta 354 s
+[17:38:32] progress: 2146/2700 (B_s42 e10 R1 11647), elapsed 1165 s, eta 301 s
+[17:39:02] progress: 2223/2700 (B_s123 e10 R1 11622), elapsed 1195 s, eta 256 s
+[17:39:32] progress: 2291/2700 (B_s123 e10 R1 11690), elapsed 1226 s, eta 219 s
+[17:40:02] progress: 2356/2700 (B_s2026 e10 R1 11655), elapsed 1256 s, eta 183 s
+[17:40:33] progress: 2426/2700 (C_s42 e10 R1 11626), elapsed 1286 s, eta 145 s
+[17:41:03] progress: 2493/2700 (C_s42 e10 R1 11694), elapsed 1316 s, eta 109 s
+[17:41:33] progress: 2555/2700 (C_s123 e10 R1 11654), elapsed 1346 s, eta 76 s
+[17:42:03] progress: 2626/2700 (C_s2026 e10 R1 11626), elapsed 1376 s, eta 39 s
+[17:42:29] progress: 2700/2700 (C_s2026 e10 R1 11698), elapsed 1403 s, eta 0 s
+[17:42:30] dev evaluation R3x: 2700 rollouts
+[17:43:00] progress: 74/2700 (A_s42 e3 R3x 11674), elapsed 30 s, eta 1071 s
+[17:43:30] progress: 153/2700 (A_s123 e3 R3x 11651), elapsed 60 s, eta 1006 s
+[17:44:01] progress: 235/2700 (A_s2026 e3 R3x 11634), elapsed 91 s, eta 952 s
+[17:44:31] progress: 329/2700 (B_s42 e3 R3x 11629), elapsed 121 s, eta 871 s
+[17:45:01] progress: 412/2700 (B_s123 e3 R3x 11611), elapsed 151 s, eta 839 s
+[17:45:31] progress: 484/2700 (B_s123 e3 R3x 11681), elapsed 181 s, eta 829 s
+[17:46:01] progress: 571/2700 (B_s2026 e3 R3x 11671), elapsed 211 s, eta 788 s
+[17:46:32] progress: 656/2700 (C_s42 e3 R3x 11655), elapsed 242 s, eta 753 s
+[17:47:02] progress: 735/2700 (C_s123 e3 R3x 11634), elapsed 272 s, eta 727 s
+[17:47:32] progress: 826/2700 (C_s2026 e3 R3x 11625), elapsed 302 s, eta 686 s
+[17:48:02] progress: 912/2700 (A_s42 e5 R3x 11611), elapsed 332 s, eta 652 s
+[17:48:32] progress: 1000/2700 (A_s42 e5 R3x 11699), elapsed 362 s, eta 616 s
+[17:49:03] progress: 1093/2700 (A_s123 e5 R3x 11692), elapsed 393 s, eta 578 s
+[17:49:34] progress: 1197/2700 (A_s2026 e5 R3x 11696), elapsed 424 s, eta 532 s
+[17:50:04] progress: 1295/2700 (B_s42 e5 R3x 11694), elapsed 454 s, eta 492 s
+[17:50:34] progress: 1375/2700 (B_s123 e5 R3x 11673), elapsed 484 s, eta 467 s
+[17:51:04] progress: 1454/2700 (B_s2026 e5 R3x 11653), elapsed 514 s, eta 441 s
+[17:51:35] progress: 1532/2700 (C_s42 e5 R3x 11632), elapsed 545 s, eta 415 s
+[17:52:05] progress: 1621/2700 (C_s123 e5 R3x 11620), elapsed 575 s, eta 383 s
+[17:52:35] progress: 1697/2700 (C_s123 e5 R3x 11693), elapsed 605 s, eta 358 s
+[17:53:05] progress: 1769/2700 (C_s2026 e5 R3x 11669), elapsed 635 s, eta 334 s
+[17:53:36] progress: 1843/2700 (A_s42 e10 R3x 11642), elapsed 666 s, eta 310 s
+[17:54:07] progress: 1921/2700 (A_s123 e10 R3x 11620), elapsed 697 s, eta 283 s
+[17:54:37] progress: 2006/2700 (A_s2026 e10 R3x 11604), elapsed 727 s, eta 251 s
+[17:55:07] progress: 2091/2700 (A_s2026 e10 R3x 11690), elapsed 757 s, eta 221 s
+[17:55:37] progress: 2188/2700 (B_s42 e10 R3x 11687), elapsed 788 s, eta 184 s
+[17:56:08] progress: 2266/2700 (B_s123 e10 R3x 11664), elapsed 818 s, eta 157 s
+[17:56:38] progress: 2344/2700 (B_s2026 e10 R3x 11643), elapsed 848 s, eta 129 s
+[17:57:08] progress: 2426/2700 (C_s42 e10 R3x 11626), elapsed 879 s, eta 99 s
+[17:57:38] progress: 2511/2700 (C_s123 e10 R3x 11611), elapsed 909 s, eta 68 s
+[17:58:09] progress: 2582/2700 (C_s123 e10 R3x 11681), elapsed 939 s, eta 43 s
+[17:58:39] progress: 2677/2700 (C_s2026 e10 R3x 11676), elapsed 970 s, eta 8 s
+[17:58:46] progress: 2700/2700 (C_s2026 e10 R3x 11698), elapsed 976 s, eta 0 s
+[17:58:48] done: /Users/k/k25032974_sensing/pvs-l2f/runs/2027-01-01_l2_obs

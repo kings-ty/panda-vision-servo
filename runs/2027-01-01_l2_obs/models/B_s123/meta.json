@@ -1,0 +1,843 @@
+{
+ "model": "B_s123",
+ "cond": "B",
+ "seed": 123,
+ "windows": 57735,
+ "inputs": 229,
+ "init_sha256": "589cb2ce02bf7f63b0d276759087789e8873b1a62fffe9e03bf0a21cbfec2127",
+ "e_mean": 0.9136757850646973,
+ "e_std": 0.7859703302383423,
+ "epochs": [
+  {
+   "epoch": 1,
+   "steps": 226,
+   "idx_sha256": "a2b01a9c0cb841ee9256b3bd6cfbb62fefc4cdb28e3cded76615be1bd117f3b2",
+   "train_loss": 0.045607454481919905,
+   "val_loss": 0.005863388534635305,
+   "val_grip_mae_mm": 0.28823643922805786,
+   "val_trig_acc": 0.9983201343892488,
+   "val_by_phase": {
+    "CLOSE": {
+     "grip_mae_mm": 0.7015705108642578,
+     "trig_acc": 1.0
+    },
+    "DESCEND": {
+     "grip_mae_mm": 0.022519582882523537,
+     "trig_acc": 1.0
+    },
+    "LIFT": {
+     "grip_mae_mm": 0.3194844722747803,
+     "trig_acc": 1.0
+    },
+    "LIFT_SETTLE": {
+     "grip_mae_mm": 0.20900429785251617,
+     "trig_acc": 1.0
+    },
+    "OBSERVE_SETTLE": {
+     "grip_mae_mm": 0.11200070381164551,
+     "trig_acc": 1.0
+    },
+    "PLACE": {
+     "grip_mae_mm": 0.248811736702919,
+     "trig_acc": 1.0
+    },
+    "PLACE_GUARDED": {
+     "grip_mae_mm": 0.18074645102024078,
+     "trig_acc": 1.0
+    },
+    "RELEASE": {
+     "grip_mae_mm": 0.9703940749168396,
+     "trig_acc": 1.0
+    },
+    "RETREAT": {
+     "grip_mae_mm": 0.3454272150993347,
+     "trig_acc": 1.0
+    },
+    "SETTLE": {
+     "grip_mae_mm": 0.4374893307685852,
+     "trig_acc": 1.0
+    },
+    "TARE": {
+     "grip_mae_mm": 0.04768136888742447,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN": {
+     "grip_mae_mm": 0.26339805126190186,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN_SETTLE": {
+     "grip_mae_mm": 0.3354427218437195,
+     "trig_acc": 1.0
+    },
+    "TO_ABOVE": {
+     "grip_mae_mm": 0.05327998474240303,
+     "trig_acc": 1.0
+    },
+    "TO_PREGRASP": {
+     "grip_mae_mm": 0.1836365908384323,
+     "trig_acc": 1.0
+    },
+    "TRANSPORT": {
+     "grip_mae_mm": 0.2979225814342499,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_SETTLE": {
+     "grip_mae_mm": 0.05052387714385986,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_TIGHTEN": {
+     "grip_mae_mm": 0.7567382454872131,
+     "trig_acc": 0.86
+    }
+   }
+  },
+  {
+   "epoch": 2,
+   "steps": 452,
+   "idx_sha256": "603dc7c035defc8bcb0db9eb3a6801cb0639441bb2f4b35d1be5ce14d66b7eb1",
+   "train_loss": 0.0014192197759956512,
+   "val_loss": 0.0024875872768461704,
+   "val_grip_mae_mm": 0.32212337851524353,
+   "val_trig_acc": 0.9996800255979522,
+   "val_by_phase": {
+    "CLOSE": {
+     "grip_mae_mm": 0.591649055480957,
+     "trig_acc": 1.0
+    },
+    "DESCEND": {
+     "grip_mae_mm": 0.025911903008818626,
+     "trig_acc": 1.0
+    },
+    "LIFT": {
+     "grip_mae_mm": 0.4177931845188141,
+     "trig_acc": 1.0
+    },
+    "LIFT_SETTLE": {
+     "grip_mae_mm": 0.3573154807090759,
+     "trig_acc": 1.0
+    },
+    "OBSERVE_SETTLE": {
+     "grip_mae_mm": 0.03099741041660309,
+     "trig_acc": 1.0
+    },
+    "PLACE": {
+     "grip_mae_mm": 0.371074914932251,
+     "trig_acc": 1.0
+    },
+    "PLACE_GUARDED": {
+     "grip_mae_mm": 0.34484949707984924,
+     "trig_acc": 1.0
+    },
+    "RELEASE": {
+     "grip_mae_mm": 0.8626406788825989,
+     "trig_acc": 1.0
+    },
+    "RETREAT": {
+     "grip_mae_mm": 0.15708062052726746,
+     "trig_acc": 1.0
+    },
+    "SETTLE": {
+     "grip_mae_mm": 0.4678313136100769,
+     "trig_acc": 1.0
+    },
+    "TARE": {
+     "grip_mae_mm": 0.053724054247140884,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN": {
+     "grip_mae_mm": 0.37372469902038574,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN_SETTLE": {
+     "grip_mae_mm": 0.3512931168079376,
+     "trig_acc": 1.0
+    },
+    "TO_ABOVE": {
+     "grip_mae_mm": 0.043875712901353836,
+     "trig_acc": 1.0
+    },
+    "TO_PREGRASP": {
+     "grip_mae_mm": 0.1191466748714447,
+     "trig_acc": 1.0
+    },
+    "TRANSPORT": {
+     "grip_mae_mm": 0.3799270689487457,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_SETTLE": {
+     "grip_mae_mm": 0.1275923252105713,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_TIGHTEN": {
+     "grip_mae_mm": 0.7938615679740906,
+     "trig_acc": 0.9733333333333334
+    }
+   }
+  },
+  {
+   "epoch": 3,
+   "steps": 678,
+   "idx_sha256": "c6fe9f3b140971023db092dbe87d4c7c0cac925e13d7177d6fc775ae6aa46844",
+   "train_loss": 0.0007465565242406192,
+   "val_loss": 0.0021425755694508553,
+   "val_grip_mae_mm": 0.2406594157218933,
+   "val_trig_acc": 0.9996000319974402,
+   "val_by_phase": {
+    "CLOSE": {
+     "grip_mae_mm": 0.4746871888637543,
+     "trig_acc": 1.0
+    },
+    "DESCEND": {
+     "grip_mae_mm": 0.10369227826595306,
+     "trig_acc": 1.0
+    },
+    "LIFT": {
+     "grip_mae_mm": 0.21727871894836426,
+     "trig_acc": 1.0
+    },
+    "LIFT_SETTLE": {
+     "grip_mae_mm": 0.18486174941062927,
+     "trig_acc": 1.0
+    },
+    "OBSERVE_SETTLE": {
+     "grip_mae_mm": 0.0886860117316246,
+     "trig_acc": 1.0
+    },
+    "PLACE": {
+     "grip_mae_mm": 0.10973574966192245,
+     "trig_acc": 1.0
+    },
+    "PLACE_GUARDED": {
+     "grip_mae_mm": 0.1288323849439621,
+     "trig_acc": 1.0
+    },
+    "RELEASE": {
+     "grip_mae_mm": 0.9214423894882202,
+     "trig_acc": 1.0
+    },
+    "RETREAT": {
+     "grip_mae_mm": 0.3107322156429291,
+     "trig_acc": 1.0
+    },
+    "SETTLE": {
+     "grip_mae_mm": 0.3424507677555084,
+     "trig_acc": 1.0
+    },
+    "TARE": {
+     "grip_mae_mm": 0.10728753358125687,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN": {
+     "grip_mae_mm": 0.2082277536392212,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN_SETTLE": {
+     "grip_mae_mm": 0.2008122056722641,
+     "trig_acc": 1.0
+    },
+    "TO_ABOVE": {
+     "grip_mae_mm": 0.23081710934638977,
+     "trig_acc": 1.0
+    },
+    "TO_PREGRASP": {
+     "grip_mae_mm": 0.38643667101860046,
+     "trig_acc": 1.0
+    },
+    "TRANSPORT": {
+     "grip_mae_mm": 0.18223924934864044,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_SETTLE": {
+     "grip_mae_mm": 0.0035908566787838936,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_TIGHTEN": {
+     "grip_mae_mm": 0.549985945224762,
+     "trig_acc": 0.9666666666666667
+    }
+   }
+  },
+  {
+   "epoch": 4,
+   "steps": 904,
+   "idx_sha256": "a6df16cf5f0e5296f8effa72b2cc8fe4d9dff592698066b66077d3757752f75c",
+   "train_loss": 0.001002645544180937,
+   "val_loss": 0.011847006157040596,
+   "val_grip_mae_mm": 0.47010570764541626,
+   "val_trig_acc": 0.9988000959923207,
+   "val_by_phase": {
+    "CLOSE": {
+     "grip_mae_mm": 0.8226363062858582,
+     "trig_acc": 0.9933333333333333
+    },
+    "DESCEND": {
+     "grip_mae_mm": 0.10830909013748169,
+     "trig_acc": 1.0
+    },
+    "LIFT": {
+     "grip_mae_mm": 0.5022792220115662,
+     "trig_acc": 1.0
+    },
+    "LIFT_SETTLE": {
+     "grip_mae_mm": 0.4717392921447754,
+     "trig_acc": 1.0
+    },
+    "OBSERVE_SETTLE": {
+     "grip_mae_mm": 0.7382112741470337,
+     "trig_acc": 1.0
+    },
+    "PLACE": {
+     "grip_mae_mm": 0.34111255407333374,
+     "trig_acc": 1.0
+    },
+    "PLACE_GUARDED": {
+     "grip_mae_mm": 0.22804661095142365,
+     "trig_acc": 1.0
+    },
+    "RELEASE": {
+     "grip_mae_mm": 1.3933145999908447,
+     "trig_acc": 1.0
+    },
+    "RETREAT": {
+     "grip_mae_mm": 0.40836217999458313,
+     "trig_acc": 1.0
+    },
+    "SETTLE": {
+     "grip_mae_mm": 0.7348476648330688,
+     "trig_acc": 1.0
+    },
+    "TARE": {
+     "grip_mae_mm": 0.13059213757514954,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN": {
+     "grip_mae_mm": 0.5564029812812805,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN_SETTLE": {
+     "grip_mae_mm": 0.6597104668617249,
+     "trig_acc": 1.0
+    },
+    "TO_ABOVE": {
+     "grip_mae_mm": 0.3774401843547821,
+     "trig_acc": 1.0
+    },
+    "TO_PREGRASP": {
+     "grip_mae_mm": 0.5026077032089233,
+     "trig_acc": 1.0
+    },
+    "TRANSPORT": {
+     "grip_mae_mm": 0.6853993535041809,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_SETTLE": {
+     "grip_mae_mm": 0.011672303080558777,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_TIGHTEN": {
+     "grip_mae_mm": 1.1087992191314697,
+     "trig_acc": 0.9266666666666666
+    }
+   }
+  },
+  {
+   "epoch": 5,
+   "steps": 1130,
+   "idx_sha256": "169154d442da0d7602643242c7549c1af72ed33b7e036d20aad37c67a85185de",
+   "train_loss": 0.000745863854668684,
+   "val_loss": 0.0015430912608280778,
+   "val_grip_mae_mm": 0.21333672106266022,
+   "val_trig_acc": 0.9996000319974402,
+   "val_by_phase": {
+    "CLOSE": {
+     "grip_mae_mm": 0.42797979712486267,
+     "trig_acc": 1.0
+    },
+    "DESCEND": {
+     "grip_mae_mm": 0.07302850484848022,
+     "trig_acc": 1.0
+    },
+    "LIFT": {
+     "grip_mae_mm": 0.1611352562904358,
+     "trig_acc": 1.0
+    },
+    "LIFT_SETTLE": {
+     "grip_mae_mm": 0.15412160754203796,
+     "trig_acc": 1.0
+    },
+    "OBSERVE_SETTLE": {
+     "grip_mae_mm": 0.18722034990787506,
+     "trig_acc": 1.0
+    },
+    "PLACE": {
+     "grip_mae_mm": 0.12409253418445587,
+     "trig_acc": 1.0
+    },
+    "PLACE_GUARDED": {
+     "grip_mae_mm": 0.11024712771177292,
+     "trig_acc": 1.0
+    },
+    "RELEASE": {
+     "grip_mae_mm": 0.8218929767608643,
+     "trig_acc": 1.0
+    },
+    "RETREAT": {
+     "grip_mae_mm": 0.35095030069351196,
+     "trig_acc": 1.0
+    },
+    "SETTLE": {
+     "grip_mae_mm": 0.35181158781051636,
+     "trig_acc": 1.0
+    },
+    "TARE": {
+     "grip_mae_mm": 0.07032379508018494,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN": {
+     "grip_mae_mm": 0.1898290067911148,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN_SETTLE": {
+     "grip_mae_mm": 0.20805102586746216,
+     "trig_acc": 1.0
+    },
+    "TO_ABOVE": {
+     "grip_mae_mm": 0.07119166105985641,
+     "trig_acc": 1.0
+    },
+    "TO_PREGRASP": {
+     "grip_mae_mm": 0.24951259791851044,
+     "trig_acc": 1.0
+    },
+    "TRANSPORT": {
+     "grip_mae_mm": 0.15477754175662994,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_SETTLE": {
+     "grip_mae_mm": 0.12360959500074387,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_TIGHTEN": {
+     "grip_mae_mm": 0.5287374258041382,
+     "trig_acc": 0.9666666666666667
+    }
+   }
+  },
+  {
+   "epoch": 6,
+   "steps": 1356,
+   "idx_sha256": "f7b011cf805160491ea72195e5f5967e4d805616d17283297ca69e9990ac8f5f",
+   "train_loss": 0.0003719426183252274,
+   "val_loss": 0.0010279547423124313,
+   "val_grip_mae_mm": 0.23899881541728973,
+   "val_trig_acc": 0.999840012798976,
+   "val_by_phase": {
+    "CLOSE": {
+     "grip_mae_mm": 0.42681100964546204,
+     "trig_acc": 1.0
+    },
+    "DESCEND": {
+     "grip_mae_mm": 0.020459027960896492,
+     "trig_acc": 1.0
+    },
+    "LIFT": {
+     "grip_mae_mm": 0.2681320309638977,
+     "trig_acc": 1.0
+    },
+    "LIFT_SETTLE": {
+     "grip_mae_mm": 0.26009485125541687,
+     "trig_acc": 1.0
+    },
+    "OBSERVE_SETTLE": {
+     "grip_mae_mm": 0.005935244727879763,
+     "trig_acc": 1.0
+    },
+    "PLACE": {
+     "grip_mae_mm": 0.2739443778991699,
+     "trig_acc": 1.0
+    },
+    "PLACE_GUARDED": {
+     "grip_mae_mm": 0.20942524075508118,
+     "trig_acc": 1.0
+    },
+    "RELEASE": {
+     "grip_mae_mm": 0.7877663969993591,
+     "trig_acc": 1.0
+    },
+    "RETREAT": {
+     "grip_mae_mm": 0.201063334941864,
+     "trig_acc": 1.0
+    },
+    "SETTLE": {
+     "grip_mae_mm": 0.33941650390625,
+     "trig_acc": 1.0
+    },
+    "TARE": {
+     "grip_mae_mm": 0.02408459782600403,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN": {
+     "grip_mae_mm": 0.297394722700119,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN_SETTLE": {
+     "grip_mae_mm": 0.3224696218967438,
+     "trig_acc": 1.0
+    },
+    "TO_ABOVE": {
+     "grip_mae_mm": 0.0437895841896534,
+     "trig_acc": 1.0
+    },
+    "TO_PREGRASP": {
+     "grip_mae_mm": 0.04555492103099823,
+     "trig_acc": 1.0
+    },
+    "TRANSPORT": {
+     "grip_mae_mm": 0.26288938522338867,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_SETTLE": {
+     "grip_mae_mm": 0.2151537537574768,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_TIGHTEN": {
+     "grip_mae_mm": 0.5937613844871521,
+     "trig_acc": 0.9866666666666667
+    }
+   }
+  },
+  {
+   "epoch": 7,
+   "steps": 1582,
+   "idx_sha256": "c3cf50d117c04017acc1de535b6ec1317ed5c84ef777275bafeb16936651c641",
+   "train_loss": 0.00032479469302607044,
+   "val_loss": 0.0009953733533620834,
+   "val_grip_mae_mm": 0.29383066296577454,
+   "val_trig_acc": 0.9999200063994881,
+   "val_by_phase": {
+    "CLOSE": {
+     "grip_mae_mm": 0.4070889949798584,
+     "trig_acc": 1.0
+    },
+    "DESCEND": {
+     "grip_mae_mm": 0.03735528886318207,
+     "trig_acc": 1.0
+    },
+    "LIFT": {
+     "grip_mae_mm": 0.5967875123023987,
+     "trig_acc": 1.0
+    },
+    "LIFT_SETTLE": {
+     "grip_mae_mm": 0.38566210865974426,
+     "trig_acc": 1.0
+    },
+    "OBSERVE_SETTLE": {
+     "grip_mae_mm": 0.000277186423772946,
+     "trig_acc": 1.0
+    },
+    "PLACE": {
+     "grip_mae_mm": 0.17495223879814148,
+     "trig_acc": 1.0
+    },
+    "PLACE_GUARDED": {
+     "grip_mae_mm": 0.17228032648563385,
+     "trig_acc": 1.0
+    },
+    "RELEASE": {
+     "grip_mae_mm": 0.7424231767654419,
+     "trig_acc": 1.0
+    },
+    "RETREAT": {
+     "grip_mae_mm": 0.14732851088047028,
+     "trig_acc": 1.0
+    },
+    "SETTLE": {
+     "grip_mae_mm": 0.36211907863616943,
+     "trig_acc": 1.0
+    },
+    "TARE": {
+     "grip_mae_mm": 0.10098999738693237,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN": {
+     "grip_mae_mm": 0.40895089507102966,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN_SETTLE": {
+     "grip_mae_mm": 0.4235363304615021,
+     "trig_acc": 1.0
+    },
+    "TO_ABOVE": {
+     "grip_mae_mm": 0.28076645731925964,
+     "trig_acc": 1.0
+    },
+    "TO_PREGRASP": {
+     "grip_mae_mm": 0.02555140294134617,
+     "trig_acc": 1.0
+    },
+    "TRANSPORT": {
+     "grip_mae_mm": 0.4177708923816681,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_SETTLE": {
+     "grip_mae_mm": 0.33424973487854004,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_TIGHTEN": {
+     "grip_mae_mm": 0.7643407583236694,
+     "trig_acc": 0.9933333333333333
+    }
+   }
+  },
+  {
+   "epoch": 8,
+   "steps": 1808,
+   "idx_sha256": "501fe4f3c4143e2c70d18b2a6cb0fc30f0ad31f00873f46d27788816b8c41cb7",
+   "train_loss": 0.00027185850326425366,
+   "val_loss": 0.0007246780442073941,
+   "val_grip_mae_mm": 0.18720956146717072,
+   "val_trig_acc": 1.0,
+   "val_by_phase": {
+    "CLOSE": {
+     "grip_mae_mm": 0.5004314184188843,
+     "trig_acc": 1.0
+    },
+    "DESCEND": {
+     "grip_mae_mm": 0.004816923290491104,
+     "trig_acc": 1.0
+    },
+    "LIFT": {
+     "grip_mae_mm": 0.1726522594690323,
+     "trig_acc": 1.0
+    },
+    "LIFT_SETTLE": {
+     "grip_mae_mm": 0.12552785873413086,
+     "trig_acc": 1.0
+    },
+    "OBSERVE_SETTLE": {
+     "grip_mae_mm": 0.0022401411551982164,
+     "trig_acc": 1.0
+    },
+    "PLACE": {
+     "grip_mae_mm": 0.18485909700393677,
+     "trig_acc": 1.0
+    },
+    "PLACE_GUARDED": {
+     "grip_mae_mm": 0.16064174473285675,
+     "trig_acc": 1.0
+    },
+    "RELEASE": {
+     "grip_mae_mm": 0.7859140038490295,
+     "trig_acc": 1.0
+    },
+    "RETREAT": {
+     "grip_mae_mm": 0.17089404165744781,
+     "trig_acc": 1.0
+    },
+    "SETTLE": {
+     "grip_mae_mm": 0.29682308435440063,
+     "trig_acc": 1.0
+    },
+    "TARE": {
+     "grip_mae_mm": 0.006522375158965588,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN": {
+     "grip_mae_mm": 0.18577538430690765,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN_SETTLE": {
+     "grip_mae_mm": 0.23307761549949646,
+     "trig_acc": 1.0
+    },
+    "TO_ABOVE": {
+     "grip_mae_mm": 0.007828506641089916,
+     "trig_acc": 1.0
+    },
+    "TO_PREGRASP": {
+     "grip_mae_mm": 0.015616174787282944,
+     "trig_acc": 1.0
+    },
+    "TRANSPORT": {
+     "grip_mae_mm": 0.18779730796813965,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_SETTLE": {
+     "grip_mae_mm": 0.018731839954853058,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_TIGHTEN": {
+     "grip_mae_mm": 0.522951066493988,
+     "trig_acc": 1.0
+    }
+   }
+  },
+  {
+   "epoch": 9,
+   "steps": 2034,
+   "idx_sha256": "ef562a1691c275a7a183440b342e7ca73ae1b17a455c6602b318243d0357f462",
+   "train_loss": 0.0001540663333335897,
+   "val_loss": 0.0006819714908488095,
+   "val_grip_mae_mm": 0.2016056329011917,
+   "val_trig_acc": 0.9999200063994881,
+   "val_by_phase": {
+    "CLOSE": {
+     "grip_mae_mm": 0.4100129306316376,
+     "trig_acc": 1.0
+    },
+    "DESCEND": {
+     "grip_mae_mm": 0.02298969030380249,
+     "trig_acc": 1.0
+    },
+    "LIFT": {
+     "grip_mae_mm": 0.1666538566350937,
+     "trig_acc": 1.0
+    },
+    "LIFT_SETTLE": {
+     "grip_mae_mm": 0.13306523859500885,
+     "trig_acc": 1.0
+    },
+    "OBSERVE_SETTLE": {
+     "grip_mae_mm": 0.08513864129781723,
+     "trig_acc": 1.0
+    },
+    "PLACE": {
+     "grip_mae_mm": 0.16999870538711548,
+     "trig_acc": 1.0
+    },
+    "PLACE_GUARDED": {
+     "grip_mae_mm": 0.18747124075889587,
+     "trig_acc": 1.0
+    },
+    "RELEASE": {
+     "grip_mae_mm": 0.7763582468032837,
+     "trig_acc": 1.0
+    },
+    "RETREAT": {
+     "grip_mae_mm": 0.3270190954208374,
+     "trig_acc": 1.0
+    },
+    "SETTLE": {
+     "grip_mae_mm": 0.29995977878570557,
+     "trig_acc": 1.0
+    },
+    "TARE": {
+     "grip_mae_mm": 0.020325981080532074,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN": {
+     "grip_mae_mm": 0.17173123359680176,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN_SETTLE": {
+     "grip_mae_mm": 0.22102117538452148,
+     "trig_acc": 1.0
+    },
+    "TO_ABOVE": {
+     "grip_mae_mm": 0.028616566210985184,
+     "trig_acc": 1.0
+    },
+    "TO_PREGRASP": {
+     "grip_mae_mm": 0.043763015419244766,
+     "trig_acc": 1.0
+    },
+    "TRANSPORT": {
+     "grip_mae_mm": 0.13471247255802155,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_SETTLE": {
+     "grip_mae_mm": 0.07194771617650986,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_TIGHTEN": {
+     "grip_mae_mm": 0.5115066766738892,
+     "trig_acc": 0.9933333333333333
+    }
+   }
+  },
+  {
+   "epoch": 10,
+   "steps": 2260,
+   "idx_sha256": "a650f5ff3e5b5064ffee46ffea63bd3a13ead4caffe7350c7e2531b4dc50bf64",
+   "train_loss": 0.00020522985153242882,
+   "val_loss": 0.0005721112247556448,
+   "val_grip_mae_mm": 0.21930783987045288,
+   "val_trig_acc": 0.9999200063994881,
+   "val_by_phase": {
+    "CLOSE": {
+     "grip_mae_mm": 0.34455642104148865,
+     "trig_acc": 1.0
+    },
+    "DESCEND": {
+     "grip_mae_mm": 0.14826202392578125,
+     "trig_acc": 1.0
+    },
+    "LIFT": {
+     "grip_mae_mm": 0.1323927640914917,
+     "trig_acc": 1.0
+    },
+    "LIFT_SETTLE": {
+     "grip_mae_mm": 0.1305198222398758,
+     "trig_acc": 1.0
+    },
+    "OBSERVE_SETTLE": {
+     "grip_mae_mm": 0.43433481454849243,
+     "trig_acc": 1.0
+    },
+    "PLACE": {
+     "grip_mae_mm": 0.18559281527996063,
+     "trig_acc": 1.0
+    },
+    "PLACE_GUARDED": {
+     "grip_mae_mm": 0.17408475279808044,
+     "trig_acc": 1.0
+    },
+    "RELEASE": {
+     "grip_mae_mm": 0.7032490968704224,
+     "trig_acc": 1.0
+    },
+    "RETREAT": {
+     "grip_mae_mm": 0.18371419608592987,
+     "trig_acc": 1.0
+    },
+    "SETTLE": {
+     "grip_mae_mm": 0.2795441746711731,
+     "trig_acc": 1.0
+    },
+    "TARE": {
+     "grip_mae_mm": 0.18719331920146942,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN": {
+     "grip_mae_mm": 0.18184585869312286,
+     "trig_acc": 1.0
+    },
+    "TIGHTEN_SETTLE": {
+     "grip_mae_mm": 0.171589657664299,
+     "trig_acc": 1.0
+    },
+    "TO_ABOVE": {
+     "grip_mae_mm": 0.44849473237991333,
+     "trig_acc": 1.0
+    },
+    "TO_PREGRASP": {
+     "grip_mae_mm": 0.18692776560783386,
+     "trig_acc": 1.0
+    },
+    "TRANSPORT": {
+     "grip_mae_mm": 0.15870344638824463,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_SETTLE": {
+     "grip_mae_mm": 0.12366624176502228,
+     "trig_acc": 1.0
+    },
+    "TRIGGER_TIGHTEN": {
+     "grip_mae_mm": 0.4577803611755371,
+     "trig_acc": 0.9933333333333333
+    }
+   }
+  }
+ ],
+ "steps": 2260
+}
