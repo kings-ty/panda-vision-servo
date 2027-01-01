@@ -79,7 +79,7 @@ def symmetric_gt(scene: SortScene, robot: SimRobot, ik, avoid_neighbours: bool =
         y /= np.linalg.norm(y)
         if avoid_neighbours:
             c_xy = T[:2, 3]
-            others = [(scene.can_pose(j)[:2, 3], scene.cans[j].radius) for j in range(len(scene.cans))
+            others = [(scene.can_pose(j)[:2, 3], scene.cans[j].bound_r) for j in range(len(scene.cans))
                       if j != scene.target and np.linalg.norm(scene.can_pose(j)[:2, 3] - c_xy) < 0.25
                       and scene.can_pose(j)[2, 3] < 0.05]
             phi0 = np.arctan2(y[1], y[0])

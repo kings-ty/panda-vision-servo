@@ -21,6 +21,17 @@ class Can:
     radius: float = 0.033
     height: float = 0.115
     rgba: tuple = (0.75, 0.75, 0.78, 1.0)
+    # ARM step 5 (docs/arm/S5.md): other objects share this record. shape "box": a cuboid whose
+    # closing axis is its y axis; `radius` is then the half width along y (what the grip closes
+    # on) and `half_x` the half length along x. `kind` names the object type for the sorting rule.
+    shape: str = "cylinder"
+    half_x: float = 0.0
+    kind: str = "can"
+
+    @property
+    def bound_r(self) -> float:
+        """Radius of the upright footprint's bounding circle, m (placement spacing)."""
+        return self.radius if self.shape == "cylinder" else float(np.hypot(self.radius, self.half_x))
 
 
 @dataclass(frozen=True)
@@ -62,6 +73,10 @@ def _cylinder_inertia(m, r, h):
     return [ixx, ixx, m * r * r / 2]
 
 
+def _box_inertia(m, hx, hy, hz):
+    return [m * (hy * hy + hz * hz) / 3, m * (hx * hx + hz * hz) / 3, m * (hx * hx + hy * hy) / 3]
+
+
 def build_sort_model(repo_root: Path, cans=CANS, bins=BINS) -> mujoco.MjModel:
     spec = mujoco.MjSpec.from_file(str(repo_root / SCENE_XML))
     for mesh in spec.meshes:
@@ -80,9 +95,12 @@ def build_sort_model(repo_root: Path, cans=CANS, bins=BINS) -> mujoco.MjModel:
         b.explicitinertial = True
         b.mass = c.mass
         b.ipos = [0, 0, c.height / 2]
-        b.inertia = _cylinder_inertia(c.mass, c.radius, c.height)
+        box = c.shape == "box"
+        b.inertia = (_box_inertia(c.mass, c.half_x, c.radius, c.height / 2) if box
+                     else _cylinder_inertia(c.mass, c.radius, c.height))
         # origin at the bottom centre, as the A4 object; contype 3 so cans also touch each other
-        b.add_geom(name=c.name, type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[c.radius, c.height / 2, 0],
+        b.add_geom(name=c.name, type=mujoco.mjtGeom.mjGEOM_BOX if box else mujoco.mjtGeom.mjGEOM_CYLINDER,
+                   size=[c.half_x, c.radius, c.height / 2] if box else [c.radius, c.height / 2, 0],
                    pos=[0, 0, c.height / 2], rgba=list(c.rgba), condim=3, friction=[1, 0.03, 0.003],
                    contype=3, conaffinity=1, solref=[0.01, 1])
     for bn in bins:
@@ -106,8 +124,13 @@ def build_sort_model(repo_root: Path, cans=CANS, bins=BINS) -> mujoco.MjModel:
 class SortScene(SimScene):
     OBJECT = CANS[0].name
 
-    def __init__(self, cfg: SceneConfig | None = None, cans=CANS, bins=BINS):
+    def __init__(self, cfg: SceneConfig | None = None, cans=CANS, bins=BINS, area=None, min_gap=CAN_MIN_GAP):
         self.cans, self.bins = tuple(cans), tuple(bins)
+        # start area: (centre xy, half sizes xy), m; step 5 widens it (docs/arm/S5.md)
+        self.area = area or (CAN_AREA, (CAN_AREA_HALF, CAN_AREA_HALF))
+        self.min_gap = min_gap
+        # step 5: place objects one by one (all-at-once rejection finds no room for eight objects)
+        self.sequential = False
         self.lying = (False,) * len(self.cans)   # stress test (docs/arm/STRESS_CB.md): can i starts on its side
         self.OBJECT = self.cans[0].name
         super().__init__(cfg)
@@ -134,17 +157,21 @@ class SortScene(SimScene):
         rng = np.random.default_rng(seed)
         m, d = self.model, self.data
         mujoco.mj_resetDataKeyframe(m, d, m.key("home").id)
-        for _ in range(1000):        # draw all spots together; redraw all if any two are too close
-            xys = [np.asarray(CAN_AREA) + rng.uniform(-CAN_AREA_HALF, CAN_AREA_HALF, 2) for _ in self.cans]
+        if self.sequential:
+            xys, yaws = self._place_sequential(rng)
+        for _ in range(0 if self.sequential else 1000):   # draw all spots together; redraw all if any two are too close
+            ctr, half = np.asarray(self.area[0], float), np.asarray(self.area[1], float)
+            xys = [ctr + rng.uniform(-half, half) for _ in self.cans]
             # yaws are drawn here only if a can lies (its footprint depends on the yaw); with all cans
             # upright they are drawn after the loop, as in step 1, so step 1's layouts are unchanged
             yaws = [rng.uniform(0, 2 * np.pi) for _ in self.cans] if any(self.lying) else [0.0] * len(self.cans)
             segs = [_footprint(xy, yaw, c, ly) for xy, yaw, c, ly in zip(xys, yaws, self.cans, self.lying)]
-            if all(_seg_dist(*segs[i], *segs[j]) >= self.cans[i].radius + self.cans[j].radius + CAN_MIN_GAP
+            if all(_seg_dist(*segs[i], *segs[j]) >= self.cans[i].bound_r + self.cans[j].bound_r + self.min_gap
                    for i in range(len(self.cans)) for j in range(i + 1, len(self.cans))):
                 break
         else:
-            raise RuntimeError("no room for the cans")
+            if not self.sequential:
+                raise RuntimeError("no room for the cans")
         for c, a, xy, yaw, ly in zip(self.cans, self._can_qadr, xys, yaws, self.lying):
             if not any(self.lying):
                 yaw = rng.uniform(0, 2 * np.pi)
@@ -163,6 +190,26 @@ class SortScene(SimScene):
         self.set_arm(arm_pose or self.cfg.arm_pose)
         self.select(0)
         self.seed = seed
+
+    def _place_sequential(self, rng):
+        """Upright objects only: each spot drawn until it keeps min_gap to those already placed;
+        start over if one object finds no room in 500 draws."""
+        assert not any(self.lying), "sequential placement is for upright objects"
+        ctr, half = np.asarray(self.area[0], float), np.asarray(self.area[1], float)
+        for _ in range(100):
+            xys = []
+            for c in self.cans:
+                for _ in range(500):
+                    xy = ctr + rng.uniform(-half, half)
+                    if all(np.linalg.norm(xy - p) >= c.bound_r + o.bound_r + self.min_gap
+                           for p, o in zip(xys, self.cans)):
+                        xys.append(xy)
+                        break
+                else:
+                    break
+            if len(xys) == len(self.cans):
+                return xys, [0.0] * len(self.cans)
+        raise RuntimeError("no room for the objects")
 
     def set_can_friction(self, mu: float) -> None:
         """Finger-can sliding friction (both fingers and every can; MuJoCo takes the pair's max,
