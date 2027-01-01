@@ -89,10 +89,11 @@ class GripProbeAgent:
         ctl.lift_trigger = trig
 
 
-def run(seed: int, pol=None, handover=None, trig="bc", delta=0.0, mu: float = MU):
+def run(seed: int, pol=None, handover=None, trig="bc", delta=0.0, mu: float = MU, post_hook=None):
     """One episode. Returns (rows, per-can arrays). Per step k of a can: obs (read at the start of
     step k), cmd (sent), plan (the expert's planned grip), bc_on, phase/attempt after the tick, pad
-    (evaluation: total pad normal force on this can after the tick, N), act (policy grip, p)."""
+    (evaluation: total pad normal force on this can after the tick, N), act (policy grip, p).
+    `post_hook(scene, ctl, i, agent)` (video, DAgger labels; reads MjData and the controller) runs after the bookkeeping."""
     agent = GripProbeAgent(pol, handover, trig, delta)
     frames: dict[int, dict] = {}
     meter = {}
@@ -107,6 +108,8 @@ def run(seed: int, pol=None, handover=None, trig="bc", delta=0.0, mu: float = MU
         f["cmd"].append(float(scene.data.ctrl[7]))
         f["att"].append(ctl.attempt)
         f["pad"].append(_pad_now(meter["m"], scene, i))
+        if post_hook is not None:
+            post_hook(scene, ctl, i, agent)
 
     name = "l2d2"
 
