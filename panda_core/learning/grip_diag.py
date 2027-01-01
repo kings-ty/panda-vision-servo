@@ -33,25 +33,44 @@ class GripProbeAgent:
         self.cans: list[dict] = []
 
     def attach(self, robot, ctl, can, task, kp, rec, close_at):
-        L = dict(obs={}, act={}, plan={}, bc_on={}, queries=[], mass=float(can.mass), name=can.name)
+        L = dict(obs={}, act={}, plan={}, bc_on={}, queries=[], ctx={}, mass=float(can.mass), name=can.name)
         self.cans.append(L)
         st, cache, hist = dict(t0=None, bc=self.handover == "start"), {}, []
         lift = next(h for h in ctl.tick_hooks if isinstance(h, crush.LiftLoad))
+        ctx_on = bool(getattr(self.pol, "needs_ctx", False))     # L2-F: phase and time in phase
+        run = dict(key=None, t=None)
+
+        def context(c):
+            key = (c.state, c.attempt)
+            if key != run["key"]:
+                run["key"], run["t"] = key, c.robot.time
+            return dict(state=c.state, elapsed=c.robot.time - run["t"])
 
         def observe(c):
+            """The observation is read once per step; the policy is evaluated once per step, or, with
+            a context, once per (step, controller state): the grip query after a state change (the
+            trigger query ran before it) sees the new state, as the window of that step in training."""
             t = c.robot.time
             if t not in cache:
                 k = int(round((t - st["t0"]) / CONTROL_DT))
                 o = read_obs(c.robot)
                 hist.append(o)
                 L["obs"][k] = o
-                a = self.pol(np.array(([hist[0]] * self.H + hist)[-self.H:])) if self.pol is not None else None
-                L["act"][k] = a
                 cache.clear()
-                cache[t] = (k, a)
-            return cache[t]
+                cache[t] = dict(k=k, w=np.array(([hist[0]] * self.H + hist)[-self.H:]), a={})
+            e = cache[t]
+            cx = context(c) if ctx_on else None
+            key = None if cx is None else cx["state"]
+            if key not in e["a"]:
+                e["a"][key] = None if self.pol is None else (self.pol(e["w"], cx) if ctx_on else self.pol(e["w"]))
+            L["act"][e["k"]] = e["a"][key]
+            if ctx_on:
+                L["ctx"][e["k"]] = cx
+            return e["k"], e["a"][key]
 
         def grip(c, g):
+            if ctx_on:
+                context(c)
             if st["t0"] is None:
                 st["t0"] = c.robot.time
                 if not self.started:                    # the episode's first command: no read
@@ -140,11 +159,13 @@ def run(seed: int, pol=None, handover=None, trig="bc", delta=0.0, mu: float = MU
                 if L["act"][k] is not None:
                     act[k] = L["act"][k]
         q = L["queries"]
+        cx_state = np.array([L["ctx"][k]["state"] if k in L["ctx"] else "" for k in range(n)])
+        cx_el = np.array([L["ctx"][k]["elapsed"] if k in L["ctx"] else np.nan for k in range(n)])
         lift0 = [j for j in range(n) if f["state"][j] == "LIFT" and f["att"][j] == 0]
         cans.append(dict(
             name=L["name"], mass=L["mass"], obs=obs, cmd=np.array(f["cmd"], np.float32), plan=plan, act=act,
             bc_on=bc_on, phase=np.array(f["state"]), attempt=np.array(f["att"]), pad=np.array(f["pad"], np.float32),
-            j_lift0=lift0[0] if lift0 else None,
+            j_lift0=lift0[0] if lift0 else None, ctx_state=cx_state, ctx_elapsed=cx_el,
             q_k=np.array([x[0] for x in q], int), q_att=np.array([x[1] for x in q], int),
             q_m=np.array([np.nan if x[2] is None else x[2] for x in q], np.float32),
             q_fire=np.array([x[3] for x in q], bool), q_p=np.array([x[4] for x in q], np.float32),
