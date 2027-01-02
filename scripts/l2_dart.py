@@ -3,6 +3,7 @@
     python scripts/l2_dart.py run            # sigma gate + collection, train AD/CD, reuse check, dev eval, audit
     python scripts/l2_dart.py final RUN      # final seeds 11800-11899 (only if criterion 1 or 2 holds on dev)
     python scripts/l2_dart.py analyse RUN    # re-summarise saved rollouts
+    python scripts/l2_dart.py release RUN    # correction: was the can released by the policy? (epoch 10, dev + final)
 
 Conditions: A0 / C0 = clean demonstrations (the L2-F A and C checkpoints, rollouts reused after a check),
 AD / CD = DART demonstrations of the same 14 train scenes, same inputs (A: window; C: + phase + time in phase),
@@ -72,6 +73,27 @@ def _states(a):
         ks, X = diag.windows(c["obs"])
         out.append(dict(X=X.astype(np.float32), phase=c["phase"][ks]))
     return dict(a, cans=out)
+
+
+def _release(a):
+    """Did the policy itself let go? The episode's end opens the hand before classify() (eval/sort.py), so a can
+    still held through RETREAT can be counted "sorted". Per can: pad force at its last RETREAT tick and the
+    command at its last RELEASE tick."""
+    from panda_core.learning import bc, grip_diag as gd, obs_ext
+    pol = obs_ext.ExtPolicy(bc.load_npz(a["policy"]))
+    rows, cans = gd.run(a["seed"], pol, handover="start", trig="bc" if a["mode"] == "R3x" else "expert")
+    out = []
+    for r, c in zip(rows, cans):
+        k = [j for j, p in enumerate(c["phase"]) if p == "RETREAT"]
+        kr = [j for j, p in enumerate(c["phase"]) if p == "RELEASE"]
+        pad_end = float(c["pad"][k[-1]]) if k else None
+        out.append(dict(can=r["can"], outcome=r["outcome_s3"], reached_retreat=bool(k),
+                        pad_end_retreat_N=pad_end, cmd_end_release_mm=float(c["cmd"][kr[-1]] * 1e3) if kr else None,
+                        released=bool(k) and pad_end <= RELEASE_N))
+    return dict(a, rows=out)
+
+
+RELEASE_N = 1.0                       # pad force at the end of RETREAT at or below this: the hand let go
 
 
 def pool_map(fn, tasks, label):
@@ -332,6 +354,59 @@ def cmd_analyse(a):
     print(json.dumps(criteria(run), indent=1, default=str))
 
 
+def cmd_release(a):
+    """Re-score with "sorted and released by the policy" (docs/L2_DART.md, correction)."""
+    global LOG
+    run = Path(a.run)
+    LOG = l2_obs.LOG = run / "log.txt"
+    out = []
+    for tag, (s0, n) in (("dev", DEV), ("final", FINAL)):
+        t = [dict(x, set=tag) for x in tasks(run, list(CLEAN) + list(DARTC), list(range(s0, s0 + n)), (EPOCHS,), MODES)]
+        out += pool_map(_release, t, f"release check {tag}")
+    rows = [dict(set=x["set"], cond=x["cond"], train_seed=x["train_seed"], epoch=x["epoch"], mode=x["mode"], seed=x["seed"], **c)
+            for x in out for c in x["rows"]]
+    write_rows(run, rows, "release_check.csv")
+    summ = []
+    key = lambda r: (r["set"], r["cond"], r["train_seed"], r["mode"])
+    for k in sorted({key(r) for r in rows}):
+        rr = [r for r in rows if key(r) == k]
+        by = {}
+        for r in rr:
+            by.setdefault(r["seed"], {})[r["can"]] = r
+        ok = lambda d, strict: all(d[c]["outcome"] == "sorted" and (d[c]["released"] or not strict) for c in d)
+        full = [r for r in rr if r["can"] == "can_full"]
+        summ.append(dict(set=k[0], cond=k[1], train_seed=k[2], mode=k[3], n=len(by),
+                         both_sorted=float(np.mean([ok(d, False) for d in by.values()])),
+                         both_sorted_released=float(np.mean([ok(d, True) for d in by.values()])),
+                         full_sorted=float(np.mean([r["outcome"] == "sorted" for r in full])),
+                         full_sorted_released=float(np.mean([r["outcome"] == "sorted" and r["released"] for r in full])),
+                         full_held_at_retreat_end=float(np.mean([r["reached_retreat"] and not r["released"] for r in full]))))
+    write_rows(run, summ, "release_summary.csv")
+    release_paired(run)
+    log("release check done")
+
+
+def release_paired(run):
+    """McNemar on "both sorted and released by the policy", from release_check.csv."""
+    from l2_diag import mcnemar
+    ep = {}
+    for r in csv.DictReader(open(Path(run) / "release_check.csv")):
+        ep.setdefault((r["set"], r["cond"], r["train_seed"], r["mode"]), {}).setdefault(r["seed"], {})[r["can"]] = r
+    ok = lambda d: all(d[c]["outcome"] == "sorted" and d[c]["released"] == "True" for c in d)
+    out = []
+    for (st, a, s, m) in sorted(ep):
+        for x, y in PAIRS:
+            if a != x or (st, y, s, m) not in ep:
+                continue
+            A, B = ep[(st, x, s, m)], ep[(st, y, s, m)]
+            sd = sorted(set(A) & set(B))
+            xa, xb = [ok(A[k]) for k in sd], [ok(B[k]) for k in sd]
+            out.append(dict(set=st, a=x, b=y, train_seed=s, mode=m, n=len(sd), a_rate=float(np.mean(xa)),
+                            b_rate=float(np.mean(xb)), **mcnemar(xa, xb)))
+    write_rows(Path(run), out, "release_paired.csv")
+    return out
+
+
 def main():
     global POOL
     ap = argparse.ArgumentParser()
@@ -339,8 +414,11 @@ def main():
     p = sub.add_parser("run"); p.add_argument("--n", type=int, default=None)
     p = sub.add_parser("final"); p.add_argument("run")
     p = sub.add_parser("analyse"); p.add_argument("run")
+    p = sub.add_parser("release"); p.add_argument("run")
+    p = sub.add_parser("release-paired"); p.add_argument("run")
     a = ap.parse_args()
-    dict(run=cmd_run, final=cmd_final, analyse=cmd_analyse)[a.cmd](a)
+    dict(run=cmd_run, final=cmd_final, analyse=cmd_analyse, release=cmd_release,
+         **{"release-paired": lambda a: release_paired(a.run)})[a.cmd](a)
 
 
 if __name__ == "__main__":

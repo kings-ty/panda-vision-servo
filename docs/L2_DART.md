@@ -1,9 +1,38 @@
 # L2-G — data audit and DART demonstrations: results
 
-**Status:** run on 2027-01-01, Mac, simulation only (no real robot, no sim-to-real claim).
+**Status:** run on 2027-01-01, Mac, simulation only (no real robot, no sim-to-real claim). **Corrected on 2027-01-02:** a can that the policy never released was counted as sorted. See the correction section; the verdicts stand, the rates are lower.
 - Plan with frozen criteria: [L2_DART_PLAN.md](L2_DART_PLAN.md), committed (bd9ea76) before any code or result.
 - Code: c6d4342.
 - Run: [`runs/2027-01-01_l2_dart/`](../runs/2027-01-01_l2_dart/).
+
+## Correction (2027-01-02): a can still held at the end was counted as "sorted"
+The user saw it in the video: the learned grip places the full (red) can but does not open, then lifts it again.
+- **Measured:** at the end of RELEASE, CD seed 42 commands 3.9 mm where the expert plans 40 mm. At the end of RETREAT, 39.5 N is still on the can.
+- **Why it was counted as a success:** after the last can, `run_episode` opens the hand and waits 1 s before `classify()` (`panda_core/eval/sort.py`). The held can, the last one in this two-can scene, then drops into the bin.
+- **Stricter metric:** sorted **and** released by the policy, meaning pad force on the can ≤ 1 N at the end of its RETREAT. It was computed for all four conditions at epoch 10, R1 and R3x, on the dev and final seeds: 4,800 rollouts (`python scripts/l2_dart.py release RUN`; `release_check.csv`, `release_summary.csv`, `release_paired.csv`).
+- **Who held the can:** full cans still held at the end of RETREAT:
+  - A0: up to 0.20 of episodes;
+  - C0: up to 0.15;
+  - CD: 0.14 for seed 42 on dev, 0.08 on final, and 0.00–0.03 elsewhere.
+  - Empty cans: 5 of 4,420 held.
+
+**Both sorted and released, R1, epoch 10** (strict; the old rate in brackets):
+
+| train seed | set | A0 | C0 | AD | CD | CD vs C0 |
+|---|---|---|---|---|---|---|
+| 42 | dev | 0.17 (0.17) | 0.02 (0.04) | 0.01 (0.01) | **0.57** (0.71) | p = 8e-16 |
+| 123 | dev | 0.18 (0.18) | 0.24 (0.32) | 0.25 (0.25) | **0.85** (0.86) | p = 1e-16 |
+| 2026 | dev | 0.00 | 0.00 | 0.08 | **0.66** (0.67) | p = 3e-20 |
+| 42 | final | 0.14 (0.15) | 0.00 | 0.02 | **0.57** (0.65) | p = 1e-17 |
+| 123 | final | 0.20 | 0.35 (0.38) | 0.19 (0.24) | **0.84** (0.85) | p = 5e-11 |
+| 2026 | final | 0.00 | 0.00 | 0.07 | **0.60** (0.62) | p = 2e-18 |
+
+- **The criteria verdicts do not change under the strict metric.**
+  - Criterion 2 still holds: CD > C0 with p ≤ 5e-11 for every seed in both sets. In R3x, p ≤ 2e-6.
+  - Criterion 1 still fails: AD vs A0 is significantly worse for seed 42, better for seed 2026, and not different for seed 123.
+- **The rates below in this document are the old metric.** Read them together with this table.
+- **The evaluation hole is in `eval/sort.py`,** which is shared with the ARM stages. It is not fixed here. For the scripted experts it has no effect, since they open as planned. A fix needs its own step, because it changes a shared evaluator.
+- **The video caption below is corrected:** in CD's clip the full can is placed but not released by the policy. It falls into the bin when the episode's end opens the hand.
 
 ## Result in one paragraph
 **Positive for DART data together with the phase and time-in-phase input (criterion 2), negative for DART data alone (criterion 1).**
@@ -23,7 +52,7 @@ This is the first L2 condition in which the learned grip sorts both cans in most
 **Video:** [`docs/media/l2_dart_compare.mp4`](media/l2_dart_compare.mp4) shows dev seed 11600, R1, training seed 42, epoch 10, with the same scene three times:
 - A0 (clean BC): the empty can is crushed (peak 44 N);
 - AD (DART only): the empty can is sorted, then the fingers stay open on the full can, which is not moved;
-- CD (DART + phase/time): both cans are sorted.
+- CD (DART + phase/time): the empty can is sorted and released. The full can is placed, but the policy does not open (about 40 N on the can through RETREAT), and it drops into the bin only when the episode's end opens the hand. See the correction above.
 
 It is made with `python scripts/l2_grip_video.py OUT.mp4 --clips R1@<policy.npz>@11600 ...`. The outcomes shown are the episodes' own classification, and they match `eval_dev.csv`.
 
