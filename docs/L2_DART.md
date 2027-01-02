@@ -20,6 +20,13 @@ The data are demonstrations of the same 14 training scenes. In them the executed
 
 This is the first L2 condition in which the learned grip sorts both cans in most episodes for all three training seeds.
 
+**Video:** [`docs/media/l2_dart_compare.mp4`](media/l2_dart_compare.mp4) shows dev seed 11600, R1, training seed 42, epoch 10, with the same scene three times:
+- A0 (clean BC): the empty can is crushed (peak 44 N);
+- AD (DART only): the empty can is sorted, then the fingers stay open on the full can, which is not moved;
+- CD (DART + phase/time): both cans are sorted.
+
+It is made with `python scripts/l2_grip_video.py OUT.mp4 --clips R1@<policy.npz>@11600 ...`. The outcomes shown are the episodes' own classification, and they match `eval_dev.csv`.
+
 ## 1. What was run (as planned)
 - **σ gate** (collection data only; `collection_sigma_*mm.csv`):
   - σ = 3 mm: 15 of 28 cans were not truncated (0.54). There were 13 empty-can crushes, so 3 mm failed the 80% rule.
@@ -97,6 +104,7 @@ For comparison, C0 gave 0.00, 0.64, 0.00 for seed 2026.
 - **Label conflict** (the nearest window from another episode; the share of pairs whose grip labels differ by more than 1 mm):
   - Low almost everywhere: 0.0–0.02 in the approach, DESCEND, LIFT and TRANSPORT phases.
   - High in **CLOSE (0.63 clean, 0.66 DART)** and moderate in TRIGGER, TIGHTEN and release (0.2–0.4).
+  - This repeats L2-D2's own finding (69% above 1 mm in CLOSE; [L2_GRIP_FAILURE_ANALYSIS.md](L2_GRIP_FAILURE_ANALYSIS.md) §3) with a different distance and sample. It is not a new result.
   - So in CLOSE, windows that look almost the same carry different labels. This is consistent with a time-driven ramp that the 0.1 s window cannot see. It is an inference; the audit does not test it.
 - **Coverage** of the clean A0 policy's closed-loop states (the share of states farther from any training window than τ, where τ is the 95th percentile of the validation-to-train distance):
   - clean data: 0.156 overall; DART data: 0.163.
