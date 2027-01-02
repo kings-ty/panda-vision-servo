@@ -13,7 +13,6 @@ and the video frame hook. Neither affects control.
 """
 from __future__ import annotations
 
-import json
 
 import mujoco
 import numpy as np
@@ -238,10 +237,3 @@ def run_split_episode(call, model, seed: int, mu: float, strategy: str, f_crush:
         per_can.append(row)
     res = call("finish", dict(rows=per_can))
     return dict(seed=seed, mu=mu, strategy=strategy, **res)
-
-
-def json_call(server: SimServer):
-    """In-process transport with a JSON round trip, as over ROS (tests)."""
-    def call(op, a):
-        return json.loads(json.dumps(server.handle(op, json.loads(json.dumps(a)))))
-    return call

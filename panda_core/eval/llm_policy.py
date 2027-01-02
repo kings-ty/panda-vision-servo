@@ -171,7 +171,6 @@ class CachedClient:
                 if line.strip():
                     e = json.loads(line)
                     self.cache[e["key"]] = e
-        self.n_live = 0
 
     def key(self, system: str, user: str, nonce: str | None = None) -> str:
         parts = [self.model, self.effort, self.max_out, system, user] + ([nonce] if nonce else [])
@@ -192,7 +191,6 @@ class CachedClient:
         usage = d.get("usage") or {}
         c = cost_usd(usage)
         self.ledger.add(c)
-        self.n_live += 1
         ans = dict(text=_output_text(d), latency_s=round(float(lat), 3), usage=usage, cost_usd=c,
                    status=d.get("status"), model=d.get("model"))
         e = dict(key=k, user=user, nonce=nonce, answer=ans)

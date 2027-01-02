@@ -10,7 +10,6 @@ friction mu from the grid, mass from stage 1's stream, torque noise sigma 0.10 N
 """
 import argparse
 import json
-import multiprocessing as mp
 import sys
 import time
 from pathlib import Path

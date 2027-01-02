@@ -4,7 +4,6 @@ Input/Output utilities for SfM data.
 
 import os
 import numpy as np
-import json
 import pickle
 from typing import Dict, List, Tuple, Any
 
@@ -88,53 +87,6 @@ def load_reconstruction_data(filename: str) -> Dict[str, Any]:
     """
     with open(filename, 'rb') as f:
         return pickle.load(f)
-
-
-def save_camera_poses_txt(poses: List[np.ndarray], filename: str):
-    """
-    Save camera poses in TXT format (COLMAP style).
-    
-    Args:
-        poses: List of 4x4 pose matrices
-        filename: Output filename
-    """
-    os.makedirs(os.path.dirname(filename), exist_ok=True)
-    
-    with open(filename, 'w') as f:
-        f.write("# Camera poses in format: ID QW QX QY QZ TX TY TZ\\n")
-        
-        for i, pose in enumerate(poses):
-            R = pose[:3, :3]
-            t = pose[:3, 3]
-            
-            # Convert rotation matrix to quaternion
-            quat = rotation_matrix_to_quaternion(R)
-            
-            f.write(f"{i} {quat[0]:.8f} {quat[1]:.8f} {quat[2]:.8f} {quat[3]:.8f} ")
-            f.write(f"{t[0]:.8f} {t[1]:.8f} {t[2]:.8f}\\n")
-
-
-def save_points_3d_txt(points_3d: np.ndarray, filename: str, colors: np.ndarray = None):
-    """
-    Save 3D points in TXT format.
-    
-    Args:
-        points_3d: 3D points array (N x 3)
-        filename: Output filename
-        colors: Optional RGB colors (N x 3)
-    """
-    os.makedirs(os.path.dirname(filename), exist_ok=True)
-    
-    with open(filename, 'w') as f:
-        f.write("# 3D points in format: ID X Y Z R G B\\n")
-        
-        for i, point in enumerate(points_3d):
-            if colors is not None:
-                r, g, b = int(colors[i, 0]), int(colors[i, 1]), int(colors[i, 2])
-            else:
-                r, g, b = 128, 128, 128  # Default gray
-            
-            f.write(f"{i} {point[0]:.6f} {point[1]:.6f} {point[2]:.6f} {r} {g} {b}\\n")
 
 
 def rotation_matrix_to_quaternion(R: np.ndarray) -> np.ndarray:

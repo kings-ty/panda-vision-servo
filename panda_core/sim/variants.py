@@ -42,10 +42,6 @@ def set_object_mass(scene, mass: float) -> None:
         setattr(m.stat, k, v)
 
 
-def object_mass(scene) -> float:
-    return float(scene.model.body_mass[scene.object_body])
-
-
 def sample_mass(seed: int, lo: float, hi: float) -> float:
     """A seed's mass from its own RNG stream, separate from the scene's pose stream."""
     return float(np.random.default_rng([seed, 0xB1]).uniform(lo, hi))

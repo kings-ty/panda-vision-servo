@@ -1,5 +1,4 @@
 """B1 stage 2 harness: solver settings are applied per trial and always restored."""
-import mujoco
 import numpy as np
 
 from panda_core.eval import creep

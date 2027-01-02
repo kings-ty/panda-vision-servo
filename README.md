@@ -140,14 +140,13 @@ Detection tests: `cd src/panda_vision_servo && python3 -m pytest test`
 - `docs/track-a/`: per-stage criteria (written and approved before implementation) and results
 - `docker/`: ROS2 Humble image and the seeded ROS check
 - `ros/panda_core_ros/`: `panda_core`'s can sort as two lockstep ROS 2 nodes (`sim_node`, `sorter_node`); identical to the no-ROS run on 40 cans ([R1](docs/ros/R1.md))
-- `tests/`: regression and stage tests
+- `tests/`: regression and stage tests; `tests/test_maintenance.py` enforces the [maintenance policy](docs/MAINTENANCE.md)
+- `tools/`: maintenance checks (`python tools/maint.py`)
 - `src/panda_vision_servo/`: the original ROS2 package (unchanged)
 - `reconstruction/`: COLMAP SfM/MVS pipeline with GPU SIFT (Kornia) and mesh alignment
 - `mujoco_menagerie/franka_emika_panda/`: Panda model from
   [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) (see its `LICENSE`),
   with added scenes
-- `legacy/`: earlier standalone demos, kept for reference. They contain absolute paths from the
-  original machine, and the "GraspNet" step there is a geometric heuristic, not the GraspNet model.
 - `reconstruction/resized_images/`: the 35 input photos for the COLMAP reconstruction (Git LFS)
 
 ## License

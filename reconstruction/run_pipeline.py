@@ -2,7 +2,6 @@ import os
 import subprocess
 import shutil
 import sys
-import importlib
 from PIL import Image
 
 # sqlite3 is a standard library, but may be missing from some Python builds.

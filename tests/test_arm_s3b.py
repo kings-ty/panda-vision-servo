@@ -160,7 +160,6 @@ def _observer_run(load_N: float):
     """Seed 9000, A4 grasp. A known downward force `load_N` is applied exactly at the TCP (as a
     body wrench on the hand, not seen by tau_ext's model) through the fast TO_ABOVE move of the
     full can; the observer runs from its start. Then the can itself is weighed at rest."""
-    import mujoco
 
     from panda_core.estimation.mass import MomentumObserver, tcp_weight_regressor
     from panda_core.eval.sort import STRONG, run_episode

@@ -6,10 +6,8 @@ GPU acceleration with PyTorch instead of OpenCV CUDA
 import torch
 import cv2
 import numpy as np
-from pathlib import Path
-import kornia as K
 import kornia.feature as KF
-from typing import Tuple, List, Dict
+from typing import List, Dict
 import time
 
 class GPUFeatureMatcher:
@@ -184,36 +182,6 @@ class GPUFeatureMatcher:
         print(f"💻 CPU Matching: {len(good_matches)} matches in {match_time:.3f}s")
         
         return good_matches
-
-def enhance_colmap_with_gpu_features(colmap_integration, image_paths: List[str]):
-    """Integrate GPU feature detection into the COLMAP pipeline"""
-    
-    print("\n🚀 Starting GPU-accelerated feature extraction...")
-    
-    # initialise the GPU feature matcher
-    gpu_matcher = GPUFeatureMatcher(max_features=16384)
-    
-    # extract features from each image
-    all_features = {}
-    total_start = time.time()
-    
-    for image_path in image_paths:
-        image_name = Path(image_path).name
-        print(f"Processing {image_name}...")
-        
-        try:
-            features = gpu_matcher.extract_features_gpu(image_path)
-            all_features[image_name] = features
-            
-        except Exception as e:
-            print(f"❌ Error processing {image_name}: {e}")
-            continue
-    
-    total_time = time.time() - total_start
-    print(f"\n✅ GPU feature extraction completed in {total_time:.2f}s")
-    print(f"📊 Processed {len(all_features)} images")
-    
-    return all_features, gpu_matcher
 
 if __name__ == "__main__":
     # test

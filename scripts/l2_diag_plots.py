@@ -289,10 +289,6 @@ def fig_shift(run, note):
     save(Path(run) / "fig_shift.svg", 910, 380, parts, note)
 
 
-def diag_bin(f):
-    return {"tactile_N": 5.0, "grip_cmd_m": 0.004, "finger_m": 0.004, "tau_norm_Nm": 5.0}[f]
-
-
 def main(run: Path):
     note = f"Seeds 11600-11699, mu 0.2, pilot checkpoints (train seed 42). Source: runs/{Path(run).name}"
     fig_success(run, note)

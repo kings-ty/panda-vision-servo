@@ -12,7 +12,7 @@ from typing import Callable
 import numpy as np
 
 from ..control import ArmIK, Segment, plan_segment
-from ..sim.robot import CONTROL_DT, SimRobot
+from ..sim.robot import SimRobot
 from ..sim.scene import ARM_POSES
 from ..types import Observation, PoseEstimate
 

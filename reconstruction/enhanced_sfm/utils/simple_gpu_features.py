@@ -6,7 +6,7 @@ Implements full GPU-accelerated Feature Detection using Kornia
 import torch
 import cv2
 import numpy as np
-from typing import Dict, List, Tuple
+from typing import Dict, List
 import time
 
 # Try importing Kornia

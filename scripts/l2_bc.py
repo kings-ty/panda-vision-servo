@@ -186,7 +186,7 @@ def evaluate(a):
         p = r["agent"]
         r["agent"] = "expert" if p == "expert" else Path(p).parent.name + ":" + Path(p).stem.split("_e")[-1]
     write_rows(run, rows)
-    _analyse(run, rows, epochs, a.runs, wall_s=time.perf_counter() - t0, n_rollouts=len(tasks))
+    _analyse(run, rows, epochs, wall_s=time.perf_counter() - t0, n_rollouts=len(tasks))
 
 
 def _num(rows):
@@ -213,7 +213,7 @@ def _mcnemar(a, b):
     return dict(a_only=n10, b_only=n01, p=p)
 
 
-def _analyse(run, rows, epochs, train_runs, **extra):
+def _analyse(run, rows, epochs, **extra):
     rows = _num(rows)
     exp = {(r["seed"], r["can"]): r for r in rows if r["agent"] == "expert"}
     out = {"expert": _summary([r for r in rows if r["agent"] == "expert"])}
@@ -252,7 +252,7 @@ def _analyse(run, rows, epochs, train_runs, **extra):
 def analyse(a):
     import csv, yaml
     cfg = yaml.safe_load(open(Path(a.run) / "config.yaml"))
-    _analyse(Path(a.run), list(csv.DictReader(open(Path(a.run) / "raw.csv"))), cfg["epochs"], cfg["train_runs"])
+    _analyse(Path(a.run), list(csv.DictReader(open(Path(a.run) / "raw.csv"))), cfg["epochs"])
 
 
 if __name__ == "__main__":

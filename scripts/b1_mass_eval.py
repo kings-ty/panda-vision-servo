@@ -225,7 +225,7 @@ def raw_estimates(ik, rec, sigma, bias_sigma) -> dict:
         return {}
     h = t > 0.25
     regs_h = np.array([tcp_weight_regressor(ik, x) for x in q[h]])
-    tt, qt, taut = d["TARE"]
+    tt, _, taut = d["TARE"]
     tare = taut[tt > 0.25].mean(0) if (tt > 0.25).any() else np.zeros(7)
     out = {"hold": fit_mass(tau[h], regs_h)[0], "hold_tare": fit_mass(tau[h] - tare, regs_h)[0]}
     tl, ql, taul = d["LIFT"]

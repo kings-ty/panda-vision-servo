@@ -6,8 +6,7 @@ import cv2
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.spatial.distance import cdist
-from typing import List, Tuple, Dict, Optional
-import warnings
+from typing import List, Tuple
 
 
 class BundleAdjustment:
@@ -157,38 +156,6 @@ class BundleAdjustment:
                 
         return np.array(residuals)
     
-    def compute_reprojection_errors(self, camera_poses: List[np.ndarray], 
-                                   points_3d: np.ndarray,
-                                   observations: List[Tuple[int, int, np.ndarray]]) -> np.ndarray:
-        """Compute reprojection errors for all observations."""
-        errors = []
-        
-        for camera_idx, point_idx, observed_pt in observations:
-            if camera_idx >= len(camera_poses) or point_idx >= len(points_3d):
-                continue
-                
-            pose = camera_poses[camera_idx]
-            point_3d = points_3d[point_idx]
-            
-            R = pose[:3, :3]
-            t = pose[:3, 3]
-            
-            rvec, _ = cv2.Rodrigues(R)
-            
-            try:
-                projected, _ = cv2.projectPoints(
-                    point_3d.reshape(1, 1, 3), rvec, t, self.K, None
-                )
-                projected_pt = projected.reshape(2)
-                
-                error = np.linalg.norm(observed_pt - projected_pt)
-                errors.append(error)
-            except:
-                errors.append(float('inf'))
-        
-        return np.array(errors)
-
-
 class OutlierRemoval:
     """Various outlier removal algorithms for 3D points and observations."""
     
@@ -234,34 +201,6 @@ class OutlierRemoval:
         return filtered_points, inlier_mask
     
     @staticmethod
-    def remove_radius_outliers(points: np.ndarray, radius: float, 
-                              min_neighbors: int = 2) -> Tuple[np.ndarray, np.ndarray]:
-        """
-        Remove radius outliers - points with fewer than min_neighbors within radius.
-        
-        Args:
-            points: Input 3D points (N x 3)
-            radius: Search radius
-            min_neighbors: Minimum number of neighbors required
-            
-        Returns:
-            Tuple of (filtered_points, inlier_mask)
-        """
-        if len(points) < min_neighbors:
-            return points, np.ones(len(points), dtype=bool)
-        
-        distances = cdist(points, points)
-        
-        inlier_mask = np.zeros(len(points), dtype=bool)
-        for i in range(len(points)):
-            neighbors_count = np.sum(distances[i] < radius) - 1  # Exclude self
-            if neighbors_count >= min_neighbors:
-                inlier_mask[i] = True
-        
-        filtered_points = points[inlier_mask]
-        return filtered_points, inlier_mask
-    
-    @staticmethod
     def remove_percentile_outliers(points: np.ndarray, 
                                   percentile: float = 95) -> Tuple[np.ndarray, np.ndarray]:
         """
@@ -292,90 +231,3 @@ class OutlierRemoval:
         
         return filtered_points, inlier_mask
     
-    @staticmethod
-    def remove_reprojection_outliers(observations: List[Tuple[int, int, np.ndarray]],
-                                   camera_poses: List[np.ndarray],
-                                   points_3d: np.ndarray,
-                                   camera_matrix: np.ndarray,
-                                   threshold: float = 5.0) -> List[Tuple[int, int, np.ndarray]]:
-        """
-        Remove observations with high reprojection error.
-        
-        Args:
-            observations: List of (camera_idx, point_idx, 2d_point) tuples
-            camera_poses: Camera poses
-            points_3d: 3D points
-            camera_matrix: Camera intrinsic matrix
-            threshold: Reprojection error threshold in pixels
-            
-        Returns:
-            Filtered observations list
-        """
-        filtered_observations = []
-        
-        for camera_idx, point_idx, observed_pt in observations:
-            if camera_idx >= len(camera_poses) or point_idx >= len(points_3d):
-                continue
-            
-            pose = camera_poses[camera_idx]
-            point_3d = points_3d[point_idx]
-            
-            R = pose[:3, :3]
-            t = pose[:3, 3]
-            
-            try:
-                rvec, _ = cv2.Rodrigues(R)
-                projected, _ = cv2.projectPoints(
-                    point_3d.reshape(1, 1, 3), rvec, t, camera_matrix, None
-                )
-                projected_pt = projected.reshape(2)
-                
-                error = np.linalg.norm(observed_pt - projected_pt)
-                
-                if error < threshold:
-                    filtered_observations.append((camera_idx, point_idx, observed_pt))
-                    
-            except:
-                # Skip if projection fails
-                continue
-        
-        return filtered_observations
-    
-    @staticmethod
-    def remove_depth_outliers(points_3d: np.ndarray, camera_poses: List[np.ndarray],
-                            min_depth: float = 0.1, max_depth: float = 100.0) -> Tuple[np.ndarray, np.ndarray]:
-        """
-        Remove points that are too close or too far from any camera.
-        
-        Args:
-            points_3d: 3D points
-            camera_poses: Camera poses
-            min_depth: Minimum allowed depth
-            max_depth: Maximum allowed depth
-            
-        Returns:
-            Tuple of (filtered_points, inlier_mask)
-        """
-        inlier_mask = np.ones(len(points_3d), dtype=bool)
-        
-        for i, point in enumerate(points_3d):
-            valid_depth = False
-            
-            for pose in camera_poses:
-                # Transform point to camera coordinate system
-                R = pose[:3, :3]
-                t = pose[:3, 3]
-                
-                # Point in camera coordinates
-                point_cam = R.T @ (point - t)
-                depth = point_cam[2]
-                
-                if min_depth <= depth <= max_depth:
-                    valid_depth = True
-                    break
-            
-            if not valid_depth:
-                inlier_mask[i] = False
-        
-        filtered_points = points_3d[inlier_mask]
-        return filtered_points, inlier_mask

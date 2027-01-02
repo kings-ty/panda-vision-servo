@@ -3,7 +3,7 @@ Statistics computation for SfM reconstruction quality assessment.
 """
 
 import numpy as np
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from collections import defaultdict
 
 
@@ -286,93 +286,3 @@ class ReconstructionStats:
         """Get all computed statistics."""
         return self.stats
     
-    def print_summary(self):
-        """Print a summary of key statistics."""
-        print("\\n" + "="*50)
-        print("RECONSTRUCTION STATISTICS SUMMARY")
-        print("="*50)
-        
-        # Basic counts
-        print(f"Images processed: {self.stats.get('num_cameras', 0)}")
-        print(f"3D points: {self.stats.get('num_points', 0)}")
-        print(f"Feature tracks: {self.stats.get('num_tracks', 0)}")
-        print(f"Total features: {self.stats.get('total_features_detected', 0)}")
-        
-        # Quality metrics
-        print("\\nQuality Metrics:")
-        print(f"  Overall quality score: {self.stats.get('reconstruction_quality_score', 0):.1f}/100")
-        print(f"  Point density: {self.stats.get('point_density', 0):.3f} pts/m³")
-        print(f"  Multi-view track ratio: {self.stats.get('multi_view_track_ratio', 0)*100:.1f}%")
-        print(f"  Matching efficiency: {self.stats.get('matching_efficiency', 0)*100:.1f}%")
-        
-        # Geometric properties
-        if 'bbox_size' in self.stats:
-            bbox = self.stats['bbox_size']
-            print(f"\\nScene Dimensions:")
-            print(f"  Bounding box: {bbox[0]:.2f} x {bbox[1]:.2f} x {bbox[2]:.2f} m")
-            print(f"  Scene scale: {self.stats.get('estimated_scene_scale', 0):.2f} m")
-            print(f"  Trajectory length: {self.stats.get('trajectory_length', 0):.2f} m")
-        
-        # Feature statistics
-        print(f"\\nFeature Statistics:")
-        print(f"  Avg features/image: {self.stats.get('mean_features_per_image', 0):.1f}")
-        print(f"  Avg matches/pair: {self.stats.get('mean_matches_per_pair', 0):.1f}")
-        print(f"  Avg track length: {self.stats.get('mean_track_length', 0):.1f}")
-        
-        print("="*50)
-    
-    def export_detailed_report(self, filename: str):
-        """Export detailed statistics report to file."""
-        import json
-        
-        with open(filename, 'w') as f:
-            json.dump(self.stats, f, indent=2)
-        
-        # Also create human-readable report
-        txt_filename = filename.replace('.json', '.txt')
-        with open(txt_filename, 'w') as f:
-            f.write("DETAILED RECONSTRUCTION STATISTICS REPORT\\n")
-            f.write("=" * 60 + "\\n\\n")
-            
-            for category, data in self._organize_stats_by_category().items():
-                f.write(f"{category.upper()}:\\n")
-                f.write("-" * 30 + "\\n")
-                
-                for key, value in data.items():
-                    if isinstance(value, float):
-                        f.write(f"{key}: {value:.6f}\\n")
-                    elif isinstance(value, list) and len(value) <= 10:
-                        f.write(f"{key}: {value}\\n")
-                    else:
-                        f.write(f"{key}: {value}\\n")
-                
-                f.write("\\n")
-    
-    def _organize_stats_by_category(self) -> Dict[str, Dict[str, Any]]:
-        """Organize statistics by category for reporting."""
-        categories = {
-            'Basic Counts': {},
-            'Point Cloud Statistics': {},
-            'Camera Statistics': {},
-            'Track Statistics': {},
-            'Feature Statistics': {},
-            'Quality Metrics': {}
-        }
-        
-        for key, value in self.stats.items():
-            if 'num_' in key:
-                categories['Basic Counts'][key] = value
-            elif any(x in key for x in ['bbox', 'centroid', 'point', 'density']):
-                categories['Point Cloud Statistics'][key] = value
-            elif any(x in key for x in ['camera', 'trajectory', 'baseline', 'viewing']):
-                categories['Camera Statistics'][key] = value
-            elif 'track' in key:
-                categories['Track Statistics'][key] = value
-            elif any(x in key for x in ['feature', 'match']):
-                categories['Feature Statistics'][key] = value
-            elif any(x in key for x in ['quality', 'completeness', 'efficiency', 'score']):
-                categories['Quality Metrics'][key] = value
-            else:
-                categories['Quality Metrics'][key] = value
-        
-        return categories

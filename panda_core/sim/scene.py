@@ -23,7 +23,6 @@ ARM_POSES = {
     "lower": [0, 0.75, 0, -1.57, 0, 2.6, 0.695],
 }
 ARM_JOINTS = [f"joint{i}" for i in range(1, 8)]
-GRIPPER_OPEN = 0.04
 
 
 @dataclass

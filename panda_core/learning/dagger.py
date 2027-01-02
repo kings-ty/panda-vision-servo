@@ -15,13 +15,12 @@ observations, which `bc.Windows` treats as invalid (no window).
 from __future__ import annotations
 
 import hashlib
-from pathlib import Path
 
 import numpy as np
 
 from ..eval import crush
 from . import bc, grip_diag as gd
-from .demo import CONTROL_DT, FEAT
+from .demo import CONTROL_DT
 
 M_CRUSHABLE = crush.M_CRUSHABLE
 F_CRUSH = crush.F_CRUSH_CRITERION

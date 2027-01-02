@@ -66,10 +66,6 @@ def _arrays(rec: Recorder):
     return out
 
 
-def _onsets(ctl_events):
-    return [e["t"] for e in ctl_events if e["kind"] == "lift_trigger"]
-
-
 def expert_episode(seed: int, mu: float = MU, record: bool = True) -> dict:
     sc = SortScene()
     sc.set_can_friction(mu)

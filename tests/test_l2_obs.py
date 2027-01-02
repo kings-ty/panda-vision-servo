@@ -1,6 +1,7 @@
-"""L2-F (docs/L2_OBS_PLAN.md) tests 1-5: phase and time-in-phase inputs match between training and
+"""L2-F (docs/L2_OBS_PLAN.md) tests 1-4: phase and time-in-phase inputs match between training and
 rollout, the sampled batches and the step-0 output are the same for A, B and C, an unseen phase
-maps to "other", and the seed sets are disjoint."""
+maps to "other". (Test 5, disjoint seed sets, is asserted at run time by check_seeds();
+docs/MAINTENANCE.md rule T2.)"""
 import json
 import sys
 from pathlib import Path
@@ -79,8 +80,3 @@ def test_4_unseen_phase_maps_to_other():
     oh = f[210:210 + X.N_PHASE]
     assert oh[X.OTHER] == 1 and oh.sum() == 1
     assert X.phase_id("LIFT") == X.PHASES.index("LIFT")
-
-
-def test_5_seed_sets_disjoint():
-    import l2_obs
-    l2_obs.check_seeds()

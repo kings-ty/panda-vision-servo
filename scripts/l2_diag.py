@@ -7,7 +7,6 @@
 import argparse
 import csv
 import gzip
-import json
 import multiprocessing as mp
 import pickle
 import sys

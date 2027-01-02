@@ -1,7 +1,6 @@
 """A3 criteria 2-6: conditions apply as set, the baseline matches A2, GT stays out, determinism,
 metric sanity. Tuning seeds only (1000+); evaluation seeds 4000-4099 stay unseen."""
 import ast
-import dataclasses
 import inspect
 from pathlib import Path
 

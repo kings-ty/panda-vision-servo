@@ -411,7 +411,7 @@ def cmd_final(a):
     log("final done")
 
 
-def finish(run, labels=None, evals_n=None):
+def finish(run, labels=None):
     """Outputs written after the rollouts: models.csv, loop gain, stop rule (if not written), metrics.
     Reads only saved files (models/*/meta.json, summary_dev.csv, labels.csv)."""
     metas = [json.load(open(p)) for p in sorted((run / "models").glob("*/meta.json"))]

@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "vulture==2.14"]   # vulture: dead-code check in tests/test_maintenance.py (docs/MAINTENANCE.md)
 video = ["pillow"]                  # scripts/progress_video.py: cv2 cannot draw Korean text
 learning = ["torch==2.5.1"]          # L2: behaviour cloning training (CPU is enough)
 

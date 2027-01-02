@@ -1,16 +1,8 @@
 import sqlite3
 import numpy as np
-import os
-import cv2
 import sys
 
 IS_PYTHON3 = sys.version_info[0] >= 3
-
-def blob_to_array(blob, dtype, shape=(-1,)):
-    if IS_PYTHON3:
-        return np.frombuffer(blob, dtype=dtype).reshape(shape)
-    else:
-        return np.frombuffer(blob, dtype=dtype).reshape(shape)
 
 def array_to_blob(array):
     if IS_PYTHON3:
@@ -105,13 +97,6 @@ class COLMAPDatabase(sqlite3.Connection):
             (image_id, keypoints.shape[0], keypoints.shape[1],
              array_to_blob(keypoints)))
 
-    def add_descriptors(self, image_id, descriptors):
-        descriptors = np.ascontiguousarray(descriptors, np.uint8)
-        self.execute(
-            "INSERT INTO descriptors VALUES (?, ?, ?, ?)",
-            (image_id, descriptors.shape[0], descriptors.shape[1],
-             array_to_blob(descriptors)))
-
     def add_matches(self, image_id1, image_id2, matches):
         assert(len(matches.shape) == 2)
         assert(matches.shape[1] == 2)
@@ -128,10 +113,5 @@ class COLMAPDatabase(sqlite3.Connection):
              
     def commit(self):
         super(COLMAPDatabase, self).commit()
-
-def pair_id_to_image_ids(pair_id):
-    image_id2 = pair_id // 2147483647
-    image_id1 = pair_id % 2147483647
-    return image_id1, image_id2
 
 import sys

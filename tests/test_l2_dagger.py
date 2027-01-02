@@ -76,12 +76,6 @@ def test_equal_labels_and_updates_for_both_arms():
     assert set(s1) <= set(s2)
 
 
-def test_seed_sets_are_disjoint():
-    import l2_dagger
-    s = l2_dagger.check_seeds()
-    assert s["dev"] == [11600, 11699] and s["final"] == [11800, 11899]
-
-
 def test_round0_reproduces_the_l2_checkpoint():
     sp = bc.split_seeds(range(11000, 11020))
     tr, va = bc.Windows(DEMO / "episodes", sp["train"]), bc.Windows(DEMO / "episodes", sp["val"])

@@ -4,7 +4,7 @@ Geometric estimation algorithms for SfM.
 
 import cv2
 import numpy as np
-from typing import List, Tuple, Optional
+from typing import List, Tuple
 import warnings
 
 
@@ -224,29 +224,3 @@ class GeometryEstimator:
         
         return np.array(angles)
     
-    def compute_reprojection_error(self, points_3d: np.ndarray, points_2d: np.ndarray,
-                                  R: np.ndarray, t: np.ndarray) -> np.ndarray:
-        """
-        Compute reprojection errors for 3D-2D correspondences.
-        
-        Args:
-            points_3d: 3D points
-            points_2d: Corresponding 2D image points
-            R, t: Camera pose (rotation matrix and translation vector)
-            
-        Returns:
-            Array of reprojection errors
-        """
-        # Convert rotation matrix to vector
-        rvec, _ = cv2.Rodrigues(R)
-        
-        # Project 3D points
-        projected_2d, _ = cv2.projectPoints(points_3d.reshape(-1, 1, 3),
-                                           rvec, t.reshape(3, 1),
-                                           self.K, None)
-        
-        # Compute errors
-        projected_2d = projected_2d.reshape(-1, 2)
-        errors = np.linalg.norm(points_2d - projected_2d, axis=1)
-        
-        return errors

@@ -3,22 +3,20 @@ Main visualization class for SfM reconstruction results.
 """
 
 import os
-import cv2
 import numpy as np
 from datetime import datetime
-from typing import List, Dict, Tuple, Optional, Any
+from typing import List, Dict, Optional, Any
 
 import matplotlib
 matplotlib.use('Agg')
 try:
     import matplotlib.pyplot as plt
-    from mpl_toolkits.mplot3d import Axes3D
+    from mpl_toolkits.mplot3d import Axes3D  # noqa: F401  registers the 3d projection (matplotlib < 3.2)
     MATPLOTLIB_AVAILABLE = True
 except ImportError as e:
     print(f"Warning: Matplotlib import failed: {e}")
     MATPLOTLIB_AVAILABLE = False
 
-from .plots import PlotGenerator
 
 
 class SfMVisualizer:
@@ -33,7 +31,6 @@ class SfMVisualizer:
             config: Optional configuration dictionary
         """
         self.output_path = output_path
-        self.plot_generator = PlotGenerator()
         
         # Default configuration
         self.config = {
@@ -550,48 +547,3 @@ PROCESSING STATISTICS:
         
         return summary
     
-    def create_comparison_plot(self, sfm_results: List[Dict[str, Any]], 
-                             labels: List[str], timestamp: str = None) -> str:
-        """
-        Create comparison plot between different SfM results.
-        
-        Args:
-            sfm_results: List of SfM result dictionaries
-            labels: Labels for each result
-            timestamp: Optional timestamp for filename
-            
-        Returns:
-            Path to saved comparison plot
-        """
-        if timestamp is None:
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
-        fig, axes = plt.subplots(2, 2, figsize=self.config['figure_size'])
-        
-        # Extract metrics for comparison
-        metrics = ['num_points', 'reconstruction_quality_score', 'point_density', 'trajectory_length']
-        metric_labels = ['3D Points', 'Quality Score', 'Point Density', 'Trajectory Length']
-        
-        for i, (metric, label) in enumerate(zip(metrics, metric_labels)):
-            row, col = i // 2, i % 2
-            
-            values = [result['statistics'].get(metric, 0) for result in sfm_results]
-            
-            bars = axes[row, col].bar(labels, values, alpha=0.7)
-            axes[row, col].set_title(f'{label} Comparison')
-            axes[row, col].set_ylabel(label)
-            
-            # Add value labels on bars
-            for bar, value in zip(bars, values):
-                height = bar.get_height()
-                axes[row, col].text(bar.get_x() + bar.get_width()/2., height,
-                                  f'{value:.2f}', ha='center', va='bottom')
-        
-        plt.tight_layout()
-        plt.suptitle('SfM Algorithm Comparison', fontsize=16, fontweight='bold', y=1.02)
-        
-        filename = os.path.join(self.output_path, f'sfm_comparison_{timestamp}.{self.config["save_format"]}')
-        plt.savefig(filename, dpi=self.config['dpi'], bbox_inches='tight')
-        plt.close()
-        
-        return filename

@@ -4,7 +4,7 @@ Feature extraction and matching algorithms.
 
 import cv2
 import numpy as np
-from typing import List, Tuple, Optional, Union
+from typing import List, Tuple, Optional
 
 
 class FeatureExtractor:
@@ -35,17 +35,6 @@ class FeatureExtractor:
                          mask: Optional[np.ndarray] = None) -> Tuple[List, np.ndarray]:
         """Extract features from a single image, optionally using a mask."""
         return self.detector.detectAndCompute(image, mask=mask)
-    
-    def _enhance_image(self, image: np.ndarray) -> np.ndarray:
-        """Enhance image for better feature detection."""
-        # Apply CLAHE (Contrast Limited Adaptive Histogram Equalization)
-        clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-        enhanced = clahe.apply(image)
-        
-        # Optional: Apply mild Gaussian blur to reduce noise
-        enhanced = cv2.GaussianBlur(enhanced, (3, 3), 0.5)
-        
-        return enhanced
     
     def extract_multiscale_features(self, image: np.ndarray, scales: List[float] = None) -> Tuple[List, np.ndarray]:
         """
@@ -190,20 +179,3 @@ class FeatureMatcher:
         
         return verified_matches, mask.flatten()
     
-    def match_multiple_images(self, descriptors_list: List[np.ndarray]) -> List[List[cv2.DMatch]]:
-        """
-        Match features across multiple images.
-        
-        Args:
-            descriptors_list: List of descriptor arrays for each image
-            
-        Returns:
-            List of match lists for each consecutive image pair
-        """
-        all_matches = []
-        
-        for i in range(len(descriptors_list) - 1):
-            matches = self.match_features(descriptors_list[i], descriptors_list[i + 1])
-            all_matches.append(matches)
-        
-        return all_matches

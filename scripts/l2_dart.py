@@ -214,7 +214,7 @@ def _nn(Q, R, exclude_q=None, exclude_r=None, chunk=512):
     return dist, arg
 
 
-def audit(run, sets, base, dart_dir):
+def audit(run, sets, base):
     from l2_dagger import _grp
     X = {k: base.x(w, np.arange(len(w))).astype(np.float32) for k, w in sets.items()}
     rows = []
@@ -299,8 +299,8 @@ def cmd_run(a):
         with open(run / "evals_dev.pkl", "wb") as f:
             pickle.dump([x for x in evals if x["cond"] in DARTC or rc["differ"]], f)
         summarise(run, evals, "dev")
-    lg = loop_gain(run)
-    au = audit(run, dict(clean_train=tr, clean_val=va, dart_train=dtr), base, ddir)
+    loop_gain(run)
+    audit(run, dict(clean_train=tr, clean_val=va, dart_train=dtr), base)
     write_metrics(run, dict(sigma_mm=sigma * 1e3, sigma_gate=tried, dart_train_windows=len(dtr), clean_train_windows=len(tr),
                             reuse_check=rc, criteria_dev=criteria(run), rollouts_dev_new=len([x for x in evals if x["cond"] in DARTC])))
     log(f"done: {run}")

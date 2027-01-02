@@ -1,6 +1,5 @@
 """L1 (docs/track-c/L1.md): the LLM grip harness. No test calls the API."""
 import json
-import os
 
 import pytest
 
